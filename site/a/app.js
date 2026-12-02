@@ -817,6 +817,7 @@ const SYNONYMS = new Map([
   ['homeschool', 'home schooling'], ['homeschooling', 'home schooling'],
   // Short words match exactly (so "cars" never finds "cargo"); this brings back the official "Taxation" bills.
   ['tax', 'taxation'], ['taxes', 'taxation'],
+  ['crypto', 'digital asset'], ['cryptocurrency', 'digital asset'], ['bitcoin', 'digital asset'],
 ]);
 // What was typed, minus filler words, plus any related subject for the whole phrase or for one of its words.
 function queryParts(q) {
@@ -954,13 +955,15 @@ function searchResultsHTML() {
     const apart = (d) => stems.length > 1 && rankOwn(d) === 3;
     const named = found.filter((d) => rankOwn(d) <= 1);
     const tagged = found.filter((d) => rankOwn(d) === 2).length;
-    const nb = named.filter((d) => d.bill).length;
-    const noun = nb === named.length ? plural(named.length, 'bill with recorded votes mentions', 'bills with recorded votes mention')
-      : nb === 0 ? plural(named.length, 'roll-call vote mentions', 'roll-call votes mention') : `${named.length} bills and roll-call votes mention`;
+    // Count bills, not rows: a row can hold a House bill and its Senate companion.
+    const nb = new Set(named.flatMap((d) => Object.values(d.heads).map((v) => v.bill && bkey(v)).filter(Boolean))).size;
+    const nv = named.filter((d) => !d.bill).length;
+    const noun = !nv ? plural(nb, 'bill with recorded votes matches', 'bills with recorded votes match')
+      : !nb ? plural(nv, 'roll-call vote matches', 'roll-call votes match') : `${plural(nb, 'bill', 'bills')} and ${plural(nv, 'roll-call vote', 'roll-call votes')} match`;
     const issues = [...new Set(named.map((d) => d.issue))];
     const one = issues.length === 1 && S.issues.find((x) => x.name === issues[0]);
-    const tagLine = !tagged ? '' : `<p class="t14">${named.length ? plural(tagged, 'more is', 'more are') + ' not worded that way but' : plural(tagged, 'bill', 'bills')} ${tagged === 1 ? 'carries' : 'carry'} "${esc(q)}" as an official subject term.</p>`;
-    return `<p class="t20">${named.length ? `${noun} "${esc(q)}".` : `No bill mentions "${esc(q)}" as written.`}</p>${tagLine}
+    const tagLine = !tagged ? '' : `<p class="t14">${plural(tagged, named.length ? 'more result matches' : 'result matches', named.length ? 'more results match' : 'results match')} "${esc(q)}" only through official subject terms.</p>`;
+    return `<p class="t20">${named.length ? `${noun} "${esc(q)}" in a title, question or summary.` : `No title, question or summary matches "${esc(q)}".`}</p>${tagLine}
       ${foundList(found, rankOwn, 'those that name it', apart, (d) => whyHTML(d, stems))}
       <p class="t14">${one ? `${named.length > 1 ? 'All filed' : 'Filed'} under <button type="button" class="link" data-act="pick-issue" data-i="${esc(one.name)}">${esc(alias(one.name))}</button>, an issue with ${one.count} votes in all. ` : ''}We searched vote questions, bill titles, summaries and official subject terms.</p>
       ${relHTML}`;
@@ -980,9 +983,10 @@ function searchResultsHTML() {
       <ul class="rows"><li><button type="button" data-act="pick-issue" data-i="${esc(name)}"><span>${esc(alias(name))}</span><span class="t14">${iss ? iss.count : n} votes</span></button></li></ul>
       ${relHTML}`;
   }
-  if (rel.length) return `<div class="empty"><p class="t20">No votes on bills that mention ${esc(q)}.</p><p class="t14">${searched[0].toUpperCase() + searched.slice(1)}.</p></div>${relHTML}`;
-  return `<div class="empty"><p class="t20">We found no roll-call votes about ${esc(q)} this Congress (${searched}).</p>
-      <p>We only show votes that happened. If Congress votes on it, it will show up here.</p></div>
+  if (rel.length) return `<div class="empty"><p class="t20">No vote records use the word "${esc(q)}".</p><p class="t14">${searched[0].toUpperCase() + searched.slice(1)}.</p></div>${relHTML}`;
+  // A word miss is not proof Congress never voted on the topic, so say what was searched, not what happened.
+  return `<div class="empty"><p class="t20">No vote records matched "${esc(q)}" (${searched}).</p>
+      <p>Congress may have voted on it under other words. Try a broader word, or pick an issue below.</p></div>
     <p>Try another word, or pick from the issues below.</p>`;
 }
 

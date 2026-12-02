@@ -44,14 +44,14 @@ await section('synonyms', async (p, search) => {
 
   // 1. Synonyms never pass as matches. They add a separate related-subject block.
   const ins = await search('insulin');
-  check(!/matched "insulin"/.test(ins.all) && /^No votes on bills that mention insulin\./.test(ins.all), 'insulin: no bill names it, and it says so plainly');
+  check(!/matched "insulin"/.test(ins.all) && /^No vote records use the word "insulin"\./.test(ins.all), 'insulin: no bill names it, and it says so plainly');
   check(ins.rel.length === 1 && /^Related subject: Prescription drugs \(\d+ bills\)/.test(ins.rel0.text), 'insulin: prescription drug bills shown under "Related subject: Prescription drugs (N bills)"');
   check(ins.rel0.top.every((t) => !/appropriations|reconciliation|defense authorization/i.test(t)) && ins.rel0.big.some((t) => /appropriations|reconciliation/i.test(t)), 'insulin: spending and reconciliation bills sit in the "Big bills" fold, not the top list');
   const sl = await search('student loans');
   check(/^A joint resolution providing for congressional disapproval .*Department of Education/.test(sl.directTop[0] || ''), 'student loans: the resolution on the Federal Student Loan Program ranks first, as a direct hit: ' + (sl.directTop[0] || '').slice(0, 90));
   check(!/matched "student loans"/.test(sl.all) && sl.rel.length === 1 && /^Related subject: Student aid/.test(sl.rel0.text), 'student loans: "student aid" bills are a related subject, not a match');
   const guns = await search('guns');
-  check(/^1 bill with recorded votes mentions "guns"\./.test(guns.all) && /^Law-Enforcement Innovate to De-Escalate Act$/.test(guns.directTop[0] || ''), 'guns: H.R. 2189 is a direct hit (its summary says "gun")');
+  check(/^1 bill with recorded votes matches "guns" in a title, question or summary\./.test(guns.all) && /^Law-Enforcement Innovate to De-Escalate Act$/.test(guns.directTop[0] || ''), 'guns: H.R. 2189 is a direct hit (its summary says "gun")');
   check(guns.rel.length === 1 && /^Related subject: Firearms/.test(guns.rel0.text) && !guns.rel0.top.some((t) => /Law-Enforcement Innovate to De-Escalate Act/.test(t)), 'guns: firearms bills are a related subject, without repeating the direct hit');
   const ab = await search('abortion');
   check(/^Born-Alive Abortion Survivors Protection Act$/.test(ab.directTop[0] || '') && ab.directTop.every((t) => !/appropriations|reconciliation/i.test(t)), 'abortion: bills named for it first, big bills folded');
@@ -67,13 +67,13 @@ await section('every roll call', async (p, search) => {
   await p.goto(BASE);
   await p.waitForSelector('#isearch', T);
   const adj = await search('adjourn');
-  check(/^4 roll-call votes mention "adjourn"\./.test(adj.all), 'adjourn: finds the four motions to adjourn, which have no bill');
+  check(/^4 roll-call votes match "adjourn" in a title, question or summary\./.test(adj.all), 'adjourn: finds the four motions to adjourn, which have no bill');
 });
 
 await section('wording', async (p, search) => {
   // 3. Honest "no results" wording.
   const adhd = await search('ADHD');
-  check(adhd.all.includes('We found no roll-call votes about ADHD this Congress (we searched vote questions, bill titles, summaries and official subject terms).'), 'ADHD: says what was searched');
+  check(adhd.all.includes('No vote records matched "ADHD" (we searched vote questions, bill titles, summaries and official subject terms).') && /may have voted on it under other words/.test(adhd.all), 'ADHD: says what was searched');
 
   // 4. A partial match gives the real count, not "most".
   const part = await search('zzqx tax');
@@ -82,7 +82,7 @@ await section('wording', async (p, search) => {
   // 5. Words that are names of built-in object properties look up nothing.
   for (const q of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
     const r = await search(q);
-    check(!/native code|function|object Object/i.test(r.all) && /We found no roll-call votes about/.test(r.all), `"${q}": treated as a plain word`);
+    check(!/native code|function|object Object/i.test(r.all) && /No vote records matched/.test(r.all), `"${q}": treated as a plain word`);
   }
 });
 
@@ -143,12 +143,16 @@ await section('honest matching', async (p, search) => {
   const news = await rows();
   check(news.every((t) => /\bnews\b/i.test(t)), 'news: no "New Ventures" style matches: ' + news.filter((t) => !/\bnews\b/i.test(t)).slice(0, 2).map((t) => t.split('\n')[0]).join(' | '));
   const ab = await search('abortion');
-  const head = Number((/^(\d+) bills? with recorded votes mentions? "abortion"/m.exec(ab.all) || [])[1]);
+  const head = Number((/^(\d+) bills? with recorded votes match(?:es)? "abortion" in a title, question or summary\./m.exec(ab.all) || [])[1]);
   const abRows = await rows();
-  const said = abRows.filter((t) => !/Official subject:/.test(t)).length;
-  check(head === said && abRows.length > said && /as an official subject term/.test(ab.all), `abortion: headline counts only bills that say it (${head} vs ${said}), tag-only bills counted apart`);
+  const saidRows = abRows.filter((t) => !/Official subject:/.test(t));
+  // Count bills, not rows: Born-Alive's row holds H.R. 21 and S. 6.
+  const saidBills = new Set(saidRows.flatMap((t) => [...t.matchAll(/(?:House|Senate), ([A-Z][A-Za-z.]* ?\d+):/g)].map((m) => m[1]))).size;
+  check(head === saidBills && saidBills === 2 && abRows.length > saidRows.length && /match "abortion" only through official subject terms/.test(ab.all), `abortion: headline counts bills that say it (${head} vs ${saidBills}), tag-only results counted apart`);
   const born = await p.evaluate(() => { const li = [...document.querySelectorAll('#iresults li.hit')].find((x) => /Born-Alive/.test(x.innerText)); return li ? li.innerText : ''; });
   check(/House, H\.R\. 21:/.test(born) && /Senate, S\. 6:/.test(born), 'Born-Alive row names each bill: ' + born.replace(/\n/g, ' / ').slice(0, 160));
+  const cr = await search('crypto');
+  check(/Related subject: Digital asset/.test(cr.all) && /GENIUS Act/.test(cr.all) && !/^No vote records matched/m.test(cr.all), 'crypto: the GENIUS Act shows up under Digital asset, never "no votes"');
   await search('insulin');
   const why = await p.evaluate(() => { const s = document.querySelector('#iresults section.related'); return s ? [...s.querySelectorAll(':scope > ul.found > li.hit')].map((li) => !!li.querySelector('.snip') || /prescription drug/i.test(li.querySelector('b').textContent)) : []; });
   check(why.length > 0 && why.every(Boolean), 'insulin: every related row shows why it is there (' + why.filter(Boolean).length + ' of ' + why.length + ')');

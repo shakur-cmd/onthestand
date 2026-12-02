@@ -113,13 +113,13 @@ try {
     await p.waitForSelector('#isearch', T);
     const search = async (q) => { await p.fill('#isearch', q); await p.waitForFunction((q) => document.querySelector('#iresults').innerText && !/Searching/.test(document.querySelector('#iresults').innerText) && document.querySelector('#isearch').value === q, q, T); await p.waitForTimeout(250); return p.locator('#iresults').innerText(); };
     const ss = await search('Social Security');
-    check(/^\d+ bills with recorded votes mention "Social Security"\./.test(ss) && (await p.locator('#iresults .found b').first().innerText()) === 'Social Security Child Protection Act of 2025', 'Social Security finds its voted bills, the one named for it first');
+    check(/^\d+ bills with recorded votes match "Social Security" in a title, question or summary\./.test(ss) && (await p.locator('#iresults .found b').first().innerText()) === 'Social Security Child Protection Act of 2025', 'Social Security finds its voted bills, the one named for it first');
     const adhd = await search('ADHD');
-    check(/We found no roll-call votes about ADHD this Congress/.test(adhd) && !/Closest/.test(adhd) && (await p.locator('#irows li').count()) >= 33, 'ADHD: says no votes, invents no closest match, and leaves every issue in the list');
+    check(/No vote records matched "ADHD"/.test(adhd) && !/Closest/.test(adhd) && (await p.locator('#irows li').count()) >= 33, 'ADHD: says no votes, invents no closest match, and leaves every issue in the list');
     const lunch = await search('school lunch');
     check(/No bill matches all of "school lunch"/.test(lunch) && /Only "school" matched, in \d+ bills\. The largest group, \d+ of \d+, is filed under Education, an issue with \d+ votes in all\./.test(lunch), 'two words with a partial match: says which word matched and that the count is the whole issue');
     const junk = await search('zzqx wqpz');
-    check(/We found no roll-call votes about zzqx wqpz/.test(junk) && !/matched/.test(junk), 'no partial match at all: no matched line');
+    check(/No vote records matched "zzqx wqpz"/.test(junk) && !/Only .* matched/.test(junk), 'no partial match at all: no matched line');
     const imm = await search('immigration');
     check((await p.locator('#irows [data-i="Immigration"]').count()) === 1, 'an issue name still matches its row');
     // Opening a found bill lands on it in its issue.
