@@ -489,8 +489,10 @@ function takeSentences(entries) {
       continue;
     }
     const st = S.statements.find((x) => x.id === id);
-    if (!st) continue;
+    if (!st || !st.member) continue;
     for (const [who, val] of list) {
+      // The speaker comes from the statement itself; a take (or a hand-edited link) naming anyone else is dropped.
+      if (who !== st.member) continue;
       const m = S.byId.get(who);
       if (!m) continue;
       const name = fullName(m) + ' (' + tag(m) + ')';
@@ -498,7 +500,7 @@ function takeSentences(entries) {
       let text;
       const on = isBetween(st) ? `${st.event.title} (${fmtDate(st.saidDate || st.event.date)})` : '';
       if (isBetween(st) && st.type === 'declined') text = lead + name + ', who would not answer on ' + on + '.';
-      else if (isBetween(st) && st.quote) text = lead + name + ', who said "' + st.quote.replace(/[.,;:]$/, '') + '" on ' + on + '.';
+      else if (isBetween(st) && st.quote) text = lead + name + ', who said "' + st.quote + '" on ' + on + '.';
       else if (isBetween(st)) text = lead + name + ', who spoke on ' + on + ': ' + st.summary;
       else if (st.type === 'declined' && (st.timing === 'after' || st.timing === 'day-of')) text = lead + name + ', who declined to say how they voted in the ' + st.event.title + '.';
       else if (st.type === 'declined') text = lead + name + ', who declined to say before the ' + st.event.title + ' whom they would back.';
