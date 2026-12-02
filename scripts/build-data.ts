@@ -1,4 +1,5 @@
 import { mkdir } from "node:fs/promises";
+import { billParts, billUrl } from "./bill-url";
 
 const congress = 119;
 const rosterUrl = "https://unitedstates.github.io/congress-legislators/legislators-current.json";
@@ -55,27 +56,76 @@ function kind(question: string) {
   return "other";
 }
 
-const aliases: Record<string, string> = {
-  HR: "hr", S: "s", HJRES: "hjres", HJ: "hjres", SJRES: "sjres", SJ: "sjres",
-  HCONRES: "hconres", HC: "hconres", SCONRES: "sconres", SC: "sconres", HRES: "hres", SRES: "sres",
-};
-
-const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 function xmlText(value?: string) {
-  return value?.trim().replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, entity: string) =>
-    entities[entity] ?? String.fromCodePoint(entity.startsWith("#x")
-      ? parseInt(entity.slice(2), 16) : Number(entity.slice(1)))) || null;
+  return value?.trim().replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (_, raw: string) => {
+    const entity = raw.toLowerCase();
+    return entities[entity] ?? String.fromCodePoint(entity.startsWith("#x")
+      ? parseInt(entity.slice(2), 16) : Number(entity.slice(1)));
+  }) || null;
 }
 
-async function billInfo(key: string) {
-  const [, type, number] = /^(hr|s|hjres|sjres|hconres|sconres|hres|sres)(\d+)$/.exec(key)!;
+function field(xml: string, tag: string) {
+  return new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`).exec(xml)?.[1];
+}
+
+function items(xml: string, section: string, tag: string) {
+  return [...(field(xml, section) ?? "").matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, "g"))].map(([, item]) => item);
+}
+
+const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
+function summaryPreview(text?: string) {
+  const html = text?.match(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/)?.[1] ?? xmlText(text);
+  if (!html) return null;
+  const plain = (xmlText(html.replace(/<\/?(?:p|li|ul|ol|div|br)\b[^>]*>/gi, "\n").replace(/<[^>]*>/g, "")) ?? "")
+    .split("\n").map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n");
+
+  let preview = "";
+  let complete = 0;
+  let pending = "";
+  for (const { segment } of sentences.segment(plain)) {
+    pending += segment;
+    // The default segmenter splits legislative citations and abbreviations like “U.S. Department”.
+    if (/\b(?:(?:[A-Z]\.)+|(?:Sec|Con|Res|No|Dr|Mr|Ms|Jr|Sr)\.)[ \t]+$/.test(segment)) continue;
+    const sentence = pending.trim();
+    pending = "";
+    const next = [preview, sentence].filter(Boolean).join(" ");
+    if (next.length > 300 && complete) break;
+    // Some first sentences are longer than the hard limit. Keep an excerpt at a word boundary.
+    if (next.length > 400) return next.slice(0, 300).replace(/\s+\S*$/, "") + "…";
+    preview = next;
+    if (/[.!?]["”’')\]]?$/.test(sentence) && ++complete === 2) break;
+  }
+  return preview || null;
+}
+
+async function billInfo(type: string, number: string) {
+  const key = type + number;
   const xml = await download(`${billStatusUrl}/${congress}/${type}/BILLSTATUS-${congress}${key}.xml`, `bill-${key}.xml`);
   // The top-level fields have the same indentation as the bill's other direct children.
   const indent = xml.match(/^([ \t]+)<bill>/m)?.[1];
   const direct = new RegExp(`^(${indent ?? "  "}[ \\t]+)<(?:number|type|congress)>`, "m").exec(xml)?.[1];
   const issue = xmlText(direct && xml.match(new RegExp(`^${direct}<policyArea>\\s*<name>([^<]*)</name>`, "m"))?.[1]);
   const title = xmlText(direct && xml.match(new RegExp(`^${direct}<title>([^<]*)</title>`, "m"))?.[1]);
-  return { issue, title };
+  if (!title) throw new Error(`Missing BILLSTATUS title for ${key}`);
+
+  const update = (item: string) => field(item, "updateDate") ?? "";
+  const action = (item: string) => field(item, "actionDate") ?? "";
+  const latest = items(xml, "summaries", "summary").sort((a, b) =>
+    action(b).localeCompare(action(a)) || update(b).localeCompare(update(a)))[0];
+  const summary = latest ? summaryPreview(field(latest, "text")) : null;
+  const short = items(xml, "titles", "item")
+    .filter((item) => /short title/i.test(field(item, "titleType") ?? ""))
+    .sort((a, b) => update(b).localeCompare(update(a)))[0];
+  return {
+    issue,
+    record: {
+      title, shortTitle: short ? xmlText(field(short, "title")) : null,
+      summary, summaryDate: summary ? action(latest) : null,
+      summaryVersion: summary ? xmlText(field(latest, "versionCode")) : null,
+      url: billUrl(congress, type, number),
+    },
+  };
 }
 
 const parties: Record<string, "D" | "R" | "I"> = { Democrat: "D", Republican: "R", Independent: "I" };
@@ -94,25 +144,16 @@ const [roster, ...inputs] = await Promise.all([
   }),
 ] as const);
 
-function billKey(bill: string) {
-  const match = /^([A-Z]+)(\d+)$/.exec(bill);
-  return match && aliases[match[1]] ? aliases[match[1]] + match[2] : null;
-}
-
-const keys = [...new Set(inputs.flatMap(({ rollcalls }) => rollcalls.map(({ bill_number }) => billKey(bill_number))).filter((key) => key !== null))];
+const keys = [...new Set(inputs.flatMap(({ rollcalls }) =>
+  rollcalls.map(({ bill_number }) => bill_number).filter((bill) => billParts(bill))))].sort();
 const bills = new Map<string, Awaited<ReturnType<typeof billInfo>>>();
-const failed: string[] = [];
 console.log(`Looking up ${keys.length} voted-on bills`);
 let next = 0;
 await Promise.all(Array.from({ length: 6 }, async () => {
   while (next < keys.length) {
     const key = keys[next++];
-    try {
-      bills.set(key, await billInfo(key));
-    } catch (error) {
-      failed.push(key);
-      console.warn(String(error));
-    }
+    const { type, number } = billParts(key)!;
+    bills.set(key, await billInfo(type, number));
   }
 }));
 
@@ -161,8 +202,7 @@ for (const { chamber, rollcalls, votes, members: voteview } of inputs) {
     members: order,
     votes: rollcalls.map((row) => {
       const bill = row.bill_number || null;
-      const key = bill ? billKey(bill) : null;
-      const info = key ? bills.get(key) : undefined;
+      const info = bill ? bills.get(bill) : undefined;
       const nomination = bill?.startsWith("PN");
       if (!nomination && !info) missingBill++;
       if (info && !info.issue) missingPolicy++;
@@ -172,13 +212,14 @@ for (const { chamber, rollcalls, votes, members: voteview } of inputs) {
       return {
         id: `${chamber[0]}${congress}-${row.rollnumber}`, chamber, congress, roll: Number(row.rollnumber),
         date: row.date, question: row.vote_question, result: row.vote_result, desc: row.vote_desc || row.dtl_desc,
-        bill, billTitle: info?.title ?? null, issue, kind: kind(row.vote_question),
+        bill, billTitle: info?.record.title ?? null, issue, kind: kind(row.vote_question),
         yea: Number(row.yea_count), nay: Number(row.nay_count), pos: ballots.get(row.rollnumber)!.join(""),
       };
     }),
   };
 }
 
+output["bills.json"] = Object.fromEntries(keys.map((key) => [key, bills.get(key)!.record]));
 output["members.json"] = members;
 output["issues.json"] = [...issueCounts].map(([name, count]) => ({ name, count }))
   .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
@@ -192,4 +233,4 @@ for (const [name, data] of Object.entries(output)) {
   const bytes = await Bun.write(`site/data/${name}`, JSON.stringify(data) + "\n");
   console.log(`${name}: ${bytes} bytes`);
 }
-console.log(`Other: ${issueCounts.get("Other") ?? 0} votes (${missingBill} without a resolved bill, ${missingPolicy} without a policy area; ${failed.length} failed bill requests)`);
+console.log(`Other: ${issueCounts.get("Other") ?? 0} votes (${missingBill} without a resolved bill, ${missingPolicy} without a policy area)`);

@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { billParts, billUrl } from "./bill-url";
 
 const directory = process.argv[2] ?? "site/data";
 const states = new Set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" "));
@@ -15,7 +16,28 @@ function read(file: string) {
 }
 
 try {
-  const [members, issues, meta] = await Promise.all([read("members.json"), read("issues.json"), read("meta.json")]);
+  const [members, issues, meta, bills] = await Promise.all([
+    read("members.json"), read("issues.json"), read("meta.json"), read("bills.json"),
+  ]);
+  check(bills && typeof bills === "object" && !Array.isArray(bills), "Expected a bills object");
+  const unreferenced = new Set(Object.keys(bills));
+  for (const [key, entry] of Object.entries(bills)) {
+    const parts = billParts(key);
+    check(parts && entry && typeof entry === "object", `Invalid bill entry: ${key}`);
+    const { title, shortTitle, summary, summaryDate, summaryVersion, url } = entry as Record<string, unknown>;
+    check(url === billUrl(119, parts.type, parts.number), `Invalid Congress.gov URL for ${key}`);
+    check(typeof title === "string" && title.trim() &&
+      (shortTitle === null || (typeof shortTitle === "string" && shortTitle.trim())), `Invalid title for ${key}`);
+    check(summary === null || (typeof summary === "string" && summary.trim()), `Invalid summary for ${key}`);
+    if (typeof summary === "string") {
+      check(!/<(?:\/?[a-z]|!|\?)[^>]*>/i.test(summary), `Summary contains HTML for ${key}`);
+      check(summary.length <= 400, `Summary exceeds 400 characters for ${key}`);
+      check(typeof summaryDate === "string" && date.test(summaryDate) &&
+        typeof summaryVersion === "string" && summaryVersion.trim(), `Invalid CRS summary version for ${key}`);
+    } else {
+      check(summaryDate === null && summaryVersion === null, `CRS metadata without a summary for ${key}`);
+    }
+  }
   check(Array.isArray(members) && Array.isArray(issues), "Expected members and issues arrays");
   check(new Set(members.map((member) => member.id)).size === members.length, "Duplicate member IDs");
   for (const { id, icpsr, name, first, last, state, chamber, district, party, url, phone } of members) {
@@ -58,6 +80,10 @@ try {
       check(date.test(vote.date) && kinds.has(vote.kind) &&
         [bill, billTitle].every((value) => value === null || typeof value === "string") &&
         [vote.question, vote.result, vote.desc].every((value) => typeof value === "string"), `${id} has malformed vote metadata`);
+      if (bill && !/^PN[1-9][0-9]*$/.test(bill)) {
+        check(Object.hasOwn(bills, bill), `${id} references missing bill ${bill}`);
+        unreferenced.delete(bill);
+      }
       counts.set(issue, (counts.get(issue) ?? 0) + 1);
       if (vote.date > latest) latest = vote.date;
     }
@@ -67,6 +93,8 @@ try {
   check(issues.length === counts.size && issues.every(({ name, count }, i) =>
     counts.get(name) === count && (!i || issues[i - 1].count >= count) && counts.delete(name)),
     "Issue list does not match vote totals or is not sorted");
+  check(unreferenced.size === 0, `Bills without votes: ${[...unreferenced].join(", ")}`);
+  console.log(`Bills: ${Object.keys(bills).length}`);
   console.log(`Vacancies: Senate 0; House ${435 - voting.length} (${voting.length} voting members, ${house.length - voting.length} delegates)`);
   console.log("Data checks passed.");
 } catch (error) {

@@ -16,6 +16,6 @@ The builder reuses downloads in `.cache/`. Move that folder aside before rebuild
 ## Sources
 
 - [Voteview](https://voteview.com/data) supplies 119th Congress roll calls and member votes.
-- [GovInfo BILLSTATUS](https://www.govinfo.gov/bulkdata/BILLSTATUS/119) supplies bill titles and Congress.gov policy areas. Bills without a usable policy area and votes without a resolved bill are tagged Other.
+- [GovInfo BILLSTATUS](https://www.govinfo.gov/bulkdata/BILLSTATUS/119) supplies bill titles, CRS summaries, and Congress.gov policy areas. `site/data/bills.json` uses the bill IDs from the roll calls and excludes nominations. Its previews excerpt the latest CRS summary by action date, then update date. `summaryDate` is the action date and `summaryVersion` is the BILLSTATUS version code. Bills without a CRS summary have null summary fields. Bills without a usable policy area and votes without a resolved bill are tagged Other.
 - [United States Congress Legislators](https://unitedstates.github.io/congress-legislators/) supplies the current roster.
 - Statements are manually sourced. The builder does not create or modify `site/data/statements.json`.
