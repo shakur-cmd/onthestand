@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where They Stand</title>
+<meta name="description" content="Pick an issue and see how your two senators and your House member voted, what they said, and what they would not say.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="Where They Stand, start over">Where They Stand</a>
+  <p class="tagline">Pick an issue. See how your members of Congress voted, what they said, and what they would not say.</p>
+</header>
+
+<main>
+  <section id="where" class="panel" aria-labelledby="where-h"></section>
+  <section id="issues" class="panel" aria-labelledby="issues-h" hidden></section>
+  <section id="results" aria-live="polite" hidden></section>
+</main>
+
+<footer class="foot">
+  <p id="dataline">Loading data.</p>
+  <p>Votes from <a href="https://voteview.com/data">Voteview</a>. Issue tags are Congress.gov policy areas from <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119">govinfo</a>. Member list from <a href="https://unitedstates.github.io/congress-legislators/">congress-legislators</a>. Statements are collected by hand, each with its source. Your reactions stay on this device.</p>
+</footer>
+
+<div id="takebar" class="takebar" hidden>
+  <p id="takecount"></p>
+  <button type="button" class="btn ink" data-act="open-share">Share my take</button>
+</div>
+
+<dialog id="sharebox" aria-labelledby="share-h">
+  <form method="dialog" class="sharebox">
+    <h2 id="share-h">Your take</h2>
+    <p class="hint">This is what gets shared. The link opens the same votes for whoever gets it.</p>
+    <textarea id="sharetext" rows="9" readonly></textarea>
+    <div class="sharebtns">
+      <button type="button" class="btn ink" data-act="do-share" id="sharebtn">Share</button>
+      <button type="button" class="btn" data-act="do-copy">Copy text</button>
+      <button class="btn plain" value="close">Close</button>
+    </div>
+    <p id="sharestatus" class="hint" role="status"></p>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
