@@ -58,7 +58,8 @@
       "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
       "outlet": "The Washington Post (Wayback Machine copy)",
       "date": "2026-12-01"
-    }
+    },
+    "state": "SC"
   },
   {
     "id": "ldr26-baldwin",
@@ -118,7 +119,8 @@
       "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
       "outlet": "The Washington Post (Wayback Machine copy)",
       "date": "2026-12-01"
-    }
+    },
+    "state": "OH"
   },
   {
     "id": "ldr26-colom",
@@ -139,7 +141,8 @@
       "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
       "outlet": "The Washington Post (Wayback Machine copy)",
       "date": "2026-12-01"
-    }
+    },
+    "state": "MS"
   },
   {
     "id": "ldr26-cortezmasto",
@@ -459,7 +462,8 @@
       "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
       "outlet": "The Washington Post (Wayback Machine copy)",
       "date": "2026-12-01"
-    }
+    },
+    "state": "MI"
   },
   {
     "id": "ldr26-flanagan",
@@ -480,7 +484,8 @@
       "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
       "outlet": "The Washington Post (Wayback Machine copy)",
       "date": "2026-12-01"
-    }
+    },
+    "state": "MN"
   },
   {
     "id": "ldr26-hamilton",
@@ -501,7 +506,8 @@
       "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
       "outlet": "The Washington Post (Wayback Machine copy)",
       "date": "2026-12-01"
-    }
+    },
+    "state": "KS"
   },
   {
     "id": "ldr26-jackson",
@@ -522,7 +528,8 @@
       "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
       "outlet": "The Washington Post (Wayback Machine copy)",
       "date": "2026-12-01"
-    }
+    },
+    "state": "ME"
   },
   {
     "id": "ldr26-markey",
@@ -663,7 +670,8 @@
       "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
       "outlet": "The Washington Post (Wayback Machine copy)",
       "date": "2026-12-01"
-    }
+    },
+    "state": "IA"
   },
   {
     "id": "ldr26-stratton",
@@ -684,7 +692,8 @@
       "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
       "outlet": "The Washington Post (Wayback Machine copy)",
       "date": "2026-12-01"
-    }
+    },
+    "state": "IL"
   },
   {
     "id": "ldr26-warren-hill",
@@ -865,7 +874,8 @@
       "url": "https://whipcount.dropsitenews.com/",
       "outlet": "Drop Site News whip count (citing the Associated Press)",
       "date": "2026-12-01"
-    }
+    },
+    "state": "TX"
   },
   {
     "id": "ldr26-hickenlooper-dropsite",
@@ -982,7 +992,8 @@
       "url": "https://whipcount.dropsitenews.com/",
       "outlet": "Drop Site News whip count (citing Alaska's News Source)",
       "date": "2026-12-01"
-    }
+    },
+    "state": "AK"
   },
   {
     "id": "ldr26-bennet",
@@ -1060,7 +1071,8 @@
       "url": "https://whipcount.dropsitenews.com/",
       "outlet": "Drop Site News whip count (citing Queen City News)",
       "date": "2026-12-01"
-    }
+    },
+    "state": "NC"
   },
   {
     "id": "ldr26-duckworth",

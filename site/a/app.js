@@ -960,7 +960,7 @@ function categoryCounts(ev) {
 function personName(p) {
   const m = p.member && S.byId.get(p.member);
   // A House member in a Senate caucus vote is there as a senator-elect.
-  return m ? { name: fullName(m), tag: tag(m) + (m.chamber === 'house' ? ', senator-elect' : ''), m } : { name: p.name || 'Unknown', tag: 'senator-elect', m: null };
+  return m ? { name: fullName(m), tag: tag(m) + (m.chamber === 'house' ? ', senator-elect' : ''), m } : { name: p.name || 'Unknown', tag: 'senator-elect' + ((p.list.find((st) => st.state) || {}).state ? ', ' + p.list.find((st) => st.state).state : ''), m: null };
 }
 // One card per person, with every statement and source of theirs inside it.
 function personCard(p, opts = {}) {
@@ -1006,6 +1006,13 @@ function renderEvent(ev) {
     return personCard(people.get(m.id));
   }).join('');
 
+  // The incoming senator-elect for the reader's state voted in this even though they aren't a senator yet.
+  const shownIds = new Set(mine.map((m) => m.id));
+  const incoming = S.view.s ? [...people.values()].filter((p) => p.list.length && !shownIds.has(p.member) && (p.member
+    ? (() => { const m = S.byId.get(p.member); return m && m.chamber === 'house' && m.state === S.view.s; })()
+    : p.list.some((st) => st.state === S.view.s))) : [];
+  const incomingHTML = incoming.length ? `<p class="lk evinc">Incoming senator-elect for ${esc(S.view.s)}</p>${incoming.map((p) => personCard(p)).join('')}` : '';
+
   let all = '';
   if (mode === 'all') {
     all = CATS.map(([k, label]) => {
@@ -1027,7 +1034,7 @@ function renderEvent(ev) {
       <h2 id="res-h">${esc(ev.title)}</h2>
       <p class="sub">${esc(fmtDate(ev.date))}. Secret ballot: no official record of who voted how.</p>
     </div>
-    ${mine.length ? `<h3 class="evh">${viewingShared() ? 'Members in this take' : 'Your members'}</h3><div class="evmine">${mineHTML}</div>` : ''}
+    ${mine.length ? `<h3 class="evh">${viewingShared() ? 'Members in this take' : 'Your members'}</h3><div class="evmine">${mineHTML}${incomingHTML}</div>` : ''}
     ${sideTally(ev, people)}
     ${mode === 'mine' ? `<div class="seeall"><p>See every senator in the caucus, grouped as above, with each source.</p><button type="button" class="btn ink" data-act="mode" data-m="all">See everyone</button></div>` : `<div class="seg" role="group" aria-label="Whose statements"><button type="button" data-act="mode" data-m="mine" aria-pressed="false">Only ${viewingShared() ? 'members in this take' : 'your members'}</button><button type="button" data-act="mode" data-m="all" aria-pressed="true">Everyone</button></div>${all}`}`;
 }
