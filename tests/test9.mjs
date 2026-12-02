@@ -213,6 +213,23 @@ try {
     check(bg === 'rgb(21, 12, 28)', 'dark mode uses the ballot dark background: ' + bg);
     await c.close();
   }
+
+  // 7. My members counts only yes-or-no roll calls: in the Speaker election, Y and N mean a member named a
+  // candidate, so it is neither a yes nor a no. Expected numbers come straight from the vote file.
+  {
+    const house = JSON.parse(fs.readFileSync(new URL('../site/data/votes-house.json', import.meta.url), 'utf8'));
+    const i = house.members.indexOf('W000788');
+    const yesNo = house.votes.filter((v) => !/^election of/i.test(v.question || ''));
+    const no = yesNo.filter((v) => v.pos[i] === 'N').length;
+    const of = yesNo.filter((v) => v.pos[i] !== '.').length;
+    const { c, p } = await context({ loc: { s: 'GA', d: 5, zip: '30303' } });
+    await p.goto(BASE + '#s=GA&d=5&p=members');
+    await p.waitForSelector('text=yes-or-no House roll calls', T);
+    const text = await p.locator('#app').innerText();
+    const card = text.slice(text.indexOf('Nikema Williams'));
+    check(new RegExp('\\b' + no + '\\s+no\\b').test(card) && card.includes('Of ' + of + ' yes-or-no House roll calls'), `Williams: ${no} no of ${of} yes-or-no roll calls, the Speaker election left out`);
+    await c.close();
+  }
 } catch (e) { fails++; console.log('EXCEPTION ' + e.message.split('\n')[0]); }
 check(!errors.length, 'no page or console errors ' + errors.join('; '));
 await browser.close(); console.log(fails ? fails + ' failed' : 'ALL PASSED'); process.exit(fails ? 1 : 0);

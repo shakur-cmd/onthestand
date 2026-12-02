@@ -753,9 +753,43 @@ const NEUTRAL = {
 const NE_OVALS = ['VT', 'NH', 'MA', 'RI', 'CT', 'NJ', 'DE', 'MD', 'DC'];
 const TERR_OVALS = ['PR', 'VI', 'GU', 'MP', 'AS'];
 const NE_X = 948, NE_Y0 = 212, NE_STEP = 47;
+// Where each state's label sits on the 975 by 610 map (us-map.json label centers; WV and VA nudged apart so
+// their labels never cover each other). Kept here so the map works before, and without, the shapes file.
+const MAP_C = {"AL":[672,432],"AK":[102,523],"AZ":[208,382],"CO":[332,290],"FL":[768,516],"GA":[736,428],"IN":[665,269],"KS":[456,309],"ME":[919,94],"MN":[525,132],"NC":[801,351],"ND":[429,104],"OK":[471,376],"PA":[806,226],"SD":[430,172],"TX":[434,469],"WY":[308,195],"MO":[560,312],"WV":[770,292],"IL":[615,270],"NM":[311,393],"AR":[564,391],"CA":[82,288],"HI":[299,573],"IA":[540,227],"KY":[688,321],"MI":[670,167],"MS":[618,438],"MT":[287,100],"NY":[834,172],"OH":[724,253],"OR":[103,134],"TN":[674,361],"UT":[227,269],"VA":[822,306],"WA":[124,59],"WI":[595,167],"NE":[434,239],"SC":[779,392],"ID":[199,147],"NV":[142,252],"LA":[576,478]};
+function shapesHTML(cls) {
+  const U = S.usmap;
+  if (!U) return '';
+  return Object.keys(U.states).map((s) => `<path class="st ${cls(s)}" d="${U.states[s].d}" data-act="tile" data-s="${s}"/>`).join('')
+    + `<path class="borders" d="${U.borders}"/>`
+    + NE_OVALS.map((s, i) => `<line class="leader" x1="${U.states[s].c[0]}" y1="${U.states[s].c[1]}" x2="${NE_X - 26}" y2="${NE_Y0 + NE_STEP * i}"/>`).join('');
+}
 function ensureMap() {
   if (S.usmap || S.usmapLoading) return;
-  S.usmapLoading = getJSON('us-map.json').then((d) => { if (d && d.states) { S.usmap = d; if (pageNow() === 'home') redrawMap(); } }).catch(() => {});
+  S.usmapLoading = getJSON('us-map.json').then((d) => {
+    if (!d || !d.states) throw new Error('no shapes');
+    S.usmap = d;
+    // Only the drawing is filled in. The buttons stay as they are, so whatever had focus keeps it.
+    const svgEl = $('.map .shapes');
+    if (svgEl && pageNow() === 'home') {
+      const own = S.loc && S.loc.s;
+      const search = !!S.interest && S.mapMode === 'search';
+      if (search) redrawMapKeepingFocus();
+      else svgEl.innerHTML = shapesHTML((s) => [s === own ? 'on' : '', S.preview === s ? 'sel' : ''].filter(Boolean).join(' '));
+    }
+  }).catch(() => {
+    // No shapes: the labels still work where they are, and the list opens as the plain way in.
+    S.usmapFailed = true;
+    const dl = $('.picklist'); if (dl) dl.open = true;
+    const m = $('.map'); if (m) m.classList.add('noshapes');
+  });
+}
+function redrawMapKeepingFocus() {
+  const a = document.activeElement;
+  const sec = $('#mapsec');
+  const sel = a && sec && sec.contains(a) && a.dataset.act ? (a.closest('#preview') ? '#preview ' : '') + `${a.classList.contains('pick') ? '.pick' : a.classList.contains('tile') ? '.tile' : ''}[data-act="${a.dataset.act}"]${a.dataset.s ? `[data-s="${a.dataset.s}"]` : ''}` : null;
+  redrawMap();
+  const again = sel && $(sel);
+  if (again) again.focus({ preventScroll: true });
 }
 function mapHTML(title) {
   const I = S.interest;
@@ -764,7 +798,6 @@ function mapHTML(title) {
   const fills = search ? topicFills(I, sub) : null;
   const own = S.loc && S.loc.s;
   const info = (s) => (search ? stateTopic(I, s, sub, fills) : null);
-  const U = S.usmap;
   ensureMap();
   const cls = (s) => { const x = info(s); return [x ? x.cls : '', !search && s === own ? 'on' : '', S.preview === s ? 'sel' : ''].filter(Boolean).join(' '); };
   const btn = (s, kind, style) => {
@@ -776,18 +809,17 @@ function mapHTML(title) {
   const land = TILES.map((t) => t.s).filter((s) => !NE_OVALS.includes(s) && !TERR_OVALS.includes(s));
   // Each state is drawn as its own shape, and the whole shape is the target. The buttons are the same targets for
   // keyboards and screen readers: one sits unseen at each state's center, and small states get an oval of their own.
-  let shapes = '';
-  if (U) {
-    const order = Object.keys(U.states);
-    shapes = order.map((s) => `<path class="st ${cls(s)}" d="${U.states[s].d}" data-act="tile" data-s="${s}"/>`).join('')
-      + `<path class="borders" d="${U.borders}"/>`
-      + NE_OVALS.map((s, i) => `<line class="leader" x1="${U.states[s].c[0]}" y1="${U.states[s].c[1]}" x2="${NE_X - 26}" y2="${NE_Y0 + NE_STEP * i}"/>`).join('')
-      + land.map((s) => { const [x, y] = U.states[s].c; const t = info(s); return `<text class="tl ${cls(s)}" x="${x}" y="${t ? y - 9 : y}">${s}</text>${t ? `<g class="ti ${cls(s)}" transform="translate(${x - 10},${y + 3}) scale(1.25)">${t.topic ? TOPIC_ICON[t.topic.label] || '<circle cx="8" cy="8" r="3"/>' : t.icon}</g>` : ''}`; }).join('');
-  }
-  const tiles = `<div class="usa"><div class="land"><svg class="shapes" viewBox="0 0 975 610" aria-hidden="true">${shapes}</svg>
-      ${land.map((s) => btn(s, 'lbl', U ? `left:${pct(U.states[s].c[0], 975)};top:${pct(U.states[s].c[1], 610)}` : '')).join('')}</div>
+  // The label buttons and ovals work on their own, placed from MAP_C; the shapes are drawn under them when
+  // us-map.json arrives, without touching the buttons, so focus stays where it was.
+  const tiles = `<div class="usa"><div class="land"><svg class="shapes" viewBox="0 0 975 610" aria-hidden="true">${shapesHTML(cls)}</svg>
+      ${land.map((s) => btn(s, 'lbl', `left:${pct(MAP_C[s][0], 975)};top:${pct(MAP_C[s][1], 610)}`)).join('')}</div>
       <div class="ne">${NE_OVALS.map((s, i) => btn(s, 'so', `--x:${pct(NE_X, 975)};--y:${pct(NE_Y0 + NE_STEP * i, 610)}`)).join('')}</div></div>
     <div class="terr">${TERR_OVALS.map((s) => btn(s, 'so', '')).join('')}</div>`;
+  // Every state and territory by name, each a full-size target: the sure way in on a small screen, and the
+  // whole way in if the shapes never arrive.
+  const names = Object.keys(STATES).filter((s) => TILES.some((t) => t.s === s)).sort((x, y) => STATES[x].localeCompare(STATES[y]));
+  const list = `<details class="picklist"${S.pickOpen || S.usmapFailed ? ' open' : ''}><summary>Pick from a list</summary>
+      <ul class="picks">${names.map((s) => `<li><button type="button" class="pick${!search && s === own ? ' on' : ''}${S.preview === s ? ' sel' : ''}" data-act="tile" data-s="${s}" aria-expanded="${S.preview === s}">${esc(STATES[s])}</button></li>`).join('')}</ul></details>`;
   const tabs = I ? `<div class="seg" role="group" aria-label="Map view">
       <button type="button" data-act="map-mode" data-m="plain" aria-pressed="${!search}">Plain map</button>
       <button type="button" data-act="map-mode" data-m="search" aria-pressed="${search}">Searches</button></div>` : '';
@@ -811,9 +843,10 @@ function mapHTML(title) {
   return `<h2 class="t20">${search ? 'What people searched for' : esc(title)}</h2>
     ${tabs}
     ${subTabs}
-    <div class="map${search ? ' searches' : ''}">${tiles}</div>
+    <div class="map${search ? ' searches' : ''}${S.usmapFailed ? ' noshapes' : ''}">${tiles}</div>
     ${S.preview ? previewHTML(S.preview, search ? info(S.preview) : null, sub) : ''}
-    ${extra}`;
+    ${extra}
+    ${list}`;
 }
 function previewHTML(s, x, mapSub) {
   const sub = mapSub === 'standout' ? 'Stands out' : 'Most searched';
@@ -1052,11 +1085,19 @@ function recordHTML(m) {
     const marks = pos === '-' ? '' : `<span class="compact p${pos}"><span class="ovals" aria-hidden="true"><i class="ov y"></i><i class="ov n"></i></span></span>`;
     latest = `<p class="t14 latest"><span>Newest ${ch} roll call, ${esc(fmtDate(L.vote.date))}:</span> <span class="lv">${marks}<b>${esc(posPast[pos])}</b>. <a href="${recordUrl(L.vote)}" target="_blank" rel="noopener">Record</a></span></p>`;
   }
+  // The bar is drawn to scale and nothing else: a small count is a sliver. The numbers sit under it.
+  const choice = (R.rolls && R.rolls[m.chamber] && R.rolls[m.chamber].choice) || 0;
   return `<div class="rec">
-      <p class="recbar">${parts.map(([c, n, w]) => `<span class="${c}" style="flex:${n}"><i aria-hidden="true"></i><span><b>${n}</b> ${w}</span></span>`).join('')}</p>
-      <p class="t14">Of ${r.of} ${ch} roll calls this Congress that ${esc(m.last)} was in office for, through ${esc(fmtDate(R.through[m.chamber]))}.</p>
+      <p class="recbar" aria-hidden="true">${parts.filter(([, n]) => n).map(([c, n]) => `<i class="${c}" style="flex:${n} 0 0"></i>`).join('')}</p>
+      <p class="recnums">${parts.map(([c, n, w]) => `<span><i class="${c}" aria-hidden="true"></i><b>${n}</b> ${w}</span>`).join('')}</p>
+      <p class="t14">Of ${r.of} yes-or-no ${ch} roll calls ${congressWords()} that ${esc(m.last)} was in office for, through ${esc(fmtDate(R.through[m.chamber]))}.${choice ? ` ${choice === 1 ? 'One vote' : choice + ' votes'} to elect a candidate ${choice === 1 ? 'is' : 'are'} not counted.` : ''}</p>
       ${latest}
     </div>`;
+}
+// "in the 119th Congress", or both when two are in the data during the January turnover.
+function congressWords() {
+  const c = (S.summary && S.summary.congresses) || (S.meta && S.meta.congresses) || [];
+  return c.length ? `in the ${c.map(ordinal).join(' and ')} ${c.length > 1 ? 'Congresses' : 'Congress'}` : 'on record here';
 }
 function membersHTML() {
   const { s, d } = S.view;
@@ -1074,7 +1115,7 @@ function membersHTML() {
   };
   return `<div class="pagehead"><h1 class="h1">${own ? 'My members' : 'Members for ' + esc(STATES[s])}</h1>
     <p>${esc(placeName(s, d))}${!own && !viewingShared() ? ` <button type="button" class="link" data-act="claim-loc">I live here</button>` : ''}</p>
-    <p class="t14">Each bar is every roll call a member was in office for this Congress. Yes is on the left and no on the right, in the same ink. Members miss votes for many reasons, including illness and family.</p>${railHTML().replace(/<p class="lbl">(Your members|Members shown)<\/p><ul>.*?<\/ul>/s, '')}</div>
+    <p class="t14">Each bar is every yes-or-no roll call a member was in office for ${congressWords()}, drawn to scale. Yes is solid, no is hatched, in the same ink. Members miss votes for many reasons, including illness and family.</p>${railHTML().replace(/<p class="lbl">(Your members|Members shown)<\/p><ul>.*?<\/ul>/s, '')}</div>
     ${senatorsOf(s).length ? `<h2 class="t20">Senate</h2><ul class="rows">${senatorsOf(s).map(row).join('')}</ul>` : `<p class="t14">${esc(STATES[s])} has no senators.</p>`}
     <h2 class="t20">House</h2>
     ${!rep && house.length > 1 ? `<p class="t14">${house.length} districts. Tap one to see that member's votes with your senators'.</p>` : ''}
@@ -1144,6 +1185,7 @@ async function renderResults() {
   }
   const chambers = S.view.mode === 'all' ? ['senate', 'house'] : [...new Set(mine.map((m) => m.chamber))];
   el.innerHTML = renderIssue(i, chambers);
+  markCuts();
   updateLock();
   fillCards();
   if (S.pendingJump) { const id = S.pendingJump; S.pendingJump = null; jumpTo(id); }
@@ -1894,17 +1936,22 @@ async function cardBlob(key) {
   for (let x = X; x < W; x += 52) g.fillRect(x, 0, 28, 22);
   oval(X, 96, 52, 32, true);
   g.font = display.replace('#', 56); g.fillText('On the Stand', X + 70, 132);
-  // Measure the middle block first, then center it between the site name and the footer.
-  const blocks = [
-    { t: L.who, font: sans(400), size: 44, min: 32, max: 2, lh: 1.3, alpha: 0.92, gap: 0 },
-    { t: L.vote, font: display, size: 210, min: 130, max: 1, lh: 0.98, gap: 30 },
-    { ovals: true, h: 64, gap: 26 },
-    { t: L.what, font: sans(400), size: 58, min: 40, max: 6, lh: 1.25, gap: 44 },
-    { t: L.res, font: sans(400), size: 40, min: 30, max: 2, lh: 1.3, alpha: 0.85, gap: 28 },
-  ].map((x) => (x.t ? { ...x, f: fitText(g, x.t, x.font, x.size, x.min, TW, x.max) } : x));
-  const pill = 108;
-  const total = blocks.reduce((a, x) => a + x.gap + (x.f ? x.f.lines.length * x.f.px * x.lh : x.h), 0) + 56 + pill;
-  let y = Math.max(210, 190 + (H - 190 - 180 - total) / 2);
+  // The footer keeps its strip at the bottom. The middle block is measured, and shrunk step by step until it
+  // fits between the site name and that strip, so long titles never run into the footer or off the card.
+  const TOP = 200, FLOOR = H - 150 - 44, pill = 108, GAP = 56;
+  let blocks, total;
+  for (let k = 1; ; k -= 0.06) {
+    blocks = [
+      { t: L.who, font: sans(400), size: 44, min: 32, max: 2, lh: 1.3, alpha: 0.92, gap: 0 },
+      { t: L.vote, font: display, size: 210, min: 130, max: 1, lh: 0.98, gap: 30 },
+      { ovals: true, h: 64, gap: 26 },
+      { t: L.what, font: sans(400), size: 58, min: 40, max: 6, lh: 1.25, gap: 44 },
+      { t: L.res, font: sans(400), size: 40, min: 30, max: 2, lh: 1.3, alpha: 0.85, gap: 28 },
+    ].map((x) => (x.t ? { ...x, gap: x.gap * k, f: fitText(g, x.t, x.font, Math.round(x.size * k), Math.round(x.min * k), TW, x.max) } : { ...x, gap: x.gap * k }));
+    total = blocks.reduce((a, x) => a + x.gap + (x.f ? x.f.lines.length * x.f.px * x.lh : x.h), 0) + GAP * k + pill;
+    if (TOP + total <= FLOOR || k < 0.5) { blocks.k = k; break; }
+  }
+  let y = TOP + Math.max(0, (FLOOR - TOP - total) / 2);
   const pos = posOf(v, m.id);
   for (const x of blocks) {
     y += x.gap;
@@ -1921,7 +1968,7 @@ async function cardBlob(key) {
     for (const l of x.f.lines) { y += x.f.px * x.lh; g.fillText(l, X, y - x.f.px * (x.lh - 1) - x.f.px * 0.18); }
     g.globalAlpha = 1;
   }
-  y += 56;
+  y += GAP * blocks.k;
   // The reader's own mark: a paper slip with an oval filled in by hand.
   g.font = sans(700).replace('#', 54);
   const tw = g.measureText(L.take).width;
@@ -1938,7 +1985,7 @@ async function cardBlob(key) {
   g.font = sans(400).replace('#', foot.px); g.fillText(foot.lines[0], X, H - 82);
   g.globalAlpha = 1;
   const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
-  if (blob) S.cards[key] = { blob, url: URL.createObjectURL(blob), name: `on-the-stand-${v.id}-${slug(m.last)}.png` };
+  if (blob) S.cards[key] = { fit: { takeBottom: Math.round(y + pill), takeRight: Math.round(X + tw + 64 + 98), floor: FLOOR, k: +blocks.k.toFixed(2) }, blob, url: URL.createObjectURL(blob), name: `on-the-stand-${v.id}-${slug(m.last)}.png` };
   return S.cards[key] || null;
 }
 async function fillCards() {
@@ -2020,7 +2067,10 @@ function shellHTML(page) {
 }
 function titleFor(page) {
   const s = S.view.s && STATES[S.view.s];
-  if (page === 'record') return `${issueName(S.view.i)}: how ${S.view.mode === 'all' || !s ? 'Congress' : s + "'s members"} voted | On the Stand`;
+  const who = S.view.mode === 'all' || !s ? 'Congress' : s + "'s members";
+  // Events off the record (the secret-ballot leader election) have statements, not recorded votes.
+  if (page === 'record' && /^x:/.test(S.view.i || '')) return `${issueName(S.view.i)}: what ${who} said | On the Stand`;
+  if (page === 'record') return `${issueName(S.view.i)}: how ${who} voted | On the Stand`;
   if (page === 'members') return `${s ? 'Members for ' + s : 'Members'} | On the Stand`;
   return { issues: 'Issues Congress voted on | On the Stand', news: 'In the news | On the Stand', how: 'How this works | On the Stand' }[page] || 'On the Stand';
 }
@@ -2045,6 +2095,12 @@ async function render() {
   if (page === 'how') $('#app .how-stmts').textContent = howStmts();
 }
 // Redraw the record after a take or an ask, keeping folded sections open and the scroll where it was.
+// Which summaries run past two lines: only those get the ellipsis and the More button.
+function markCuts() {
+  for (const p of document.querySelectorAll('.sum:not(.open)')) if (p.clientHeight) p.classList.toggle('cut', p.scrollHeight > p.clientHeight + 2);
+}
+window.addEventListener('resize', markCuts);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(markCuts);
 async function redraw() {
   if (pageNow() !== 'record') return;
   const open = [...document.querySelectorAll('#app details[data-key][open]')].map((d) => d.dataset.key);
@@ -2113,7 +2169,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.id === 'zip') lookupZip(e.target.value.replace(/\D/g, ''));
 });
-document.addEventListener('toggle', (e) => { if (e.target.open && e.target.matches && e.target.matches('details')) fillDetails(e.target); }, true);
+document.addEventListener('toggle', (e) => { if (e.target.classList && e.target.classList.contains('picklist')) S.pickOpen = e.target.open; if (e.target.open) setTimeout(markCuts, 0); if (e.target.open && e.target.matches && e.target.matches('details')) fillDetails(e.target); }, true);
 
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-act], #call');
@@ -2147,6 +2203,7 @@ document.addEventListener('click', async (e) => {
     if (open) S.sumOpen.add(k); else S.sumOpen.delete(k);
     const sum = b.closest('.bill').querySelector('.sum');
     sum.classList.toggle('open', open);
+    if (open) sum.classList.remove('cut'); else markCuts();
     b.setAttribute('aria-expanded', open);
     b.textContent = open ? 'Less' : 'More';
   }
@@ -2155,7 +2212,7 @@ document.addEventListener('click', async (e) => {
     redrawMap();
     // The redraw replaces the button that had focus; keyboard users land on the preview's first action, or back on the tile.
     const first = S.preview && $('#preview button');
-    (first || $(`.tile[data-s="${b.dataset.s}"]`)).focus({ preventScroll: true });
+    (first || $(`${b.classList.contains('pick') ? '.pick' : '.tile'}[data-s="${b.dataset.s}"]`)).focus({ preventScroll: true });
     const pv = $('#preview');
     if (pv) pv.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
   }
@@ -2300,7 +2357,7 @@ function prefetch(s) {
     if (!(await zipProbe)) { S.zipAvailable = false; if (pageNow() === 'home') render(); }
     // Search interest is optional: without its file the map has no Searches tab.
     S.interest = await interestProbe;
-    if (S.interest && pageNow() === 'home') redrawMap();
+    if (S.interest && pageNow() === 'home') redrawMapKeepingFocus();
   } catch (e) {
     $('#app').innerHTML = `<p>Could not load the data (${esc(e.message)}). Reload the page to try again.</p>`;
   }
