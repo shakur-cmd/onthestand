@@ -1,4 +1,4 @@
-# Where They Stand
+# On the Stand
 
 See how your members of Congress voted on the issues you care about.
 
