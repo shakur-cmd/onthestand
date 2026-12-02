@@ -1992,7 +1992,7 @@ function openerFor(a, tone = a.tone) {
       if (p.backed === 'Neither') return `${by} that you backed neither candidate ${race}. ${secret} How did you vote, and why?`;
       return `${by} that you backed ${p.backed} ${race}. ${secret} Did you vote for ${p.backed}? Please confirm it on the record.`;
     }
-    const said = { declined: `declined to say how you voted ${race}`, wouldnt: `would not say whom you would back ${race}`, undecided: `had not decided whom to back ${race}` }[p.cat];
+    const said = { declined: `declined to say how you voted ${race}`, wouldnt: `would not say whom you would back ${race}`, undecided: `had not said whom you would back ${race}` }[p.cat];
     const known = by && said ? `${by} that you ${said}.`
       : by ? `${by} what you said about the race ${race}, but not whom you backed.`
       : `I could not find anything you said publicly about the vote ${race}.`;
@@ -2025,9 +2025,8 @@ function citedStatement(p, tone) {
 function reportedBy(st) {
   const o = st.source.outlet;
   if (/^Office of /.test(o)) return 'Your office said';
-  const cited = o.match(/\(citing (.+)\)$/);
-  const name = cited ? cited[1] : o.replace(/\s*\([^)]*\)$/, '');
-  return name.charAt(0).toUpperCase() + name.slice(1) + ' reported';
+  // A whip count is named as itself, not by the outlets it cites: its page is the link the draft attaches.
+  return o.replace(/\s*\([^)]*\)$/, '').replace(/ whip count$/, '') + ' reported';
 }
 // A few ways to start their own line. Tapping one puts it in the box; the words that are theirs still have to follow.
 const STARTERS = {
@@ -2051,8 +2050,10 @@ const wordsOf = (s) => (s.normalize('NFKC').replace(/[\p{Cf}\p{Mn}\p{Me}]/gu, ''
   .filter((w) => w.length >= 2 && SCRIPTS.some((r) => r.test(w)));
 function ownOK(a) {
   const tones = isVoteId(a.e) ? ['agree', 'disagree', 'missed', 'why'] : [a.tone];
-  const opener = new Set(tones.flatMap((t) => [openerFor(a, t), ...startersFor({ ...a, tone: t })].flatMap(wordsOf)));
-  const words = new Set(wordsOf(a.own));
+  const opener = new Set(tones.flatMap((t) => wordsOf(openerFor(a, t))));
+  // Words from a starter they tapped are ours, not theirs, so they count toward neither number.
+  const starter = new Set(tones.flatMap((t) => startersFor({ ...a, tone: t })).flatMap(wordsOf));
+  const words = new Set(wordsOf(a.own).filter((w) => !starter.has(w)));
   return words.size >= 8 && [...words].filter((w) => !opener.has(w)).length >= 4;
 }
 function whereFrom() {
@@ -2641,8 +2642,8 @@ document.addEventListener('click', async (e) => {
   else if (act === 'starter') {
     const o = $('#own');
     const cur = o.value.trim();
-    // An untouched start is swapped for the new one; anything they wrote is kept and the start goes after it.
-    o.value = (!cur || startersFor(S.ask).includes(cur) ? '' : cur + ' ') + b.dataset.s + ' ';
+    // An untouched start is swapped for the new one; anything they wrote is kept exactly and the start goes after it.
+    o.value = (!cur || startersFor(S.ask).includes(cur) ? '' : o.value + (/\s$/.test(o.value) ? '' : ' ')) + b.dataset.s + ' ';
     o.focus();
     o.setSelectionRange(o.value.length, o.value.length);
     o.dispatchEvent(new Event('input', { bubbles: true }));
