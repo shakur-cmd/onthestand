@@ -3,43 +3,47 @@
 <head>
 <meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Where They Stand</title>
-<meta name="description" content="Pick an issue and see how your two senators and your House member voted, what they said, and what they would not say.">
+<title>On the Stand</title>
+<meta name="description" content="See how your members of Congress voted. Then ask them why.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="./" aria-label="Where They Stand, start over">Where They Stand</a>
-  <p class="tagline">Pick an issue. See how your members of Congress voted, what they said, and what they would not say.</p>
+  <a class="mark" href="./" aria-label="On the Stand, start over">On the Stand</a>
+  <span id="topact"></span>
 </header>
 
-<main>
-  <section id="where" class="panel" aria-labelledby="where-h"></section>
-  <section id="issues" class="panel" aria-labelledby="issues-h" hidden></section>
-  <section id="results" aria-live="polite" hidden></section>
-</main>
+<main id="app" aria-live="polite"><p class="loading">Loading.</p></main>
 
 <footer class="foot">
-  <p id="dataline">Loading data.</p>
-  <p>Votes from <a href="https://voteview.com/data">Voteview</a>. Issue tags are Congress.gov policy areas from <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119">govinfo</a>. Member list from <a href="https://unitedstates.github.io/congress-legislators/">congress-legislators</a>. Statements are collected by hand, each with its source. Your reactions stay on this device.</p>
+  <p id="dataline" class="t14">Loading data.</p>
+  <details id="how" data-key="how">
+    <summary>How this works</summary>
+    <h2 class="t20">Votes</h2>
+    <p>Every vote is a recorded roll call from Voteview. Passed, failed or defeated comes from the official result, not from the counts, because some votes need 60 or two-thirds. Each bill shows its deciding vote first. Procedure votes, like ending debate, rules and amendments, are folded under each bill and explained in plain words. Party totals include members who have since left office, so they add up to the official count.</p>
+    <p>Members miss votes for many reasons, including illness and family. A missed vote is shown as missed, not as a dodge.</p>
+    <h2 class="t20">Issues</h2>
+    <p>Each issue is the Congress.gov policy area of the bill. When a bill is really about something else (a "vehicle" bill), it is also listed under that issue, with a note and a source. Bill summaries are the first sentence of the Congressional Research Service summary, linked to the full text on Congress.gov.</p>
+    <h2 class="t20">Statements</h2>
+    <p>Statements are collected by hand, each with its source and the date it was said. <span id="how-stmts"></span> A missing statement means we have not found one, not that none exists. Your own members' statements show first; everyone else's are one tap away, with members who voted against most of their party listed first.</p>
+    <h2 class="t20">Asking your members</h2>
+    <p>I agree and I disagree start a message to that member, opening with their vote. You add your own words, and we never write or change them. Senators get your message through their official contact form; House members by phone or their own site. You send it yourself, so the office can see it comes from a constituent. Offices often take months to reply, if they do. "I sent it" is saved only on this device. A public record of who asked and who answered is coming; it will not label anyone as not answering before 90 days.</p>
+    <h2 class="t20">Where you live</h2>
+    <p>ZIP codes are matched to House districts with Census ZIP areas, which are close to but not exactly postal ZIP codes. When a ZIP spans more than one district, you pick yours. Your location, takes and asks stay on this device.</p>
+    <p class="t14">Sources: <a href="https://voteview.com/data">Voteview</a>, <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119">govinfo</a> (policy areas and CRS summaries), <a href="https://unitedstates.github.io/congress-legislators/">congress-legislators</a> (members, phones and contact forms), and the Census Bureau (ZIP areas).</p>
+  </details>
 </footer>
 
-<div id="takebar" class="takebar" hidden>
-  <p id="takecount"></p>
-  <button type="button" class="btn ink" data-act="open-share">Share my take</button>
-</div>
+<dialog id="ask" class="sheet" aria-labelledby="ask-h"><div id="askbody" class="stack"></div></dialog>
 
-<dialog id="sharebox" aria-labelledby="share-h">
-  <form method="dialog" class="sharebox">
-    <h2 id="share-h">Your take</h2>
+<dialog id="sharebox" class="sheet" aria-labelledby="share-h">
+  <form method="dialog" class="stack">
+    <div class="sheet-top"><h2 id="share-h" class="t20">Your take</h2><button class="link" value="close">Close</button></div>
     <div id="sharetext" class="sharetext" tabindex="0" aria-label="Your take, as it will be shared"></div>
-    <p class="hint">The link at the end opens the same votes for whoever gets it.</p>
-    <div class="sharebtns">
-      <button type="button" class="btn ink" data-act="do-share" id="sharebtn">Share</button>
-      <button type="button" class="btn" data-act="do-copy">Copy text</button>
-      <button class="btn plain" value="close">Close</button>
-    </div>
-    <p id="sharestatus" class="hint" role="status"></p>
+    <p class="t14">The link at the end opens the same votes for whoever gets it. Nothing is sent to your members.</p>
+    <button type="button" class="btn fill" data-act="do-share" id="sharebtn">Share</button>
+    <button type="button" class="btn" data-act="do-copy">Copy text</button>
+    <p id="sharestatus" class="t14" role="status"></p>
   </form>
 </dialog>
 

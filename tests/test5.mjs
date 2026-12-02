@@ -29,11 +29,14 @@ const fmt = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month
 console.log(`  issue ${issue}: ${here.length} between-vote statements; your member ${m.name} (${loc})`);
 
 await page.goto(BASE + '#' + loc + '&i=' + encodeURIComponent(issue));
-await page.waitForSelector('#results .res-head', { timeout: 15000 });
+await page.waitForSelector('article.bill', { timeout: 15000 });
 await page.waitForTimeout(300);
-const sec = page.locator('section.between');
+const sec = page.locator('details.between');
 check((await sec.count()) === 1, 'issue page has a Said between votes section');
-check(new RegExp(`Said between votes \\(${here.length}\\)`).test(await sec.locator('h3').innerText()), `section counts all ${here.length} statements on ${issue}`);
+check(!(await sec.evaluate((d) => d.open)), 'it starts closed, below the bill cards');
+check(await page.evaluate(() => { const d = document.querySelector('details.between'); const b = [...document.querySelectorAll('article.bill')].pop(); return !!(b && (b.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING)); }), 'it comes after the bill cards');
+check(new RegExp(`Said between votes \\(${here.length}\\)`).test(await sec.locator('summary').innerText()), `section counts all ${here.length} statements on ${issue}`);
+await sec.locator('summary').click();
 
 // Order: your members first, newest first; then others newest first.
 const mineIds = new Set([m.id, ...members.filter((x) => x.current !== false && x.chamber === 'senate' && x.state === m.state).map((x) => x.id)]);
@@ -43,38 +46,33 @@ const shownIds = await cards.evaluateAll((els) => els.map((e) => e.dataset.st));
 const firstMine = here.filter((s) => mineIds.has(s.member)).length;
 check(shownIds.slice(0, firstMine).every((id) => mineIds.has((here.find((s) => s.id === id) || {}).member)), 'your members\' statements come first');
 check(JSON.stringify(shownIds.map((id) => dateOf(here.find((s) => s.id === id)))) === JSON.stringify(expected.map(dateOf)), 'newest first within each group');
+check((await sec.locator('.stmt .qreact').count()) === firstMine, `agree and disagree only on your members' ${firstMine} statements`);
 
-// Only your members' statements are open, so the votes stay near the top; everyone else is folded.
-const openCards = await sec.evaluate((s) => [...s.querySelectorAll(':scope > .stmt')].length);
-const others = here.length - firstMine;
-check(openCards === firstMine && (others ? (await sec.locator('details.morestmt summary').innerText()).includes(`${others} from other members`) : (await sec.locator('details.morestmt').count()) === 0), `your ${firstMine} open, ${others} from other members folded`);
-
-// Each card: topic, date, source link. One shared topic is said once, in the section intro.
-await sec.locator('details.morestmt summary').click().catch(() => {});
+// Each card: topic, date, source link. One shared topic is said once, in the intro.
 const first = cards.first();
 const firstText = await first.innerText();
 const st0 = here.find((s) => s.id === shownIds[0]);
 const topics = new Set(here.map((s) => s.event.title));
-if (topics.size === 1) check((await sec.locator('.hint.order').innerText()).includes(st0.event.title) && (await sec.locator('.topic').count()) === 0, 'one shared topic named once, not on every card');
+if (topics.size === 1) check((await sec.locator('.intro').innerText()).includes(st0.event.title) && (await sec.locator('.topic').count()) === 0, 'one shared topic named once, not on every card');
 else check(firstText.includes('On: ' + st0.event.title), 'card shows the topic title');
 check(firstText.includes('Said ' + fmt(dateOf(st0))), 'card shows the date it was said');
 check((await first.locator(`.src a[href="${st0.source.url}"]`).count()) === 1, 'card links its source');
 const srcLine = await first.locator('.src').innerText();
 check(st0.source.date !== dateOf(st0) || !srcLine.includes('published'), 'said date not repeated as published date: ' + srcLine);
 
-// A place with none of its members on this issue: nothing open, all folded behind one line.
+// A place with none of its members on this issue says so.
 {
   const pg = await ctx.newPage();
   await pg.goto(BASE + '#s=MI&d=11&i=Health');
-  await pg.waitForSelector('#results .res-head', { timeout: 15000 });
+  await pg.waitForSelector('article.bill', { timeout: 15000 });
   const hs = statements.filter((s) => s.event && s.event.kind === 'issue' && s.issue === 'Health');
   const miIds = new Set(members.filter((x) => x.current !== false && x.state === 'MI' && (x.chamber === 'senate' || x.district === 11)).map((x) => x.id));
   if (hs.length && !hs.some((s) => miIds.has(s.member))) {
-    const n = await pg.evaluate(() => document.querySelectorAll('section.between > .stmt').length);
-    const sum = await pg.locator('section.between details.morestmt summary').innerText();
-    check(n === 0 && sum.includes(`${hs.length} from other members`), `MI-11 Health: none open, ${hs.length} folded (${sum})`);
+    await pg.locator('details.between summary').click();
+    const txt = await pg.locator('details.between').innerText();
+    check(/None from your members yet/.test(txt) && txt.includes(`From other members (${hs.length})`), `MI-11 Health: none from your members, ${hs.length} from others`);
     const ht = new Set(hs.map((s) => s.event.title));
-    if (ht.size === 1) check((await pg.locator('section.between .hint.order').innerText()).includes([...ht][0]) && (await pg.locator('section.between .topic').count()) === 0, 'MI-11 Health: shared topic named once in the intro, not per card');
+    if (ht.size === 1) check((await pg.locator('details.between .intro').innerText()).includes([...ht][0]) && (await pg.locator('details.between .topic').count()) === 0, 'MI-11 Health: shared topic named once in the intro, not per card');
   } else console.log('SKIP MI-11 Health case no longer applies');
   await pg.close();
 }
@@ -82,22 +80,20 @@ check(st0.source.date !== dateOf(st0) || !srcLine.includes('published'), 'said d
 // Declined is a dodge card.
 const declined = here.find((s) => s.type === 'declined') || between.find((s) => s.type === 'declined');
 if (declined) {
-  if (declined.issue !== issue) { await page.goto(BASE + '#' + loc + '&i=' + encodeURIComponent(declined.issue)); await page.waitForSelector('section.between'); }
-  await page.locator('section.between details.morestmt summary').click().catch(() => {});
-  const dcard = page.locator(`section.between .stmt[data-st="${declined.id}"]`);
+  await page.goto(BASE + '#' + loc + '&i=' + encodeURIComponent(declined.issue)); await page.waitForSelector('details.between');
+  await page.locator('details.between summary').click();
+  const dcard = page.locator(`details.between .stmt[data-st="${declined.id}"]`);
   check((await dcard.count()) === 1 && /Would not answer/.test(await dcard.innerText()) && /\bdodge\b/.test(await dcard.getAttribute('class')), 'a declined entry is a dodge card: Would not answer');
-  await page.goto(BASE + '#' + loc + '&i=' + encodeURIComponent(issue)); await page.waitForSelector('section.between');
 } else console.log('SKIP no declined between-vote statement yet');
 
-// Coverage note counts them.
-const cov = await page.locator('.coverage').innerText();
-check(new RegExp(`plus ${between.length} said between votes`).test(cov) && new RegExp(`${here.length} said between votes`).test(cov), 'coverage note counts statements between votes');
-
-// Agree, then the share text says it plainly.
+// Agree with your member's statement, then the share text says it plainly.
 await page.evaluate(() => localStorage.removeItem('wts-a-takes'));
-await page.reload(); await page.waitForSelector('section.between');
-await page.locator(`section.between [data-k="${pick.id}~${m.id}"][data-v="a"]`).click();
-await page.click('[data-act="open-share"]');
+await page.goto('about:blank'); await page.goto(BASE + '#' + loc + '&i=' + encodeURIComponent(issue)); await page.waitForSelector('details.between');
+await page.locator('details.between summary').click();
+await page.locator(`details.between [data-k="${pick.id}~${m.id}"][data-v="a"]`).click();
+await page.waitForTimeout(150);
+check(await page.locator('details.between').evaluate((d) => d.open), 'the section stays open after agreeing');
+await page.locator('details.between [data-act="open-share"]').click();
 const share = await page.locator('#sharetext').textContent();
 console.log(share.split('\n').map((l) => '    ' + l).join('\n'));
 const title = m.chamber === 'senate' ? 'Sen.' : 'Rep.';

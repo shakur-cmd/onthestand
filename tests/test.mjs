@@ -1,6 +1,7 @@
+// Core flow: where you live, pick an issue, your members' record, share, everyone, the leader vote.
 import { chromium } from 'playwright';
 
-const BASE = 'http://localhost:8731/a/';
+const BASE = process.env.BASE || 'http://localhost:8731/a/';
 const errors = [];
 const fails = [];
 const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? 'PASS ' : 'FAIL ') + msg); };
@@ -12,122 +13,130 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e)));
 const requested = [];
 page.on('request', (r) => requested.push(r.url()));
+const app = () => page.locator('#app').innerText();
 
-await page.goto(BASE);
-await page.waitForSelector('#state');
-// No vote files before a location is chosen.
-check(!requested.some((u) => u.includes('votes-')), 'no vote files loaded on landing');
+try {
+  await page.goto(BASE);
+  await page.waitForSelector('#zip');
+  check(!requested.some((u) => u.includes('votes-')), 'no vote files loaded on landing');
+  check(/See how your members of Congress voted\. Then ask them why\./.test(await app()) && (await page.locator('[data-act="zip-go"]').innerText()) === 'Show my members', 'state 1: one promise, ZIP field, one filled button');
+  check((await page.title()) === 'On the Stand', 'site is named On the Stand');
 
-// Pick Georgia, then District 5 by tapping the tile.
-await page.selectOption('#state', 'GA');
-await page.click('[data-act="add-district"]');
-await page.waitForSelector('.dtile');
-check(await page.locator('.dtile', { hasText: 'Nikema Williams' }).count() === 1, 'district tile shows rep name');
-await page.fill('#dfilter', 'willi');
-check(await page.locator('.dtile').count() === 1, 'district filter narrows to one');
-await page.click('.dtile');
-await page.waitForSelector('.where.done .mylist');
-const my = await page.textContent('.mylist');
-check(my.includes('Jon Ossoff') && my.includes('Raphael G. Warnock') && my.includes('Nikema Williams'), 'your three members shown: ' + my.replace(/\s+/g, ' ').trim());
-check((await page.evaluate(() => localStorage.getItem('wts-a-loc'))) === '{"s":"GA","d":5}', 'location remembered on device');
+  // No ZIP: pick a state, then a district by tapping the tile.
+  await page.click('[data-act="pick-state"]');
+  await page.selectOption('#state', 'GA');
+  await page.waitForSelector('#isearch');
+  check(/Ossoff, Warnock/.test(await page.locator('.loc').innerText()), 'state alone shows both senators');
+  await page.click('[data-act="add-district"]');
+  await page.waitForSelector('.dtile');
+  check(await page.locator('.dtile', { hasText: 'Nikema Williams' }).count() === 1, 'district tile shows rep name');
+  await page.fill('#dfilter', 'willi');
+  check(await page.locator('.dtile').count() === 1, 'district filter narrows to one');
+  await page.click('.dtile');
+  await page.waitForSelector('#isearch');
+  const loc = await page.locator('.loc').innerText();
+  check(/Ossoff, Warnock, Williams/.test(loc) && /Georgia, District 5/.test(loc), 'state 2 names your three members: ' + loc.replace(/\s+/g, ' '));
+  check((await page.evaluate(() => localStorage.getItem('wts-a-loc'))) === '{"s":"GA","d":5}', 'location remembered on device');
 
-// Pick Immigration.
-await page.click('.chip[data-i="Immigration"]');
-await page.waitForSelector('.group');
-check(page.url().includes('s=GA') && page.url().includes('d=5') && page.url().includes('i=Immigration'), 'hash has state, district, issue: ' + page.url());
-const firstTitle = await page.textContent('.group .gt');
-console.log('  first group:', firstTitle);
-const firstGroup = await page.locator('.group').first().innerText();
-check(/Final vote/.test(firstGroup), 'first group leads with a final vote');
-check(/Voted (yes|no)|Did not vote/.test(firstGroup), 'member positions render');
+  // State 2: plain rows, search, the leader election under "In the news", all 33.
+  const rows = await page.locator('#irows li').count();
+  check(rows === 9 && /In the news/.test(await page.locator('#irows li').first().innerText()), 'news row then the 8 biggest issues (' + rows + ' rows)');
+  await page.fill('#isearch', 'immig');
+  check((await page.locator('#irows li').count()) === 1, 'search narrows the list');
+  await page.fill('#isearch', '');
+  await page.click('[data-act="all-issues"]');
+  check((await page.locator('#irows li').count()) === 34, 'All 33 issues opens the rest');
 
-// Cross-check a real vote: Laken Riley Act Senate passage s119-7, Ossoff's position from the data.
-const truth = await page.evaluate(async () => {
-  const d = await (await fetch('../data/votes-senate.json')).json();
-  const v = d.votes.find((x) => x.id === 's119-7');
-  const h = await (await fetch('../data/votes-house.json')).json();
-  const hv = h.votes.find((x) => x.id === 'h119-22');
-  return { oss: v.pos[d.members.indexOf('O000174')], wil: hv.pos[h.members.indexOf('W000788')] };
-});
-const laken = page.locator('.group', { hasText: 'Laken Riley Act' }).first();
-const lakenText = await laken.innerText();
-const want = { Y: 'Voted yes', N: 'Voted no', '-': 'Did not vote' };
-check(lakenText.includes('Passed 64 to 35'), 'Laken Riley Senate tally 64 to 35');
-const ossRow = await laken.locator('.row', { hasText: 'Jon Ossoff' }).first().innerText();
-check(ossRow.includes(want[truth.oss]), `Ossoff on Laken Riley matches data (${truth.oss}): ${ossRow.replace(/\s+/g, ' ')}`);
-const wilRow = await laken.locator('.row', { hasText: 'Nikema Williams' }).first().innerText();
-check(wilRow.includes(want[truth.wil]), `Williams on Laken Riley matches data (${truth.wil}): ${wilRow.replace(/\s+/g, ' ')}`);
+  // State 3.
+  await page.click('[data-i="Immigration"]');
+  await page.waitForSelector('article.bill');
+  check(page.url().includes('s=GA') && page.url().includes('d=5') && page.url().includes('i=Immigration'), 'hash has state, district, issue: ' + page.url());
+  const first = page.locator('article.bill').first();
+  check(/Passed|Defeated|Failed|Rejected|Agreed/.test(await first.locator('.result').first().innerText()) && (await first.locator('.vote.head .lbl').count()) === 0, 'first card leads with a final vote (no procedure label)');
+  check(/Voted (yes|no)|Missed this vote/.test(await first.innerText()), 'member positions render in words');
 
-// Expand a "more votes" and see procedural explanations.
-const more = laken.locator('details.more summary');
-if (await more.count()) {
-  await more.click();
+  // Cross-check a real vote: Laken Riley Act, Senate s119-7 and House h119-22.
+  const truth = await page.evaluate(async () => {
+    const d = await (await fetch('../data/votes-senate.json')).json();
+    const h = await (await fetch('../data/votes-house.json')).json();
+    return { oss: d.votes.find((x) => x.id === 's119-7').pos[d.members.indexOf('O000174')], wil: h.votes.find((x) => x.id === 'h119-22').pos[h.members.indexOf('W000788')] };
+  });
+  const want = { Y: 'Voted yes', N: 'Voted no', '-': 'Missed this vote' };
+  const laken = page.locator('article.bill', { hasText: /\bS\. 5\b/ }).first();
+  check((await laken.innerText()).includes('Passed 64 to 35'), 'Laken Riley Senate tally 64 to 35');
+  check((await laken.locator('.vote-row[data-m="O000174"][data-v="s119-7"]').innerText()).includes(want[truth.oss]), 'Ossoff on Laken Riley matches data (' + truth.oss + ')');
+  check((await laken.locator('.vote-row[data-m="W000788"][data-v="h119-22"]').innerText()).includes(want[truth.wil]), 'Williams on Laken Riley matches data (' + truth.wil + ')');
+
+  // Procedure votes are folded and explained.
+  await laken.locator('details.more summary').click();
   await laken.locator('.more-body .vote').first().waitFor();
-  const body = await laken.locator('.more-body').innerText();
-  check(/ending debate|starting debate|Amendment/i.test(body), 'procedural votes explained in plain words');
-}
+  check(/ending debate|starting debate|Amendment/i.test(await laken.locator('.more-body').innerText()), 'procedural votes explained in plain words');
 
-// React and share.
-await laken.locator('.row', { hasText: 'Jon Ossoff' }).first().locator('.rbtn.agree').click();
-await laken.locator('.row', { hasText: 'Nikema Williams' }).first().locator('.rbtn.disagree').click();
-await page.waitForSelector('#takebar:not([hidden])');
-check((await page.textContent('#takecount')).includes('1 agree, 1 disagree'), 'take bar counts reactions');
-await page.screenshot({ path: 'phone-issue.png', fullPage: false });
-await page.click('[data-act="open-share"]');
-const shareText = await page.locator('#sharetext').textContent();
-console.log('  share text:\n' + shareText.split('\n').map((l) => '    ' + l).join('\n'));
-check(/On Laken Riley Act \(S\. 5\), which passed 64 to 35 in the Senate on Jan 20, 2025, I agree with Sen\. Jon Ossoff \(D-GA\), who voted yes\./.test(shareText), 'share text states the take plainly');
-check(!/—/.test(shareText), 'no em-dash in share text');
-const shareUrl = shareText.trim().split('\n').pop();
-await page.keyboard.press('Escape');
+  // A take on two members, then share.
+  for (const [m, tone] of [['O000174', 'agree'], ['W000788', 'disagree']]) {
+    await laken.locator(`.vote.head .vote-row[data-m="${m}"] [data-act="ask"][data-tone="${tone}"]`).click();
+    await page.waitForSelector('#ask[open]');
+    await page.click('#ask [data-act="close-ask"]');
+    await page.waitForSelector('#ask:not([open])', { state: 'attached' });
+  }
+  check((await laken.locator('.vote.head .vote-row[data-m="O000174"] [data-tone="agree"]').getAttribute('aria-pressed')) === 'true', 'agree stays marked after closing the sheet');
+  await laken.locator('[data-act="open-share"]').first().click();
+  await page.waitForSelector('#sharebox[open]');
+  const shareText = await page.locator('#sharetext').textContent();
+  console.log('  share text:\n' + shareText.split('\n').map((l) => '    ' + l).join('\n'));
+  check(/On Laken Riley Act \(S\. 5\), which passed 64 to 35 in the Senate on Jan 20, 2025, I agree with Sen\. Jon Ossoff \(D-GA\), who voted yes\./.test(shareText), 'share text states the take plainly');
+  check(!/—/.test(shareText), 'no em-dash in share text');
+  const shareUrl = shareText.trim().split('\n').pop();
+  await page.keyboard.press('Escape');
 
-// Open the shared URL in a fresh context (no saved location): the view and the take reproduce.
-const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
-const p2 = await ctx2.newPage();
-p2.on('pageerror', (e) => errors.push('shared: ' + e));
-p2.on('console', (m) => { if (m.type() === 'error') errors.push('shared: ' + m.text()); });
-await p2.goto(shareUrl);
-await p2.waitForSelector('.shared');
-check((await p2.textContent('.shared')).includes('Jon Ossoff'), 'shared link shows the sender\'s take');
-check((await p2.textContent('.mylist')).includes('Nikema Williams'), 'shared link reproduces the location');
-await ctx2.close();
+  // The shared URL in a fresh browser: the take and the place come with it.
+  const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p2 = await ctx2.newPage();
+  p2.on('pageerror', (e) => errors.push('shared: ' + e));
+  await p2.goto(shareUrl);
+  await p2.waitForSelector('.shared');
+  check((await p2.textContent('.shared')).includes('Jon Ossoff'), 'shared link shows the sender\'s take');
+  check(/Members in this take: .*Nikema Williams/.test(await p2.locator('.pagehead').innerText()), 'shared link reproduces the location');
+  await ctx2.close();
 
-// Everyone mode.
-await page.click('.res-head [data-act="mode"][data-m="all"]');
-await page.waitForSelector('.tally');
-check(page.url().includes('v=all'), 'everyone mode in hash');
-const tally = await page.locator('.tally').first().innerText();
-check(/Democrats/.test(tally) && /Republicans/.test(tally), 'party tally renders');
-await page.locator('details.names summary').first().click();
-await page.locator('.names-body li').first().waitFor();
-check((await page.locator('.names-body li').count()) > 50, 'all names list renders');
+  // Everyone, one tap away.
+  await page.click('[data-act="mode"][data-m="all"]');
+  await page.waitForSelector('.tally');
+  check(page.url().includes('v=all'), 'everyone mode in hash');
+  const tally = await page.locator('.tally').first().innerText();
+  check(/Democrats/.test(tally) && /Republicans/.test(tally), 'party tally renders');
+  await page.locator('details.names summary').first().click();
+  await page.locator('.names li').first().waitFor();
+  check((await page.locator('.names li').count()) > 50, 'all names list renders');
 
-// Leader vote, secret ballot.
-await page.click('[data-act="edit-issue"]');
-await page.click('.eventcard');
-await page.waitForSelector('.sidetally');
-const ev = await page.locator('#results').innerText();
-check(ev.includes('Abstained') && ev.includes('Ossoff'), 'Ossoff abstention shown for Georgia');
-check(/House members do not vote in this/.test(ev), 'House member explained as not voting');
-await page.goto(BASE + '#s=MA&d=7&i=' + encodeURIComponent((await page.evaluate(() => new URLSearchParams(location.hash.slice(1)).get('i')))));
-await page.waitForSelector('.sidetally');
-const ma = await page.locator('#results').innerText();
-check(/Declined to say/.test(ma) && /Warren/.test(ma) && /gazettenet|Gazette/.test(ma), 'Warren declined shown with source for MA');
-check((await page.locator('.stmt .src a').count()) >= 2, 'each statement shows a source link');
-await page.click('.seeall [data-act="mode"][data-m="all"]');
-await page.waitForSelector('.evsec');
-check(/No public statement found/.test(await page.locator('#results').innerText()), 'gaps listed honestly');
+  // Leader vote, secret ballot, from "In the news".
+  await page.click('[data-act="edit-issue"]');
+  await page.click('.news button');
+  await page.waitForSelector('.sidetally');
+  const ev = await app();
+  check(ev.includes('Abstained') && ev.includes('Ossoff'), 'Ossoff abstention shown for Georgia');
+  check(/House members do not vote in this/.test(ev), 'House member explained as not voting');
+  await page.goto(BASE + '#s=MA&d=7&i=x%3Asenate-democratic-leader-election-secret-ballot');
+  await page.waitForSelector('.sidetally');
+  const ma = await app();
+  check(/Declined to say/.test(ma) && /Warren/.test(ma) && /Gazette/.test(ma), 'Warren declined shown with source for MA');
+  check((await page.locator('.stmt .src a').count()) >= 2, 'each statement shows a source link');
+  await page.click('[data-act="mode"][data-m="all"]');
+  await page.waitForSelector('.evsec');
+  check(/No public statement found/.test(await app()), 'gaps listed honestly');
 
-// Statement inline next to its roll call (Booker, NJ, s119-843).
-await page.goto(BASE + '#s=NJ&d=10&i=International%20Affairs');
-await page.waitForSelector('.group');
-const nj = await page.locator('#results').innerText();
-check(nj.includes('chipping away'), 'Booker quote inline on International Affairs for NJ');
+  // Your own senator's statement sits open next to the vote (Booker, NJ, s119-843).
+  await page.goto(BASE + '#s=NJ&d=10&i=International%20Affairs');
+  await page.waitForSelector('article.bill');
+  if (await page.locator('[data-act="more-bills"]').count()) { await page.click('[data-act="more-bills"]'); await page.click('[data-act="more-bills"]').catch(() => {}); }
+  const booker = page.locator('#vote-s119-843 > .stmt', { hasText: 'chipping away' });
+  check((await booker.count()) === 1 && await booker.isVisible(), 'Booker quote open on International Affairs for NJ');
 
-// A Senate-only nominations view for an at-large state.
-await page.goto(BASE + '#s=WY&d=0&i=Nominations');
-await page.waitForSelector('.group');
-check(/House does not vote on nominations/.test(await page.locator('#results').innerText()), 'nominations explain House does not vote');
+  // A Senate-only nominations view for an at-large state.
+  await page.goto(BASE + '#s=WY&d=0&i=Nominations');
+  await page.waitForSelector('article.bill');
+  check(/House does not vote on nominations/.test(await app()), 'nominations explain House does not vote');
+} catch (e) { fails.push('exception'); console.log('EXCEPTION ' + e.message.split('\n')[0]); }
 
 check(errors.length === 0, 'no console errors: ' + JSON.stringify(errors));
 await browser.close();

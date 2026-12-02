@@ -1,0 +1,161 @@
+// The "Ask them why" flow: tone of the opening line, the lock until the person adds their own words,
+// where each channel goes, what is saved on the device, and sharing without messaging anyone.
+import { chromium } from 'playwright';
+const BASE = process.env.BASE || 'http://localhost:8731/a/';
+const DATA = BASE.replace('/a/', '/data/');
+const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+// Member sites are stubbed so the check is about where the page sends you, not their servers.
+await ctx.route((u) => !u.href.startsWith('http://localhost'), (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'stub' }));
+const popped = async (p) => { const pg = await p; if (pg) await pg.waitForURL(/^https?:/, { timeout: 4000 }).catch(() => {}); return pg; };
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+let fails = 0; const check = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fails++; };
+const T = { timeout: 6000 };
+
+const members = await (await fetch(DATA + 'members.json')).json();
+const sen = await (await fetch(DATA + 'votes-senate.json')).json();
+const hou = await (await fetch(DATA + 'votes-house.json')).json();
+const posIn = (d, vid, id) => d.votes.find((v) => v.id === vid).pos[d.members.indexOf(id)];
+const word = { Y: 'yes', N: 'no', P: 'present' };
+const ossoff = members.find((m) => m.id === 'O000174');
+const williams = members.find((m) => m.id === 'W000788');
+const oss = posIn(sen, 's119-7', ossoff.id); // Laken Riley Act, Senate passage, Jan 20, 2025
+const wil = posIn(hou, 'h119-22', williams.id); // Laken Riley Act, House passage, Jan 22, 2025
+const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const OWN = 'My cousin works construction in Atlanta and this changes who gets detained here.';
+
+try {
+  await page.goto(BASE + '#s=GA&d=5&i=Immigration');
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(BASE + '#s=GA&d=5&i=Immigration');
+  await page.waitForSelector('article.bill', T);
+
+  // The first vote is on the first screen.
+  const top = await page.locator('.vote-row').first().evaluate((e) => e.getBoundingClientRect().top);
+  check(top < 844 - 60, 'first member vote starts on the first screen at 390px (top ' + Math.round(top) + ')');
+
+  // The brief's measurable rules: four type sizes, a ledger slot with no numbers, no em-dashes.
+  const sizes = await page.evaluate(() => [...new Set([...document.querySelectorAll('body *')].filter((e) => e.offsetParent && e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => getComputedStyle(e).fontSize))].sort());
+  check(sizes.every((x) => ['14px', '17px', '20px', '28px'].includes(x)), 'only 28/20/17/14 px type on the record page: ' + sizes.join(' '));
+  const soon = await page.locator('article.bill .soon').first().innerText();
+  check(/Coming soon/.test(soon) && !/\d/.test(soon), 'ledger slot says Coming soon, with no numbers');
+  check(!/\u2014/.test(await page.locator('body').innerText()), 'no em-dash on the page');
+  const row = page.locator('article.bill', { hasText: /\bS\. 5\b/ }).first().locator('.vote-row[data-m="O000174"]').first();
+  check(/Voted (yes|no)/.test(await row.innerText()), 'Ossoff row shows the vote in words');
+  await row.locator('[data-act="ask"][data-tone="disagree"]').click();
+  await page.waitForSelector('#ask[open]', T);
+  const opener = () => page.locator('#ask .opener').innerText();
+  check((await opener()) === `Why did you vote ${word[oss]} on Laken Riley Act (S. 5) on January 20, 2025? I disagree with that vote.`, 'disagree prefill: ' + (await opener()));
+  await page.locator('#ask [data-act="tone"][data-tone="agree"]').click();
+  check((await opener()) === `Thank you for voting ${word[oss]} on Laken Riley Act (S. 5) on January 20, 2025.`, 'agree prefill: ' + (await opener()));
+
+  // Locked until the person's own words.
+  const send = page.locator('#ask [data-act="send"]');
+  const sent = page.locator('#ask [data-act="sent"]');
+  check(await send.isDisabled() && await sent.isDisabled(), 'send and "I sent it" locked with no words');
+  await page.fill('#own', 'I agree with you.');
+  check(await send.isDisabled(), 'still locked with 4 words');
+  await page.fill('#own', await opener());
+  check(await send.isDisabled(), 'still locked when the box only repeats the prefill');
+  await page.fill('#own', OWN);
+  check(!(await send.isDisabled()) && !(await sent.isDisabled()), 'unlocked with a sentence of their own');
+  check((await page.locator('#own').inputValue()) === OWN, 'their words are left exactly as typed');
+
+  // Senator: copy the message, open the official contact form.
+  const popup = ctx.waitForEvent('page', { timeout: 4000 }).catch(() => null);
+  await send.click();
+  const pop = await popped(popup);
+  const popUrl = pop ? pop.url() : '';
+  check(popUrl === ossoff.contactForm, 'opens Ossoff\'s contact form: ' + popUrl);
+  if (pop) await pop.close();
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  check(clip === `Thank you for voting ${word[oss]} on Laken Riley Act (S. 5) on January 20, 2025.\n\n${OWN}`, 'clipboard holds the opener and their words, unedited');
+
+  // "I sent it": saved on the device, survives a reload, and never claims "no answer".
+  await sent.click();
+  await page.waitForSelector('#ask:not([open])', { ...T, state: 'attached' });
+  const status = () => page.locator('article.bill', { hasText: /\bS\. 5\b/ }).first().locator('.vote-row[data-m="O000174"] .asked').first().innerText().catch(() => '');
+  check((await status()).includes(`You thanked Sen. Jon Ossoff on ${today}`), 'status line after sending: ' + (await status()));
+  await page.reload();
+  await page.waitForSelector('article.bill', T);
+  check((await status()).includes(`You thanked Sen. Jon Ossoff on ${today}`), '"I sent it" survives a reload');
+  check(!/no answer|did not answer|no reply/i.test(await page.locator('main').innerText()), 'never says "no answer" for a fresh ask');
+
+  // House member: a call script with the right number and a link to their site.
+  const hrow = page.locator('article.bill', { hasText: /\bS\. 5\b/ }).first().locator('.vote-row[data-m="W000788"]').first();
+  await hrow.locator('[data-act="ask"][data-tone="disagree"]').click();
+  await page.waitForSelector('#ask[open]', T);
+  check((await opener()) === `Why did you vote ${word[wil]} on Laken Riley Act (S. 5) on January 22, 2025? I disagree with that vote.`, 'House prefill uses the House vote date: ' + (await opener()));
+  const call = page.locator('#ask a[href="tel:' + williams.phone + '"]');
+  check((await call.count()) === 1, 'call link dials ' + williams.phone);
+  check((await call.getAttribute('aria-disabled')) === 'true', 'call link locked before their own words');
+  check((await page.locator('#ask a[href^="' + williams.url + '"]').count()) >= 1, 'link to their site ' + williams.url);
+  await page.fill('#own', OWN);
+  const script = await page.locator('#ask .script').innerText();
+  check(script.includes('constituent') && script.includes(await opener()) && script.includes(OWN), 'call script carries the opener and their words');
+  check((await call.getAttribute('aria-disabled')) !== 'true', 'call link unlocked after their own words');
+  check((await page.locator('#ask [data-act="sent"]').innerText()).trim() === 'I called', 'House button reads "I called"');
+  await page.locator('#ask [data-act="sent"]').click();
+  await page.waitForSelector('#ask:not([open])', { ...T, state: 'attached' });
+  check((await hrow.locator('.asked').innerText()).includes(`You asked Rep. Nikema Williams on ${today}`), 'House status line');
+
+  // "Just share my take": no message to the member, a plain sentence and a link.
+  const wrow = page.locator('article.bill', { hasText: /\bS\. 5\b/ }).first().locator('.vote-row[data-m="W000790"]').first();
+  const wpos = posIn(sen, 's119-7', 'W000790');
+  await wrow.locator('[data-act="ask"][data-tone="agree"]').click();
+  await page.waitForSelector('#ask[open]', T);
+  await page.locator('#ask [data-act="share-take"]').click();
+  await page.waitForSelector('#sharebox[open]', T);
+  const share = await page.locator('#sharetext').innerText();
+  console.log(share.split('\n').map((l) => '    ' + l).join('\n'));
+  check(share.includes(`I agree with Sen. Raphael G. Warnock (D-GA), who voted ${word[wpos]}`), 'share sentence names the member and the vote from the data');
+  check(/#.*t=/.test(share) && share.includes('voteview.com/rollcall/RS1190007'), 'share has the record link and the take link');
+  check(!share.includes(OWN), 'share does not include a private message');
+  check(!(await page.evaluate(() => localStorage.getItem('wts-a-asked') || '')).includes('W000790'), 'sharing does not mark the member as asked');
+  await page.keyboard.press('Escape');
+
+  // A senator with no contact form falls back to their website (served a members file without Ossoff's form).
+  {
+    const c2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await c2.route((u) => !u.href.startsWith('http://localhost'), (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'stub' }));
+    await c2.route('**/data/members.json', async (r) => r.fulfill({ json: members.map((m) => (m.id === ossoff.id ? { ...m, contactForm: null } : m)) }));
+    const p = await c2.newPage();
+    await p.goto(BASE + '#s=GA&d=5&i=Immigration');
+    await p.waitForSelector('article.bill', T);
+    await p.locator('article.bill', { hasText: /\bS\. 5\b/ }).first().locator('.vote-row[data-m="O000174"] [data-act="ask"][data-tone="disagree"]').first().click();
+    check(/website/.test(await p.locator('#ask [data-act="send"]').innerText()), 'button says it opens the website');
+    await p.fill('#own', OWN);
+    const pp = await popped(c2.waitForEvent('page', { timeout: 4000 }).catch(() => null), p.locator('#ask [data-act="send"]').click());
+    check(pp && pp.url().replace(/\/$/, '') === ossoff.url.replace(/\/$/, ''), 'no contact form: opens their site ' + (pp ? pp.url() : ''));
+    await c2.close();
+  }
+
+  // A missed vote gets one question about the absence, not agree or disagree.
+  await page.goto(BASE + '#s=FL&d=24&i=Immigration');
+  await page.waitForSelector('article.bill', T);
+  if ((await page.locator('[data-act="more-bills"]').count())) await page.click('[data-act="more-bills"]');
+  const miss = page.locator('.vote-row.pX').first();
+  check((await miss.count()) === 1 && /Missed this vote/.test(await miss.innerText()) && (await miss.locator('[data-tone="agree"]').count()) === 0, 'missed vote shows "Missed this vote" with no agree button');
+  await miss.locator('[data-act="ask"][data-tone="missed"]').click();
+  check(/^Why did you miss the vote on .+ on [A-Z][a-z]+ \d{1,2}, \d{4}\?$/.test(await opener()), 'missed prefill: ' + (await opener()));
+  await page.keyboard.press('Escape');
+
+  // Leader election: "Ask how they voted" for a senator who declined to say.
+  await page.goto(BASE + '#s=MA&d=7&i=x%3Asenate-democratic-leader-election-secret-ballot');
+  await page.waitForSelector('.sidetally', T);
+  const warren = page.locator('.pcard', { hasText: 'Elizabeth Warren' }).first();
+  check((await warren.locator('[data-act="ask"][data-tone="ballot"]').innerText()).trim() === 'Ask how they voted', 'Warren (declined) gets "Ask how they voted"');
+  await warren.locator('[data-act="ask"][data-tone="ballot"]').click();
+  check(/^How did you vote in the Senate Democratic leader election/.test(await opener()), 'ballot prefill: ' + (await opener()));
+  await page.keyboard.press('Escape');
+  await page.goto(BASE + '#s=GA&d=5&i=x%3Asenate-democratic-leader-election-secret-ballot');
+  await page.waitForSelector('.sidetally', T);
+  check((await page.locator('.pcard', { hasText: 'Jon Ossoff' }).locator('[data-tone="ballot"]').count()) === 0, 'Ossoff (abstained, said so publicly) is not asked how he voted');
+} catch (e) { fails++; console.log('EXCEPTION ' + e.message.split('\n')[0]); }
+
+check(!errors.length, 'no console errors ' + errors.join('; '));
+await browser.close(); console.log(fails ? fails + ' failed' : 'ALL PASSED'); process.exit(fails ? 1 : 0);

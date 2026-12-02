@@ -12,7 +12,7 @@ const other = members.find((m) => m.current && m.id !== st.member && m.chamber =
 const open = async (who) => {
   await page.goto('about:blank');
   await page.goto(BASE + '#s=' + speaker.state + '&i=' + encodeURIComponent(st.issue) + '&t=' + encodeURIComponent(st.id + '~' + who + '~a'));
-  await page.waitForSelector('#results', { timeout: 15000 }); await page.waitForTimeout(800);
+  await page.waitForSelector('#app .pagehead', { timeout: 15000 }); await page.waitForTimeout(800);
   return page.locator('aside.shared').innerText().catch(() => '');
 };
 const forged = await open(other.id);
@@ -23,8 +23,10 @@ const j = statements.find((x) => x.joint && x.member && x.event.kind === 'issue'
 const js = members.find((m) => m.id === j.member);
 await page.goto('about:blank');
 await page.goto(BASE + '#s=' + js.state + '&i=' + encodeURIComponent(j.issue) + '&t=' + encodeURIComponent(j.id + '~' + j.member + '~a'));
-await page.waitForSelector('#results', { timeout: 15000 }); await page.waitForTimeout(800);
+await page.waitForSelector('#app .pagehead', { timeout: 15000 }); await page.waitForTimeout(800);
 const jt = await page.locator('aside.shared').innerText().catch(() => '');
+// Statements said between votes sit in a closed section; open it as a reader would.
+await page.locator('details.between summary').click().catch(() => {});
 const card = await page.locator('[data-st="' + j.id + '"]').first().innerText().catch(() => '');
 check(/Joint letter or statement/.test(card), 'joint statement card is labelled joint (' + j.id + ')');
 check(!j.quote || /in a joint letter or statement/.test(jt), 'share sentence for a joint quote says so');
