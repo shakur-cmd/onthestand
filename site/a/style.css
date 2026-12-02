@@ -623,7 +623,7 @@ dialog.sheet::backdrop { background: rgba(34, 17, 46, .6); }
 .feature > * + * { margin-top: 14px; }
 .feature .kicker { display: flex; align-items: center; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .feature .fh { font-family: var(--fd75); font-stretch: 75%; font-weight: 800; font-size: 32px; line-height: 1.08; letter-spacing: .004em; text-wrap: balance; }
-.feature .fh em { font-style: normal; white-space: nowrap; background: linear-gradient(transparent 62%, var(--accent) 62%, var(--accent) 92%, transparent 92%); }
+.feature .fh em { font-style: normal; white-space: nowrap; background: var(--accent); color: var(--onaccent); padding: 0 .14em; }
 .feature .bar { display: flex; height: 22px; gap: 2px; overflow: hidden; }
 .fsides { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15px; }
 .fsides li { display: flex; align-items: center; gap: 7px; }
@@ -658,7 +658,7 @@ main > .issec + .feature, main > .mapsec + .feature { margin-top: 40px !importan
 .jumplink { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---------- one-tap share on every vote ---------- */
-.sharelink { display: inline-flex !important; align-items: center; gap: 5px; margin-left: 8px; font-weight: 700; }
+.sharelink { display: inline-flex !important; align-items: center; gap: 5px; margin-left: 8px; min-height: 44px; min-width: 44px; font-weight: 700; }
 .sharelink svg { flex: none; }
 .result { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
 .result .sharelink { margin-left: 12px; }

@@ -62,11 +62,35 @@ await run('ask why', async () => {
     await p.goto('about:blank');
     await p.goto(vtext.slice(vtext.indexOf('http')));
     await p.waitForSelector('#vote-' + at[1], T);
-    await p.waitForTimeout(900);
+    await p.waitForFunction((id) => { const r = document.getElementById(id).getBoundingClientRect().top; return r > -2 && r < 300; }, 'vote-' + at[1], T).catch(() => {});
     const top = await p.locator('#vote-' + at[1]).evaluate((e) => e.getBoundingClientRect().top);
     check(top >= -2 && top < 300, 'a shared vote link opens at that vote (top ' + Math.round(top) + ')');
   }
+  // Folded votes can be shared too.
+  await p.goto(BASE + '#s=NY&d=12&i=Immigration');
+  await p.waitForSelector('article.bill', T);
+  const fold = p.locator('details.more').first();
+  await fold.locator('summary').click();
+  const vrow = fold.locator('details.vrow').first();
+  await vrow.locator('summary').click();
+  check((await vrow.locator('.sharelink').count()) === 1, 'a folded vote has its own Share');
+  const h = await p.locator('.sharelink').first().evaluate((e) => e.getBoundingClientRect().height);
+  check(h >= 44, 'Share is a 44px target (' + h + ')');
+  // The header share copies the page on screen.
+  await p.goto(BASE + '#p=news');
+  await p.waitForSelector('.news', T);
+  await p.click('[data-act="share-page"]');
+  await p.waitForTimeout(300);
+  check(/#p=news/.test(await clip(p)), 'the header share copies the News page, not the home page');
   await c.close();
+  // A link to a bill your members could not vote on opens that fold at the vote.
+  const tx = await context({ loc: { s: 'TX', d: 18 } });
+  await tx.p.goto(BASE + '#s=TX&d=18&i=Health&at=h119-371');
+  await tx.p.waitForSelector('#vote-h119-371', T);
+  await tx.p.waitForFunction(() => { const r = document.getElementById('vote-h119-371').getBoundingClientRect().top; return r > -2 && r < 300; }, null, T).catch(() => {});
+  const t2 = await tx.p.locator('#vote-h119-371').evaluate((e) => [e.closest('details.before') && e.closest('details.before').open, Math.round(e.getBoundingClientRect().top)]);
+  check(t2[0] === true && t2[1] > -2 && t2[1] < 300, 'an at= link into the "could not vote on" fold opens it at the vote (' + t2 + ')');
+  await tx.c.close();
 });
 
 await run('a stranger opens a shared ask', async () => {
@@ -105,7 +129,7 @@ await run('ask where they stand', async () => {
   await p.click('[data-act="to-anchor"][data-a="onrecord"]');
   await p.waitForTimeout(800);
   const top = await p.locator('#onrecord').evaluate((e) => e.getBoundingClientRect().top);
-  check(top >= -2 && top < 200, 'the link under the heading scrolls to it (top ' + Math.round(top) + ')');
+  check(top >= 0 && top < 500, 'the link under the heading scrolls it onto the screen (it sits near the page end) (top ' + Math.round(top) + ')');
   await p.locator('#onrecord [data-tone="stand"]').first().click();
   await p.waitForSelector('#askpanel', T);
   check((await opener(p)) === 'Where do you stand on immigration? I am your constituent, and I would like your answer on the record.', 'stand opener: ' + await opener(p));
@@ -128,6 +152,7 @@ await run('the leader vote', async () => {
   const nums = await p.locator('.fsides b').allInnerTexts();
   const total = +/Of the (\d+) who could vote/.exec(f)[1];
   check(nums.map(Number).reduce((a, b) => a + b, 0) === total, 'the three groups add up to everyone who could vote (' + nums.join('+') + ' = ' + total + ')');
+  check(/backed Schumer/.test(f) && /backed Van Hollen/.test(f), 'the groups keep the names capitalized');
   check((await p.locator('.fmine li').count()) === 2, 'your two senators are listed with where they stood');
   await p.click('[data-act="feature-ask"]');
   await p.waitForSelector('#evmine', T);
@@ -137,8 +162,39 @@ await run('the leader vote', async () => {
   check((await gil.locator('[data-tone="confirm"]').innerText()).trim() === 'Ask Sen. Gillibrand to confirm their vote', 'a reported backer is asked to confirm');
   await gil.locator('[data-tone="confirm"]').click();
   await p.waitForSelector('#askpanel', T);
-  check((await opener(p)) === 'Before the Senate Democratic leader election on December 1, 2026, you were reported as backing Schumer. Did you vote for Schumer in the secret ballot? Please confirm it on the record.', 'confirm opener: ' + await opener(p));
+  check((await opener(p)) === 'You were reported as backing Schumer in the Senate Democratic leader election on December 1, 2026. Did you vote for Schumer in the secret ballot? Please confirm it on the record.', 'confirm opener makes no claim about when: ' + await opener(p));
+  check(await p.evaluate(() => document.activeElement && document.activeElement.id === 'own'), 'opening a question puts focus in the box for your own words');
+  // One rule for buttons and links: a shared "where do you stand" for someone the page would ask something else is
+  // dropped, and so is a date that does not exist.
+  const ev = 'x:senate-democratic-leader-election-secret-ballot';
+  await p.goto('about:blank');
+  await p.goto(BASE + '#s=NY&i=' + encodeURIComponent(ev) + '&t=' + encodeURIComponent(ev + '~G000555~qs20261202'));
+  await p.waitForSelector('.sidetally', T);
+  check((await p.locator('aside.shared').count()) === 0, 'a shared ask with a question the page would not offer is dropped');
+  await p.goto('about:blank');
+  await p.goto(BASE + '#s=NY&i=' + encodeURIComponent(ev) + '&t=' + encodeURIComponent(ev + '~G000555~qc20260231'));
+  await p.waitForSelector('.sidetally', T);
+  check((await p.locator('aside.shared').count()) === 0, 'a shared ask dated February 31 is dropped');
+  await p.goto('about:blank');
+  await p.goto(BASE + '#s=NY&i=' + encodeURIComponent(ev) + '&t=' + encodeURIComponent(ev + '~G000555~qc20261202'));
+  await p.waitForSelector('aside.shared', T);
+  check(/^Someone says they asked/.test(await p.locator('aside.shared .subh').innerText()), 'the shared ask heading says it is their account');
   await c.close();
+
+  // Wyden's report came after the vote; the draft must not say before.
+  const o = await context({ loc: { s: 'OR', d: 1 } });
+  await o.p.goto(BASE + '#s=OR&d=1&i=' + encodeURIComponent(ev));
+  await o.p.waitForSelector('#evmine', T);
+  await o.p.locator('.evmine .pcard', { hasText: 'Wyden' }).locator('[data-act="ask"]').click();
+  await o.p.waitForSelector('#askpanel', T);
+  check(!/^Before/.test(await opener(o.p)), 'no "before the vote" in a confirm draft: ' + await opener(o.p));
+  await o.c.close();
+  // Murphy did not take part: still someone his voters can ask where he stands.
+  const ct = await context({ loc: { s: 'CT', d: 1 } });
+  await ct.p.goto(BASE + '#s=CT&d=1&i=' + encodeURIComponent(ev));
+  await ct.p.waitForSelector('#evmine', T);
+  check((await ct.p.locator('.evmine .pcard', { hasText: 'Murphy' }).locator('[data-tone="stand"]').count()) === 1, 'a senator who did not take part can be asked where they stand');
+  await ct.c.close();
 
   const t = await context({ loc: { s: 'TX', d: 7 } });
   await t.p.goto(BASE);

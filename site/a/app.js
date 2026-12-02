@@ -574,9 +574,7 @@ function askable(e, id, tone) {
   if (e.startsWith('x:')) {
     const ev = S.events.find((x) => x.key === e);
     if (!ev) return false;
-    if (tone === 'stand') return !!(EVENT_FACTS[ev.key.slice(2)] || {}).stand;
-    const p = eventPeople(ev).get(id);
-    return !!p && eventTone(p, m) === tone;
+    return eventAskTone(ev, m) === tone;
   }
   const v = voteById(e);
   if (!v || isChoice(v) || v.chamber !== m.chamber) return false;
@@ -588,6 +586,8 @@ function askSentence(id, who, val) {
   if (!askable(id, who, tone)) return null;
   const m = S.byId.get(who);
   const date = val.slice(2, 6) + '-' + val.slice(6, 8) + '-' + val.slice(8, 10);
+  const d = new Date(date + 'T12:00:00');
+  if (isNaN(d) || d.toLocaleDateString('en-CA') !== date) return null;
   const v = isVoteId(id) ? voteById(id) : null;
   return { id, vote: !!v, ask: true, text: `Someone says they ${tone === 'agree' ? 'thanked' : 'asked'} ${fullName(m)} (${tag(m)}) on ${fmtDate(date)}: "${openerFor({ e: id, m: who, tone })}"`, url: v ? recordUrl(v) : null };
 }
@@ -1477,9 +1477,11 @@ function statementsFor(v, mine) {
       ${byPerson(others).map((g) => stmtCard(g, { note: rank(g[0]) === 0 ? 'Voted against most of their party here' : '' })).join('')}</details>` : ''}`;
 }
 
-function resultLine(v) {
+const shareBtn = (v) => `<button type="button" class="link sharelink" data-act="share-vote" data-v="${esc(v.id)}" aria-label="Share this vote">${svg(SHARE_ICON, 15)}Share</button>`;
+// withId: the line is the vote's only place on the page (a bill your members could not vote on), so links can land on it.
+function resultLine(v, withId) {
   const ch = v.chamber === 'senate' ? 'Senate' : 'House';
-  return `<p class="t14 result"><span>${ch}: ${esc(outcome(v))} on ${esc(fmtDate(v.date))}.</span> <a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a><button type="button" class="link sharelink" data-act="share-vote" data-v="${esc(v.id)}" aria-label="Share this vote">${svg(SHARE_ICON, 15)}Share</button></p>`;
+  return `<p class="t14 result"${withId === true ? ` id="vote-${esc(v.id)}"` : ''}><span>${ch}: ${esc(outcome(v))} on ${esc(fmtDate(v.date))}.</span> <a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a>${shareBtn(v)}</p>`;
 }
 // One vote inside a card. The head vote of each chamber shows big; folded votes are compact.
 function voteBlock(v, mine, mode, isHead, seen) {
@@ -1596,7 +1598,7 @@ function foldedVote(v, mine, mode) {
     <div class="vote sub">
       ${c.explain ? `<p class="t14">${esc(c.explain)}</p>` : ''}
       ${purposeOf(v) ? `<p class="t14">${esc(purposeOf(v))}</p>` : ''}
-      ${choice ? choiceNote(v) : `<p class="t14 result"><a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a></p>`}
+      ${choice ? choiceNote(v) : `<p class="t14 result"><a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a>${shareBtn(v)}</p>`}
       ${mode === 'mine' ? mine.filter((m) => m.chamber === v.chamber).map((m) => voteRow(v, m, true)).join('') : choice ? '' : tallyLine(v)}
     </div></details>`;
 }
@@ -1607,7 +1609,7 @@ function fillBefore(det) {
   const keys = new Set(body.dataset.g.split('|'));
   const chambers = [...new Set(myMembers().map((m) => m.chamber))];
   const groups = buildGroups(issueVotes(S.view.i, chambers).filter((v) => keys.has(groupKey(v))));
-  body.innerHTML = groups.map((g) => `<div class="plainbill"><p><b>${esc(g.title)}</b></p>${chambers.map((ch) => g.head[ch]).filter(Boolean).map(resultLine).join('')}</div>`).join('');
+  body.innerHTML = groups.map((g) => `<div class="plainbill"><p><b>${esc(g.title)}</b></p>${chambers.map((ch) => g.head[ch]).filter(Boolean).map((v) => resultLine(v, true)).join('')}</div>`).join('');
   body.dataset.filled = '1';
 }
 
@@ -1664,6 +1666,7 @@ const EVENT_FACTS = {
     url: 'https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/',
     outlet: 'The Washington Post',
     standLead: 'Senate Democrats chose Chuck Schumer as their leader on December 1, 2026.',
+    candidates: ['S000148', 'V000128'],
     stand: 'Senator Schumer leading Senate Democrats',
   },
 };
@@ -1693,7 +1696,7 @@ function featureHTML() {
     <p class="kicker"><span class="livedot" aria-hidden="true"></span>In the news, ${esc(fmtDate(ev.date))}</p>
     <h2 class="fh" id="feat-h">${f.head || esc(ev.title)}</h2>
     <div class="bar" aria-hidden="true">${sides.map(([k, , cls]) => `<span class="${cls}" style="flex:${counts[k]}"></span>`).join('')}${rest ? `<span class="s4" style="flex:${rest}"></span>` : ''}</div>
-    <ul class="fsides">${sides.map(([k, label, cls]) => `<li><span class="sw ${cls}"></span><b>${counts[k]}</b> ${esc(label.toLowerCase())}</li>`).join('')}${rest ? `<li><span class="sw s4"></span><b>${rest}</b> everyone else</li>` : ''}</ul>
+    <ul class="fsides">${sides.map(([k, label, cls]) => `<li><span class="sw ${cls}"></span><b>${counts[k]}</b> ${esc(label[0].toLowerCase() + label.slice(1))}</li>`).join('')}${rest ? `<li><span class="sw s4"></span><b>${rest}</b> everyone else</li>` : ''}</ul>
     <p class="fnote">Of the ${people.size} who could vote, ${named} were on record backing a side, in their own words or in news reports. The other ${rest} were undecided, would not say, backed neither, did not vote, or we have not found what they said. Their voters can ask.</p>
     ${rows ? `<ul class="fmine" aria-label="Your senators">${rows}</ul>` : ''}
     <div class="two"><button type="button" class="btn fill" data-act="pick-issue" data-i="${esc(ev.key)}">${rows ? 'See what they said' : 'What each senator said'}</button><button type="button" class="btn" data-act="feature-ask" data-i="${esc(ev.key)}">${askable ? 'Ask your senators' : 'Ask yours'}</button></div>
@@ -1780,10 +1783,10 @@ function personCard(p, opts = {}) {
   const head = `<div class="mhead"><p class="who">${esc(who.name)} <span class="t14">${esc(who.tag)}</span></p><span class="badge ${cls}"><span class="sw ${c.cls}" aria-hidden="true"></span>${esc(c.label)}</span></div>
     ${n > 1 ? `<p class="t14">${n} reports${sameDay ? ', same day' : ''}</p>` : ''}`;
   let ask = '';
-  const tone = who.m && eventTone(p, who.m);
-  if (opts.mine && tone && canAsk(who.m.id)) {
+  const tone = opts.mine && who.m && eventAskTone(opts.ev, who.m);
+  if (tone && canAsk(who.m.id)) {
     const short = shortName(who.m);
-    ask = askAction(opts.ev.key, who.m, tone, { ballot: `Ask ${short} about this vote`, confirm: `Ask ${short} to confirm their vote`, abstain: `Ask ${short} why they abstained` }[tone], 'btn fill');
+    ask = askAction(opts.ev.key, who.m, tone, { ballot: `Ask ${short} about this vote`, confirm: `Ask ${short} to confirm their vote`, abstain: `Ask ${short} why they abstained`, stand: `Ask ${short} where they stand` }[tone], tone === 'stand' ? 'btn' : 'btn fill');
   }
   const react = opts.mine && who.m && p.list.length ? stmtReact(p.list[0], who.m) : '';
   // The action sits under the name so it stays on the first screen; what they said follows.
@@ -1792,10 +1795,19 @@ function personCard(p, opts = {}) {
 // The question that fits what a person said: confirm a reported side, explain an abstention, or say how they voted.
 // Candidates and people a source says did not take part are not asked.
 function eventTone(p, m) {
-  if (p.cat === 'notpart' || (m && p.backed && m.last === p.backed)) return null;
   if (p.cat === 'abstained') return 'abstain';
   if (p.backed && p.cat === p.backed) return 'confirm';
-  return 'ballot';
+  return p.cat === 'notpart' ? null : 'ballot';
+}
+// The one rule for which question a member can be asked about an event, for the buttons and for shared links alike.
+// A candidate is never asked. Someone in the vote gets the question that fits what they said; anyone who had no vote
+// in it, or did not take part, can be asked where they stand when we have a plain question for that.
+function eventAskTone(ev, m) {
+  const f = EVENT_FACTS[ev.key.slice(2)] || {};
+  if ((f.candidates || []).includes(m.id)) return null;
+  const p = eventPeople(ev).get(m.id);
+  const t = p && (p.list.length || p.note) ? eventTone(p, m) : p && eligibleFor(ev)(m) ? 'ballot' : null;
+  return t || (f.stand ? 'stand' : null);
 }
 function sideTally(ev, people) {
   const counts = {};
@@ -1817,7 +1829,7 @@ function renderEvent(ev) {
   const eligible = eligibleFor(ev);
   const people = eventPeople(ev);
   // Members who had no vote in it can still be asked where they stand, when we have a plain question for that.
-  const stand = (m) => ((EVENT_FACTS[ev.key.slice(2)] || {}).stand && canAsk(m.id) ? askAction(ev.key, m, 'stand', `Ask ${shortName(m)} where they stand`) : '');
+  const stand = (m) => (canAsk(m.id) && eventAskTone(ev, m) === 'stand' ? askAction(ev.key, m, 'stand', `Ask ${shortName(m)} where they stand`) : '');
   const plain = (m, text) => `<div class="evm"><p class="who">${esc(fullName(m))} <span class="t14">${esc(tag(m))}</span></p><p class="t14">${text}</p>${stand(m)}</div>`;
 
   // Everyone whose full card is already on the page above the full list, so the list does not repeat it.
@@ -1877,7 +1889,7 @@ function sharedTakeHTML() {
   const list = takeSentences(parseTakes(S.view.t));
   if (!list.length) return '';
   const asks = list.filter((x) => x.ask);
-  const head = asks.length === list.length ? 'Someone asked their member to go on the record' : 'A take someone shared with you';
+  const head = asks.length === list.length ? 'Someone says they asked their member to go on the record' : 'A take someone shared with you';
   const link = (x) => (x.vote ? `<button type="button" class="link" data-act="jump" data-v="${esc(x.id)}">See this vote</button>` : x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">Source</a>` : '');
   return `<aside class="shared"><p class="subh">${head}</p><ul>${list.map((x) => `<li>${esc(x.text)} ${link(x)}</li>`).join('')}</ul>
     ${asks.length ? `<button type="button" class="btn fill sm" data-act="ask-yours" data-v="${esc(asks[0].id)}">Ask your own members</button>` : ''}
@@ -1973,7 +1985,8 @@ function openerFor(a, tone = a.tone) {
     if (tone === 'confirm') {
       const b = (eventPeople(ev).get(a.m) || {}).backed;
       if (b === 'Neither') return `You were reported as backing neither candidate in the ${name} on ${when}. Who did you vote for, and why? Please say so on the record.`;
-      return `Before the ${name} on ${when}, you were reported as backing ${b}. Did you vote for ${b} in the secret ballot? Please confirm it on the record.`;
+      // Some reports came before the vote and some after, so the draft does not say which.
+      return `You were reported as backing ${b} in the ${name} on ${when}. Did you vote for ${b} in the secret ballot? Please confirm it on the record.`;
     }
     return `How did you vote in the ${name} on ${when}? It was a secret ballot, so I am asking you directly.`;
   }
@@ -2074,7 +2087,7 @@ function openAsk(e, m, tone) {
     own = d0.e === e && d0.tone === tone && typeof d0.own === 'string' ? d0.own : '';
   }
   S.ask = { e, m, tone, own };
-  redraw().then(() => { const j = take && document.querySelector(`.vote-row[data-v="${CSS.escape(e)}"][data-m="${CSS.escape(m)}"] .take [aria-pressed="true"]`); if (j) j.classList.add('just'); const p = $('#askpanel'); if (p) p.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }); });
+  redraw().then(() => { if (!take) { const o = $('#own'); if (o) o.focus({ preventScroll: true }); } const j = take && document.querySelector(`.vote-row[data-v="${CSS.escape(e)}"][data-m="${CSS.escape(m)}"] .take [aria-pressed="true"]`); if (j) j.classList.add('just'); const p = $('#askpanel'); if (p) p.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }); });
 }
 
 // ---------- the share card ----------
@@ -2237,13 +2250,14 @@ async function copyText(text) {
 // What the share button in the header sends: the page you are on, in a sentence.
 function pageShare() {
   const page = pageNow();
-  const url = location.href.split('#')[0] + hashFor({ t: S.view.t, at: null });
+  // The address bar, read at the tap, is the page on screen even while its data is still loading.
+  const url = location.href;
   if (page === 'record' && S.view.i.startsWith('x:')) {
     const f = EVENT_FACTS[S.view.i.slice(2)];
     return { title: 'On the Stand', text: `${f && f.teaser ? f.teaser[0].toUpperCase() + f.teaser.slice(1) : issueName(S.view.i)} What each senator said publicly, with sources.`, url };
   }
   if (page === 'record') return { title: 'On the Stand', text: `How ${S.view.mode === 'all' || !S.view.s ? 'Congress' : STATES[S.view.s] + "'s members"} voted on ${alias(S.view.i).toLowerCase()}, from the public record.`, url };
-  return { title: 'On the Stand', text: 'See how your members of Congress voted on the issues you care about, and get them on the record.', url: location.href.split('#')[0] };
+  return { title: 'On the Stand', text: 'See how your members of Congress voted on the issues you care about, and get them on the record.', url: page === 'home' ? location.href.split('#')[0] : url };
 }
 
 // ---------- ZIP ----------
@@ -2381,12 +2395,18 @@ function redrawMap() {
   const sec = $('#mapsec');
   if (sec) sec.innerHTML = mapHTML(sec.dataset.title);
 }
+// A jump lands where the target will rest, so anything still rising in around it is settled first.
+function settle(el) {
+  document.body.classList.remove('swap');
+  for (let x = el.closest('.rv'); x; x = x.parentElement && x.parentElement.closest('.rv')) { x.style.transition = 'none'; x.classList.add('in'); void x.offsetHeight; x.style.transition = ''; }
+}
 // Scroll to a section asked for before the page was drawn ("Ask your senators" lands on them), and move focus there.
 function toAnchor() {
   if (!S.pendingAnchor) return;
   const a = document.getElementById(S.pendingAnchor);
   S.pendingAnchor = null;
   if (!a) return;
+  settle(a);
   scrollToEl(a);
   a.focus({ preventScroll: true });
 }
@@ -2398,10 +2418,13 @@ async function jumpTo(id) {
     const v = voteById(id);
     const det = v && [...document.querySelectorAll('details.more')].find((d) => d.dataset.g === groupKey(v));
     if (det) { det.open = true; fillMore(det); }
+    // Or it is a bill your members could not vote on, folded at the end.
+    const before = v && !document.getElementById('vote-' + id) && [...document.querySelectorAll('details.before')].find((d) => d.querySelector('.before-body').dataset.g.split('|').includes(groupKey(v)));
+    if (before) { before.open = true; fillBefore(before); }
     el = document.getElementById('vote-' + id);
   }
   if (el && el.tagName === 'DETAILS') el.open = true;
-  if (el) { scrollToEl(el); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
+  if (el) { settle(el); scrollToEl(el); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
 }
 
 // ---------- events ----------
