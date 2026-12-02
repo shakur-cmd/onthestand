@@ -3173,23 +3173,45 @@
     }
   },
   {
-    "id": "iss-hegseth-slotkin-20261124",
+    "id": "iss-hegseth-slotkin-20261119",
     "member": "S001208",
     "event": {
       "kind": "issue",
       "title": "Defense Secretary Hegseth's leadership",
-      "date": "2026-11-24"
+      "date": "2026-11-19"
     },
     "issue": "Armed Forces and National Security",
-    "saidDate": "2026-11-24",
+    "saidDate": "2026-11-19",
     "timing": "n/a",
     "type": "said",
-    "summary": "In a Nov. 24 release, Slotkin publicized a letter she signed with Sen. Mark Kelly and other Democrats asking Defense Secretary Hegseth to explain reports that he blocked or delayed military promotions for political reasons.",
+    "joint": true,
+    "jointWith": "Sens. Kelly, Warren, Blumenthal, Hirono, Kaine, Duckworth and Peters",
+    "summary": "Slotkin was one of eight Democratic senators who signed a joint letter dated Nov. 19 asking Defense Secretary Hegseth to explain reports that his office blocked promotions of military officers over perceived political views or their work under earlier administrations.",
     "quote": "It is particularly troubling that officers may be penalized for faithfully implementing lawful policies and directives issued by previous administrations.",
     "source": {
-      "url": "https://www.slotkin.senate.gov/2026/11/24/slotkin-kelly-press-hegseth-to-explain-blocked-military-promotions/",
-      "outlet": "Office of Sen. Elissa Slotkin",
-      "date": "2026-11-24"
+      "url": "https://www.slotkin.senate.gov/wp-content/uploads/2026/11/11.19.26-Letter-to-Sec.-Hegseth-re-Military-Promotions.pdf",
+      "outlet": "Joint letter from eight senators to Defense Secretary Hegseth (PDF, Office of Sen. Elissa Slotkin)",
+      "date": "2026-11-19"
+    }
+  },
+  {
+    "id": "iss-crime-barrett-20261007",
+    "member": "B001321",
+    "event": {
+      "kind": "issue",
+      "title": "Federal law enforcement and crime-fighting",
+      "date": "2026-10-07"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-10-07",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "At an Oct. 7 campaign event outside the Ingham County Sheriff's Office, flanked by police union leaders, Barrett said he supports law enforcement and contrasted that with his opponent's past calls to defund the police.",
+    "quote": "Do you want somebody with a record of service like I have in our military supporting our law enforcement and doing the right thing to keep our communities safe?",
+    "source": {
+      "url": "https://www.michiganpublic.org/politics-government/2026-10-07/us-house-speaker-law-enforcement-groups-lend-support-to-barrett-in-tight-reelection-race",
+      "outlet": "Michigan Public",
+      "date": "2026-10-07"
     }
   },
   {
@@ -3210,6 +3232,28 @@
       "url": "https://www.cornyn.senate.gov/news/cornyn-houston-to-receive-655k-to-combat-online-crimes-against-children/",
       "outlet": "Office of Sen. John Cornyn (press release)",
       "date": "2026-10-27"
+    }
+  },
+  {
+    "id": "iss-crime-roy-20261102",
+    "member": "R000614",
+    "event": {
+      "kind": "issue",
+      "title": "Federal law enforcement and crime-fighting",
+      "date": "2026-11-02"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-11-02",
+    "timing": "n/a",
+    "type": "said",
+    "joint": true,
+    "jointWith": "Rep. Josh Brecheen (R-OK)",
+    "summary": "In a joint letter with Rep. Josh Brecheen, which Roy posted on Nov. 2, the two asked the Justice Department to review whistleblower claims about the Travis County district attorney's decision not to prosecute an Afghan national, and said shielding criminal immigrants from enforcement undermines public safety.",
+    "quote": "Shielding criminal aliens from immigration enforcement in Travis County or elsewhere undermines public safety and impedes enforcement of federal law",
+    "source": {
+      "url": "https://roy.house.gov/media/press-releases/texas-scorecard-chip-roy-seeks-doj-review-allegations-surrounding-travis",
+      "outlet": "Office of Rep. Chip Roy (reposting Texas Scorecard)",
+      "date": "2026-11-02"
     }
   },
   {
@@ -3304,7 +3348,7 @@
     "saidDate": "2026-11-20",
     "timing": "n/a",
     "type": "said",
-    "summary": "In a Nov. 20 release, Sen. Chuck Grassley thanked Iowa National Guard members deployed to Washington, D.C., as part of Trump's crime crackdown, saying they had helped make the city safe again.",
+    "summary": "In a Nov. 20 release about meeting Iowa National Guard members stationed in Washington, D.C., since July, Grassley thanked them and said they had served with the aim of making the city safe again for residents and visitors.",
     "quote": "For months, these Iowa National Guard members have faithfully served to help make the District of Columbia safe again for residents and visitors alike.",
     "source": {
       "url": "https://www.grassley.senate.gov/news/news-releases/photos-grassley-welcomes-iowa-national-guard-members-stationed-in-dc-to-capitol-for-qandas-behind-the-scenes-tours",
@@ -3423,7 +3467,9 @@
     "saidDate": "2026-11-13",
     "timing": "n/a",
     "type": "said",
-    "summary": "On Nov. 13, Warren joined Sens. Duckworth and Gillibrand in announcing an amendment to any government funding deal that would block money for the Iran war until Congress authorizes it.",
+    "joint": true,
+    "jointWith": "Sens. Duckworth and Gillibrand",
+    "summary": "On Nov. 13, in a joint announcement with Sens. Duckworth and Gillibrand, Warren said they would offer an amendment to any government funding deal to block money for the Iran war until Congress authorizes it.",
     "quote": "Congress must use its constitutional power to cut off funding for this reckless war",
     "source": {
       "url": "https://www.duckworth.senate.gov/news/press-releases/duckworth-warren-gillibrand-announce-amendment-to-government-funding-bill-that-would-defund-trumps-illegal-iran-war",
@@ -3532,6 +3578,26 @@
     }
   },
   {
+    "id": "iss-health-james-20261006",
+    "member": "J000307",
+    "event": {
+      "kind": "issue",
+      "title": "ACA tax credits and health care costs",
+      "date": "2026-10-06"
+    },
+    "issue": "Health",
+    "saidDate": "2026-10-06",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In the Oct. 6 Michigan governor debate, James defended his votes on the 2025 tax and spending law's Medicaid changes, saying people working at least 80 hours a month and caregivers would keep their coverage.",
+    "quote": "Medicaid will not be taken away from people who are working at least 80 hours. Medicaid is not going to be taken away from caregivers and people who need it. Medicaid is vital.",
+    "source": {
+      "url": "https://bridgemi.com/michigan-politics/fact-check-john-james-jocelyn-benson-debate-data-centers-tariffs-more/",
+      "outlet": "Bridge Michigan",
+      "date": "2026-10-06"
+    }
+  },
+  {
     "id": "iss-health-collins-20261008",
     "member": "C001129",
     "event": {
@@ -3603,7 +3669,9 @@
     "saidDate": "2026-11-10",
     "timing": "n/a",
     "type": "said",
-    "summary": "On Nov. 10, Menefee joined Texas Democrats in asking federal and state health officials to investigate Texas's Medicaid application backlog, which he blamed on Gov. Abbott and President Trump.",
+    "joint": true,
+    "jointWith": "Texas Democratic House delegation",
+    "summary": "On Nov. 10, Menefee joined Texas House Democrats in joint letters asking federal and state health officials to investigate Texas's Medicaid application backlog, which he blamed on Gov. Abbott and President Trump.",
     "quote": "Folks are legally entitled to these benefits, yet Republicans remain hell-bent on withholding them from our most vulnerable communities.",
     "source": {
       "url": "https://menefee.house.gov/media/press-releases/congressman-menefee-joins-colleagues-in-demanding-action-on-growing-medicaid-backlog",
@@ -3692,6 +3760,26 @@
     }
   },
   {
+    "id": "iss-ice-james-20261006",
+    "member": "J000307",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-10-06"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-10-06",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In the Oct. 6 Michigan governor debate, James said immigration enforcement in the state would prioritize violent offenders and cooperate with federal law, and that he did not believe Michigan would need an ICE presence because the state would be enforcing the law.",
+    "quote": "Frankly, I don’t believe we’re going to need ICE presence in the state of Michigan because we are going to be enforcing the law.",
+    "source": {
+      "url": "https://web.archive.org/web/20261115202235/https://michiganadvance.com/2026/10/06/benson-james-tackle-affordability-federal-relations-at-first-gubernatorial-debate/",
+      "outlet": "Michigan Advance (Wayback Machine copy)",
+      "date": "2026-10-06"
+    }
+  },
+  {
     "id": "iss-ice-ossoff-20261008",
     "member": "O000174",
     "event": {
@@ -3743,7 +3831,7 @@
     "saidDate": "2026-10-15",
     "timing": "n/a",
     "type": "said",
-    "summary": "At an Oct. 15 field hearing in Austin on ICE shootings in Texas, Rep. Greg Casar said ICE was targeting people with no criminal record, pledged to hold officials accountable, and pledged not to provide more funding to the agency.",
+    "summary": "In an Oct. 15 press release about a field hearing he held in Austin on ICE shootings in Texas, Rep. Greg Casar said ICE was going after people with no criminal record, and pledged to hold officials accountable and not to provide more funding to the agency.",
     "quote": "We will fight to hold the perpetrators in this administration accountable, and not provide another dime in funding to this rogue agency.",
     "source": {
       "url": "https://casar.house.gov/media/press-releases/members-congress-hold-hearing-austin-investigate-ice-shootings-across-texas",
@@ -3769,6 +3857,26 @@
       "url": "https://www.peters.senate.gov/newsroom/press-releases/peters-demands-answers-on-wasteful-spending-lack-of-oversight-of-260-billion-in-dhs-funding",
       "outlet": "Office of Sen. Gary Peters (press release)",
       "date": "2026-10-19"
+    }
+  },
+  {
+    "id": "iss-ice-roy-20261026",
+    "member": "R000614",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-10-26"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-10-26",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Oct. 26, Roy sent a follow-up letter to Homeland Security Secretary Markwayne Mullin asking for updated deportation numbers, saying Congress should press the administration to enforce immigration law and consider giving it more resources to remove more people living in the country illegally.",
+    "quote": "Congress must ensure the executive branch dutifully enforces our immigration laws to the extent it can",
+    "source": {
+      "url": "https://roy.house.gov/media/press-releases/rep-roy-renews-request-dhs-deportation-data",
+      "outlet": "Office of Rep. Chip Roy (press release)",
+      "date": "2026-10-26"
     }
   },
   {
@@ -3812,23 +3920,25 @@
     }
   },
   {
-    "id": "iss-ice-warren-20261123",
+    "id": "iss-ice-warren-20261122",
     "member": "W000817",
     "event": {
       "kind": "issue",
       "title": "ICE and immigration enforcement",
-      "date": "2026-11-23"
+      "date": "2026-11-22"
     },
     "issue": "Immigration",
-    "saidDate": "2026-11-23",
+    "saidDate": "2026-11-22",
     "timing": "n/a",
     "type": "said",
-    "summary": "On Nov. 23, Sen. Elizabeth Warren co-led a letter from 21 senators asking the DHS inspector general to investigate reports that ICE removed thousands of detainees with final removal orders from its public detainee locator.",
+    "joint": true,
+    "jointWith": "Sens. Van Hollen, Luján and 18 other Democratic senators",
+    "summary": "Warren was the first of 21 senators to sign a joint letter dated Nov. 22 asking the DHS inspector general to investigate reports that ICE removed detainees with final removal orders from its public online detainee locator.",
     "quote": "Erasing detained individuals from a public searchable system eliminates transparency.",
     "source": {
-      "url": "https://www.warren.senate.gov/newsroom/press-releases/warren-van-hollen-lujan-colleagues-seek-watchdog-investigation-into-ices-removal-of-thousands-of-detainees-from-public-locator-system/",
-      "outlet": "Office of Sen. Elizabeth Warren (press release)",
-      "date": "2026-11-23"
+      "url": "https://www.warren.senate.gov/wp-content/uploads/2026/11/2026.11.20-Letter-to-DHS-OIG-re-ODLS.pdf",
+      "outlet": "Joint letter from 21 senators to the DHS inspector general (PDF, Office of Sen. Elizabeth Warren)",
+      "date": "2026-11-22"
     }
   },
   {
@@ -3982,7 +4092,9 @@
     "saidDate": "2026-11-12",
     "timing": "n/a",
     "type": "said",
-    "summary": "On Nov. 12, Duckworth joined three other senators in a statement saying they would oppose any short-term spending deal that does not restrict the administration from using funds to continue the Iran war.",
+    "joint": true,
+    "jointWith": "Sens. Bennet, Van Hollen and Sanders",
+    "summary": "On Nov. 12, Duckworth and three other senators issued a joint statement saying they would oppose any short-term spending deal that does not restrict the administration from using funds to continue the Iran war.",
     "quote": "When we vote on appropriations, we intend to fund the government and stop funds for this war",
     "source": {
       "url": "https://www.rollcall.com/2026/11/12/democrats-mulling-iran-war-funding-cutoff-strategy",

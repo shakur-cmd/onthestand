@@ -394,7 +394,7 @@ function stmtWho(st) {
 function stmtBody(st) {
   const vs = st.votedInEventSource;
   const vsUrl = vs && (typeof vs === 'string' ? vs : vs.url);
-  return `${st.votedInEvent === false ? `<p class="pk">Did not take part in this vote${vsUrl ? ` (<a href="${esc(vsUrl)}" target="_blank" rel="noopener">source</a>)` : ''}</p>` : ''}${st.quote ? `<blockquote>"${esc(st.quote)}"</blockquote>` : ''}
+  return `${st.joint ? `<p class="pk">Joint letter or statement${st.jointWith ? ' with ' + esc(st.jointWith) : ''}</p>` : ''}${st.votedInEvent === false ? `<p class="pk">Did not take part in this vote${vsUrl ? ` (<a href="${esc(vsUrl)}" target="_blank" rel="noopener">source</a>)` : ''}</p>` : ''}${st.quote ? `<blockquote>"${esc(st.quote)}"</blockquote>` : ''}
     <p class="stmt-s">${esc(st.summary)}</p>
     <p class="src">${whenHTML(st)}Source: <a href="${esc(st.source.url)}" rel="noopener" target="_blank">${esc(st.source.outlet)}</a>${whenOf(st).date === st.source.date ? '' : `, published ${esc(fmtDate(st.source.date))}`}</p>`;
 }
@@ -500,7 +500,7 @@ function takeSentences(entries) {
       let text;
       const on = isBetween(st) ? `${st.event.title} (${fmtDate(st.saidDate || st.event.date)})` : '';
       if (isBetween(st) && st.type === 'declined') text = lead + name + ', who would not answer on ' + on + '.';
-      else if (isBetween(st) && st.quote) text = lead + name + ', who said "' + st.quote + '" on ' + on + '.';
+      else if (isBetween(st) && st.quote) text = lead + name + ', who said' + (st.joint ? ', in a joint letter or statement,' : '') + ' "' + st.quote + '" on ' + on + '.';
       else if (isBetween(st)) text = lead + name + ', who spoke on ' + on + ': ' + st.summary;
       else if (st.type === 'declined' && (st.timing === 'after' || st.timing === 'day-of')) text = lead + name + ', who declined to say how they voted in the ' + st.event.title + '.';
       else if (st.type === 'declined') text = lead + name + ', who declined to say before the ' + st.event.title + ' whom they would back.';

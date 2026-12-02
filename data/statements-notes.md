@@ -251,3 +251,47 @@ Sources by vote (entry id suffix: outlet, date, URL):
 - **Blocked (403):** The Hill (non-amp), Axios, AJC, Jewish Insider, Georgia Recorder and Michigan Advance (direct; Wayback or Yahoo copies used instead), Detroit News and newsfromthestates.
 - **Background the sources report:** Democrats won both chambers on Nov 3; Cornyn lost his primary to Paxton; Collins (R-GA) lost to Ossoff; the funding deadline is Dec 11, and the fight is largely over restricting Iran war funds.
 - **`scripts/check-statements.ts` rejects `timing: "n/a"`.** Its timings set has only before/after/day-of/unknown, so it fails all 49 issue entries on that alone. Everything else in it passes: 193 statements, 170 quotes verified, 0 unverifiable. My scratch `check.py` accepts "n/a" only for `kind: "issue"` and passes with 0 problems.
+
+# Fixes after independent Codex check, 2026-12-02
+
+- **Grassley (iss-crime-grassley-20261120).** Rewritten to match the release: he met Iowa Guard members stationed in D.C. since July and said they served "to help make" the city safe. I dropped "crime crackdown" and the implied result.
+- **Casar (iss-ice-casar-20261015).** Now reads "in an Oct. 15 press release about a field hearing he held". The release confirms his words, but not that he said them at the hearing.
+- **Warren on ICE (id now iss-ice-warren-20261122).** The quote is from the signed letter, which is dated November 22 although its filename says 11.20. I opened and saved the PDF (https://www.warren.senate.gov/wp-content/uploads/2026/11/2026.11.20-Letter-to-DHS-OIG-re-ODLS.pdf), and it is now the source. saidDate is 2026-11-22. The entry is marked joint, with 21 signers; Warren signed first. The Nov 23 release announced it.
+- **Slotkin on promotions (id now iss-hegseth-slotkin-20261119).** The quote is from the joint letter dated Nov 19. The source is now the signed PDF (https://www.slotkin.senate.gov/wp-content/uploads/2026/11/11.19.26-Letter-to-Sec.-Hegseth-re-Military-Promotions.pdf). Signers: Kelly, Warren, Blumenthal, Hirono, Kaine, Duckworth, Peters, Slotkin.
+- **PDF letters** were saved with `pdftotext -layout` into `.cache/statements-src/<sha1(url)>.txt`.
+- **New optional fields `joint: true` and `jointWith`** (short co-signer list). They are on 6 of 198 entries, and each summary says the statement is joint:
+  - Warren ICE letter
+  - Slotkin Hegseth letter
+  - Duckworth Iran joint statement (with Bennet, Van Hollen, Sanders)
+  - Warren funding amendment announcement (with Duckworth, Gillibrand; her own quote inside the joint release)
+  - Menefee Medicaid letters (Texas House Democrats; his own quote)
+  - Roy crime letter (with Rep. Brecheen)
+- **Checked and not marked joint:**
+  - Individual quotes in single-member releases.
+  - Press conferences with several members (Slotkin and Kelly, Nov 19; Duckworth and Gillibrand at the s119-928 news conference). Each spoke for themselves.
+  - Committee-Democrats releases with one member's own quote.
+  - Cosponsoring a bill (Duckworth, Medicare for All).
+  - Leader-election and roll-call entries: none come from a joint letter or statement.
+- **Republican balance pass.** One research agent scanned about 30 GA/TX/MI/IL Republican press pages plus coverage of the October debates. It added 5 entries:
+
+  | Issue | Member | Date | What |
+  |---|---|---|---|
+  | Immigration | James (R-MI) | Oct 6 | Governor debate |
+  | Immigration | Roy (R-TX) | Oct 26 | Letter to Mullin on deportation numbers |
+  | Health | James (R-MI) | Oct 6 | Defended the Medicaid work rules |
+  | Crime | Barrett (R-MI) | Oct 7 | Campaign event with police unions |
+  | Crime | Roy (R-TX) | Nov 2 | Joint letter with Brecheen; date is his repost, the letter itself is undated |
+
+  - Still thin: no Republican statement in the window on the U.S. attorney letters or the Comey case; the only one found, Tillis, is from about May.
+  - Barrett is about local police, not federal deployments.
+  - Skipped: Malliotakis (blocked, no archive); Mary Miller (still undated, and the "abolish ICE" line in her source is Pressley's); Guthrie (undated); committee GOP releases with no member quoted.
+- **Between-vote counts now:**
+
+  | Issue | D | R |
+  |---|---|---|
+  | Immigration | 6 | 5 |
+  | Health | 6 | 4 |
+  | Crime | 4 | 4 (the two parties speak to different topics) |
+  | Economics | 5 | 5 |
+  | International Affairs | 4 | 3 |
+  | Armed Forces | 5 | 3 |
