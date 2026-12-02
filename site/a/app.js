@@ -955,7 +955,7 @@ function searchResultsHTML() {
     const rank = (d) => (phraseIn(d.name, r.stems) ? 0 : phraseIn(d.summ, r.stems) ? 1 : 2);
     return { ...r, docs, rank };
   }).filter((r) => r.docs.length);
-  const relHTML = rel.map((r) => `<section class="related"><p class="t20">Related subject: ${esc(r.as[0].toUpperCase() + r.as.slice(1))} (${plural(r.docs.length, 'bill', 'bills')})</p>
+  const relHTML = rel.map((r) => `<section class="related"><p class="t20">Related subject: ${esc(r.as[0].toUpperCase() + r.as.slice(1))} (${countOf(r.docs).text})</p>
       <p class="t14">The official records use "${esc(r.as)}". These bills are about that, and may not mention ${esc(quoted(r.said))}.</p>
       ${foundList(r.docs, r.rank, 'bills named for it', undefined, (d) => whyHTML(d, r.stems))}</section>`).join('');
   const searched = 'we searched bill titles, summaries and official subject terms, and the questions of votes with no bill; amendment descriptions are not searched yet';
@@ -992,7 +992,7 @@ function searchResultsHTML() {
       <ul class="rows"><li><button type="button" data-act="pick-issue" data-i="${esc(name)}"><span>${esc(alias(name))}</span><span class="t14">${iss ? iss.count : n} votes</span></button></li></ul>
       ${relHTML}`;
   }
-  if (rel.length) return `<div class="empty"><p class="t20">No bill title or summary we searched uses ${words.length > 1 ? '' : 'the word '}"${esc(q)}".</p><p class="t14">${searched[0].toUpperCase() + searched.slice(1)}.</p></div>${relHTML}`;
+  if (rel.length) return `<div class="empty"><p class="t20">No bill title or summary we searched uses ${tokensOf(q).length > 1 ? '' : 'the word '}"${esc(q)}".</p><p class="t14">${searched[0].toUpperCase() + searched.slice(1)}.</p></div>${relHTML}`;
   // A word miss is not proof Congress never voted on the topic, so say what was searched, not what happened.
   return `<div class="empty"><p class="t20">Nothing we searched matched "${esc(q)}" (${searched}).</p>
       <p>Congress may have voted on it under other words. Try a broader word, or pick an issue below.</p></div>

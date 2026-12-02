@@ -167,6 +167,10 @@ await section('honest matching', async (p, search) => {
   check(/Votes that use these words, but not together/.test(se) && !/Bills that use these words/.test(se), 'speaker election: the fold says votes, not bills');
   const zi = (await search('zzqx insulin')).all;
   check(/No bill title or summary we searched uses "zzqx insulin"\./.test(zi) && !/the word "zzqx insulin"/.test(zi), 'zzqx insulin: two words are not called "the word"');
+  const tc = (await search('the cryptocurrency')).all;
+  check(!/the word "the cryptocurrency"/.test(tc), '"the cryptocurrency": two typed words are not called "the word"');
+  const sl = (await search('student loans')).all;
+  check(/Related subject: Student aid \(5 bills\)/.test(sl), 'student loans: related count is of bills (H.R. 6359 and S. 3627 are two): ' + (/Related subject[^\n]*/.exec(sl) || [''])[0]);
   await search('insulin');
   const why = await p.evaluate(() => { const s = document.querySelector('#iresults section.related'); return s ? [...s.querySelectorAll(':scope > ul.found > li.hit')].map((li) => !!li.querySelector('.snip') || /prescription drug/i.test(li.querySelector('b').textContent)) : []; });
   check(why.length > 0 && why.every(Boolean), 'insulin: every related row shows why it is there (' + why.filter(Boolean).length + ' of ' + why.length + ')');
