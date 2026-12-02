@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>On the Stand</title>
+<meta name="description" content="See how your members of Congress voted. Then tell them what you think.">
+<link rel="preload" href="fonts/besley.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" id="skip" href="#app">Skip to content</a>
+<header class="top"><div class="top-in">
+  <a class="mark" href="./" aria-label="On the Stand, home">On the Stand</a>
+  <nav class="tabbar" id="tabbar" aria-label="Main"><a class="tab" href="#"><span>Map</span></a><a class="tab" href="#p=members"><span>Members</span></a><a class="tab" href="#p=issues"><span>Issues</span></a><a class="tab" href="#p=news"><span>News</span></a><a class="tab" href="#p=how"><span>How</span></a></nav>
+  <span id="topact"></span>
+</div></header>
+
+<main id="app" tabindex="-1" aria-live="polite"><h1 class="h1" id="shell-h">Who represents you, and how did they vote?</h1></main>
+<script>
+// Before the app loads, the plate already carries the right title for this address.
+(function () { var q = new URLSearchParams(location.hash.slice(1)), i = q.get('i'), t = { members: 'Members', issues: 'What do you care about?', news: 'In the news', how: 'How this works' }[q.get('p')], h = document.getElementById('shell-h'); if (i) h.textContent = i.indexOf('x:') ? i : 'In the news'; else if (t) h.textContent = t; })();
+</script>
+
+<footer class="foot"><div class="foot-in">
+  <p id="dataline">Loading data.</p>
+  <div class="foot-src">
+    <h2 class="lbl">Where the record comes from</h2>
+    <ul>
+      <li><a href="https://voteview.com/data">Voteview</a><span class="t14 blk">Every roll call and how each member voted</span></li>
+      <li><a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119">govinfo</a><span class="t14 blk">Policy areas and Congressional Research Service summaries</span></li>
+      <li><a href="https://unitedstates.github.io/congress-legislators/">congress-legislators</a><span class="t14 blk">Members, phones and contact forms</span></li>
+    </ul>
+  </div>
+  <div class="foot-end">
+    <p>Statements are collected by hand, each with its source. Your location, takes and messages stay on this device.</p>
+    <p><a href="#p=how" data-act="how">How this works</a></p>
+  </div>
+</div></footer>
+
+<template id="how-tpl">
+  <h2 class="t20">Votes</h2>
+  <p>Every vote is a recorded roll call from Voteview. Passed, failed or defeated comes from the official result, not from the counts, because some votes need 60 or two-thirds. Each bill shows its deciding vote first. Procedure votes, like ending debate, rules and amendments, are folded under each bill and explained in plain words. Party totals include members who have since left office, so they add up to the official count.</p>
+  <p>Members miss votes for many reasons, including illness and family. A missed vote is shown as missed, not as a dodge.</p>
+  <h2 class="t20">Issues and search</h2>
+  <p>Each issue is the Congress.gov policy area of the bill. When a bill is really about something else (a "vehicle" bill), it is also listed under that issue, with a note and a source. Bill summaries are the first sentence of the Congressional Research Service summary, linked to the full text on Congress.gov.</p>
+  <p>Searching in your own words matches vote questions, bill titles, their official summaries and their official subject terms, and the names of issues. For a few everyday words the official records use another term (guns and firearms, student loans and student aid, insulin and prescription drugs). Bills under that term are shown separately, as a related subject, never as a match for what you typed. Big spending, budget and defense bills touch hundreds of subjects, so they are folded away at the end. It only finds roll calls that happened. If nothing matches, we say so rather than guess.</p>
+  <h2 class="t20">Statements</h2>
+  <p>Statements are collected by hand, each with its source and the date it was said. <span class="how-stmts"></span> A missing statement means we have not found one, not that none exists. Each member gets one card with all of their statements on that vote. Your own members' statements show first; everyone else's are one tap away, with members who voted against most of their party listed first.</p>
+  <h2 class="t20">Telling your members</h2>
+  <p>I agree and I disagree start a message to that member, opening with their vote. You add your own words, and we never write or change them. Senators get your message through their official contact form; House members by phone or their own site. You send it yourself, so the office can see it comes from a constituent. Offices often take months to reply, if they do. "I sent it" is saved only on this device. A public record of who asked and who answered is coming; it will not label anyone as not answering before 90 days.</p>
+  <h2 class="t20">Share cards</h2>
+  <p>Your share card is drawn on your device from the vote record and your take. It says only how the member voted, the result, the date, and whether you agree. Nothing is posted for you: the share buttons open each site with the text filled in, and you choose to post.</p>
+  <h2 class="t20">What people searched for</h2>
+  <p>The Searches map shows Google Trends interest in a fixed list of topics, state by state. It counts searches, not votes, opinions or polls. When the top two topics are within 5% of each other, the state shows as a tie. Stands out shows, for each state, the topic that takes a bigger share of that state's searches, among these topics, than it does nationally. Where several do, it is the one whose share is the largest multiple of its national share. States with too little data show as not enough data.</p>
+  <h2 class="t20">Where you live</h2>
+  <p>ZIP codes are matched to House districts with Census ZIP areas, which are close to but not exactly postal ZIP codes. When a ZIP spans more than one district, you pick yours. Your location, takes and asks stay on this device.</p>
+  <p class="t14">Sources: <a href="https://voteview.com/data">Voteview</a>, <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119">govinfo</a> (policy areas and CRS summaries), <a href="https://unitedstates.github.io/congress-legislators/">congress-legislators</a> (members, phones and contact forms), the Census Bureau (ZIP areas) and Google Trends (searches). Fonts: Besley and Libre Franklin, under the SIL Open Font License.</p>
+</template>
+
+<dialog id="sharebox" class="sheet" aria-labelledby="share-h">
+  <form method="dialog" class="stack">
+    <div class="sheet-top"><h2 id="share-h" class="t20">Your take</h2><button class="link" value="close">Close</button></div>
+    <div id="sharetext" class="sharetext" tabindex="0" aria-label="Your take, as it will be shared"></div>
+    <p class="t14">The link at the end opens the same votes for whoever gets it. Nothing is sent to your members.</p>
+    <button type="button" class="btn fill" data-act="do-share" id="sharebtn">Share</button>
+    <button type="button" class="btn" data-act="do-copy">Copy text</button>
+    <p id="sharestatus" class="t14" role="status"></p>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
