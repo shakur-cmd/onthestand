@@ -935,7 +935,10 @@ function categorize(p) {
   return l.length ? 'spoke' : 'none';
 }
 const isSenateDemEvent = (ev) => /senate democratic/i.test(ev.title);
-const eligibleFor = (ev) => (m) => isCurrent(m) && m.chamber === 'senate' && (!isSenateDemEvent(ev) || m.party === 'D' || m.party === 'I');
+// Hand-checked roster facts for an unrecorded event (overrides.json "events"), e.g. outgoing senators who could not vote.
+const evOv = (ev) => (S.overrides && S.overrides.events && S.overrides.events[ev.key.slice(2)]) || {};
+const isOutgoing = (ev, m) => (evOv(ev).outgoing || []).includes(m.id);
+const eligibleFor = (ev) => (m) => isCurrent(m) && m.chamber === 'senate' && !isOutgoing(ev, m) && (!isSenateDemEvent(ev) || m.party === 'D' || m.party === 'I');
 function eventPeople(ev) {
   const people = new Map();
   const add = (k, member, name) => { if (!people.has(k)) people.set(k, { key: k, member, name, list: [], backed: null }); return people.get(k); };
@@ -984,7 +987,7 @@ function sideTally(ev, people) {
     <p class="lk">Everyone in the caucus, by what they said publicly</p>
     <div class="bar" aria-hidden="true">${shown.map(([k, , cls]) => `<span class="${cls}" style="flex:${counts[k]}"></span>`).join('')}</div>
     <ul class="sides">${shown.map(([k, label, cls]) => `<li><span class="sw ${cls}"></span>${esc(label)} <b>${counts[k]}</b></li>`).join('')}</ul>
-    <p class="hint">${total} people: every current Democratic and independent senator, plus senators-elect and others named in our sources. As of ${esc(fmtDate(asOf))}. There is no official record by name: it was a secret ballot. A pledge made before the vote does not prove how someone voted. Undecided before the vote is not a refusal.</p>
+    <p class="hint">${total} people: the Democratic and independent senators who will serve in the next Congress, including senators-elect${(evOv(ev).outgoing || []).length ? ` (outgoing senators could not vote${evOv(ev).source ? `, per <a href="${esc(evOv(ev).source)}" target="_blank" rel="noopener">The Washington Post</a>` : ''})` : ''}. As of ${esc(fmtDate(asOf))}. There is no official record by name: it was a secret ballot. A pledge made before the vote does not prove how someone voted. Undecided before the vote is not a refusal.</p>
   </div>`;
 }
 
@@ -995,7 +998,10 @@ function renderEvent(ev) {
   const people = eventPeople(ev);
 
   const mineHTML = mine.map((m) => {
+    // A House member with statements on a Senate caucus vote is there as a senator-elect, who could vote.
+    if (m.chamber === 'house' && people.has(m.id) && people.get(m.id).list.length) return personCard(people.get(m.id));
     if (m.chamber === 'house') return `<div class="evm"><p class="msum-n"><b>${esc(fullName(m))}</b> <span class="tagp">${esc(tag(m))}</span></p><p class="hint">House members do not vote in this.</p></div>`;
+    if (isOutgoing(ev, m)) { const o = evOv(ev); return `<div class="evm"><p class="msum-n"><b>${esc(fullName(m))}</b> <span class="tagp">${esc(tag(m))}</span></p><p class="hint">Outgoing senator, so not part of this vote. ${esc(o.note || '')} <a href="${esc(o.source)}" target="_blank" rel="noopener">Source</a></p></div>`; }
     if (!eligible(m)) return `<div class="evm"><p class="msum-n"><b>${esc(fullName(m))}</b> <span class="tagp">${esc(tag(m))}</span></p><p class="hint">Not part of this vote. Only Senate Democrats and the independents who caucus with them chose this leader.</p></div>`;
     return personCard(people.get(m.id));
   }).join('');

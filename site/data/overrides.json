@@ -2,9 +2,24 @@
   "bills": {
     "HR1834": {
       "displayTitle": "Three-year extension of Affordable Care Act premium tax credits",
-      "alsoIssues": ["Health"],
+      "alsoIssues": [
+        "Health"
+      ],
       "why": "The House passed the three-year ACA premium tax credit extension through a discharge petition as H.R. 1834, whose official title (\"Breaking the Gridlock Act\") and policy area (Congress) do not describe it.",
       "source": "https://www.yahoo.com/news/articles/house-vote-aca-tax-credit-171723966.html"
+    }
+  },
+  "events": {
+    "senate-democratic-leader-election-secret-ballot": {
+      "outgoing": [
+        "D000563",
+        "S001181",
+        "P000595",
+        "S001203"
+      ],
+      "note": "Only senators who will be in the next Congress could vote, not outgoing senators.",
+      "source": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)"
     }
   }
 }
