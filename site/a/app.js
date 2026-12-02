@@ -1668,6 +1668,7 @@ const EVENT_FACTS = {
     standLead: 'Senate Democrats chose Chuck Schumer as their leader on December 1, 2026.',
     candidates: ['S000148', 'V000128'],
     stand: 'Senator Schumer leading Senate Democrats',
+    role: 'Senate Democratic leader',
   },
 };
 // The newest vote off the record, with where the caucus stood and, once we know where you live, your own senators.
@@ -1977,28 +1978,70 @@ function openerFor(a, tone = a.tone) {
   if (a.e.startsWith('i:')) return `Where do you stand on ${issueWords(issueBySlug(a.e.slice(2)))}? I am your constituent, and I would like your answer on the record.`;
   if (a.e.startsWith('x:')) {
     const ev = S.events.find((e) => e.key === a.e);
-    const name = ev.title.replace(/\s*\([^)]*\)\s*$/, '');
     const when = longDate(ev.date);
     const f = EVENT_FACTS[ev.key.slice(2)] || {};
     if (tone === 'stand') return `${f.standLead ? f.standLead + ' ' : ''}Where do you stand on ${f.stand}? I would like your answer on the record.`;
-    if (tone === 'abstain') return `Why did you abstain in the ${name} on ${when}? Please explain it on the record.`;
+    const race = f.role ? `for ${f.role}` : `in the ${ev.title.replace(/\s*\([^)]*\)\s*$/, '')}`;
+    const p = eventPeople(ev).get(a.m) || { list: [], cat: 'none' };
+    // Name the report first, so the office knows the asker has already read what is out there.
+    const st = citedStatement(p, tone);
+    const by = st && reportedBy(st);
+    const secret = `The vote on ${when} was a secret ballot, so there is no official record of how you voted.`;
+    if (tone === 'abstain') return `${by ? by + ' that you' : 'You'} abstained in the vote ${race} on ${when}. Why did you abstain? Please explain it on the record.`;
     if (tone === 'confirm') {
-      const b = (eventPeople(ev).get(a.m) || {}).backed;
-      if (b === 'Neither') return `You were reported as backing neither candidate in the ${name} on ${when}. Who did you vote for, and why? Please say so on the record.`;
-      // Some reports came before the vote and some after, so the draft does not say which.
-      return `You were reported as backing ${b} in the ${name} on ${when}. Did you vote for ${b} in the secret ballot? Please confirm it on the record.`;
+      if (p.backed === 'Neither') return `${by} that you backed neither candidate ${race}. ${secret} How did you vote, and why?`;
+      return `${by} that you backed ${p.backed} ${race}. ${secret} Did you vote for ${p.backed}? Please confirm it on the record.`;
     }
-    return `How did you vote in the ${name} on ${when}? It was a secret ballot, so I am asking you directly.`;
+    const said = { declined: `declined to say how you voted ${race}`, wouldnt: `would not say whom you would back ${race}`, undecided: `had not decided whom to back ${race}` }[p.cat];
+    const known = by && said ? `${by} that you ${said}.`
+      : by ? `${by} what you said about the race ${race}, but not whom you backed.`
+      : `I could not find anything you said publicly about the vote ${race}.`;
+    return `${known} ${secret} How did you vote, and why?`;
   }
   const v = voteById(a.e);
   const what = phraseFor(v, true);
   const when = longDate(v.date);
-  if (tone === 'missed') return `Why did you miss the vote on ${what} on ${when}?`;
+  // Start from the official record, so the office knows the asker has already looked it up.
+  const shows = `The official ${v.chamber === 'senate' ? 'Senate' : 'House'} roll call shows you`;
+  if (tone === 'missed') return `${shows} did not vote on ${what} on ${when}. Why did you miss it?`;
   const w = { Y: 'yes', N: 'no', P: 'present' }[posOf(v, a.m)];
-  if (tone === 'agree') return `Thank you for voting ${w} on ${what} on ${when}.`;
-  if (tone === 'why') return `Why did you vote ${w} on ${what} on ${when}? Please explain your vote on the record.`;
-  return `Why did you vote ${w} on ${what} on ${when}? I disagree with that vote.`;
+  const voted = `${shows} voted ${w} on ${what} on ${when}.`;
+  if (tone === 'agree') return `${voted} Thank you for that vote.`;
+  if (tone === 'why') return `${voted} Why did you vote ${w}? Please explain your vote on the record.`;
+  return `${voted} I disagree with that vote. Why did you vote ${w}?`;
 }
+// The statement a draft names: the one that put them in their group.
+function citedStatement(p, tone) {
+  const l = p.list;
+  if (tone === 'abstain') return l.find((st) => st.type === 'abstained');
+  if (tone === 'confirm') return l.find((st) => st.backed === p.backed);
+  if (p.cat === 'declined') return l.find((st) => st.type === 'declined' && (st.timing === 'after' || st.timing === 'day-of'));
+  if (p.cat === 'wouldnt') return l.find((st) => st.type === 'declined');
+  if (p.cat === 'undecided') return l.find((st) => st.type === 'undecided');
+  return l[0];
+}
+// Who reported it, as the office would say it. Our outlet names carry notes for readers (an archive copy, the site
+// that syndicated it, the outlet a whip count cites) that an office does not need.
+function reportedBy(st) {
+  const o = st.source.outlet;
+  if (/^Office of /.test(o)) return 'Your office said';
+  const cited = o.match(/\(citing (.+)\)$/);
+  const name = cited ? cited[1] : o.replace(/\s*\([^)]*\)$/, '');
+  return name.charAt(0).toUpperCase() + name.slice(1) + ' reported';
+}
+// A few ways to start their own line. Tapping one puts it in the box; the words that are theirs still have to follow.
+const STARTERS = {
+  why: ['This vote matters to me because', 'I want to understand your reasons because'],
+  disagree: ['I disagree because', 'This vote hurts people like me because'],
+  agree: ['This vote matters to me because', 'Please keep voting this way because'],
+  missed: ['This vote mattered to me because', 'I want to know you will be there next time because'],
+  ballot: ['Who leads Senate Democrats matters to me because', 'I am asking because'],
+  confirm: ['Who leads Senate Democrats matters to me because', 'I am asking because'],
+  abstain: ['Who leads Senate Democrats matters to me because', 'I am asking because'],
+  stand: ['This issue affects me because', 'What I hope you will do is'],
+};
+const startersFor = (a) => (a.e.startsWith('x:') && !EVENT_FACTS[a.e.slice(2)] && a.tone !== 'stand'
+  ? ['This matters to me because', 'I am asking because'] : STARTERS[a.tone] || []);
 // Their own words: at least 8 different words, and at least 4 that are not in any opening line, so a trimmed or
 // reworded copy of the opener, or one word repeated, stays locked. Invisible characters (format and combining marks)
 // are removed so they cannot split opener words into "new" ones, and a word that mixes alphabets does not count.
@@ -2008,7 +2051,7 @@ const wordsOf = (s) => (s.normalize('NFKC').replace(/[\p{Cf}\p{Mn}\p{Me}]/gu, ''
   .filter((w) => w.length >= 2 && SCRIPTS.some((r) => r.test(w)));
 function ownOK(a) {
   const tones = isVoteId(a.e) ? ['agree', 'disagree', 'missed', 'why'] : [a.tone];
-  const opener = new Set(tones.flatMap((t) => wordsOf(openerFor(a, t))));
+  const opener = new Set(tones.flatMap((t) => [openerFor(a, t), ...startersFor({ ...a, tone: t })].flatMap(wordsOf)));
   const words = new Set(wordsOf(a.own));
   return words.size >= 8 && [...words].filter((w) => !opener.has(w)).length >= 4;
 }
@@ -2041,6 +2084,7 @@ function askPanelHTML() {
         <p class="t14">Your message, ready to send</p>
         <p class="opener">${esc(op)}</p>
         <label for="own" class="addline">Add a line in your own words. Offices count those most. We never change them.</label>
+        <div class="starters"><p class="t14">Pick a start, then finish it:</p>${startersFor(a).map((t) => `<button type="button" class="starter" data-act="starter" data-s="${esc(t)}">${esc(t)}…</button>`).join('')}</div>
         <textarea id="own" rows="3">${esc(a.own)}</textarea>
         <p class="t14" id="ask-note" role="status"></p>
       </div>
@@ -2239,7 +2283,9 @@ async function fillCards() {
 function messageText(a) {
   // Their words exactly as typed, then the official record of the vote.
   const v = isVoteId(a.e) ? voteById(a.e) : null;
-  return openerFor(a) + '\n\n' + a.own + (v ? '\n\nThe vote: ' + recordUrl(v) : '');
+  const ev = a.e.startsWith('x:') && a.tone !== 'stand' && S.events.find((e) => e.key === a.e);
+  const st = ev && citedStatement(eventPeople(ev).get(a.m) || { list: [] }, a.tone);
+  return openerFor(a) + '\n\n' + a.own + (v ? '\n\nThe vote: ' + recordUrl(v) : st ? '\n\nThe report: ' + st.source.url : '');
 }
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {
@@ -2592,6 +2638,15 @@ document.addEventListener('click', async (e) => {
   else if (act === 'take' || act === 'ask') openAsk(b.dataset.e, b.dataset.m, b.dataset.tone);
   else if (act === 'claim-loc') { saveLoc(S.view.s, S.view.d); go({ t: null }); render(); }
   else if (act === 'close-ask') { S.ask = null; redraw(); }
+  else if (act === 'starter') {
+    const o = $('#own');
+    const cur = o.value.trim();
+    // An untouched start is swapped for the new one; anything they wrote is kept and the start goes after it.
+    o.value = (!cur || startersFor(S.ask).includes(cur) ? '' : cur + ' ') + b.dataset.s + ' ';
+    o.focus();
+    o.setSelectionRange(o.value.length, o.value.length);
+    o.dispatchEvent(new Event('input', { bubbles: true }));
+  }
   else if (act === 'send' && S.ask) {
     const m = S.byId.get(S.ask.m);
     // Start the copy inside the tap, then open the page, so neither is blocked by the browser.

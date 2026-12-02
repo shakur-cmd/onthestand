@@ -210,7 +210,7 @@ try {
     const dir = new URL('../site/a/fonts/', import.meta.url);
     check(['archivo.woff2', 'libre-caslon-text.woff2', 'OFL-Archivo.txt', 'OFL-Libre-Caslon-Text.txt'].every((f) => fs.existsSync(new URL(f, dir))) && ['OFL-Archivo.txt', 'OFL-Libre-Caslon-Text.txt'].every((f) => /SIL Open Font License/.test(fs.readFileSync(new URL(f, dir), 'utf8'))), 'woff2 files and their OFL licences are in site/a/fonts');
     const bg = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    check(bg === 'rgb(21, 12, 28)', 'dark mode uses the ballot dark background: ' + bg);
+    check(bg === 'rgb(26, 16, 39)', 'dark mode uses the ballot dark background: ' + bg);
     await c.close();
   }
 

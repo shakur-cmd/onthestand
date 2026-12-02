@@ -58,10 +58,10 @@ try {
   await page.waitForSelector('#askpanel', T);
   check((await row.locator('#askpanel').count()) === 1, 'the message opens right under that vote');
   const opener = () => page.locator('#askpanel .opener').innerText();
-  check((await opener()) === `Why did you vote ${word[oss]} on the Laken Riley Act (S. 5) on January 20, 2025? I disagree with that vote.`, 'disagree prefill: ' + (await opener()));
+  check((await opener()) === `The official Senate roll call shows you voted ${word[oss]} on the Laken Riley Act (S. 5) on January 20, 2025. I disagree with that vote. Why did you vote ${word[oss]}?`, 'disagree prefill: ' + (await opener()));
   await row.locator('.take [data-tone="agree"]').click();
-  await page.waitForFunction(() => /^Thank/.test(document.querySelector('#askpanel .opener').textContent));
-  check((await opener()) === `Thank you for voting ${word[oss]} on the Laken Riley Act (S. 5) on January 20, 2025.`, 'agree prefill: ' + (await opener()));
+  await page.waitForFunction(() => /Thank you for that vote\.$/.test(document.querySelector('#askpanel .opener').textContent));
+  check((await opener()) === `The official Senate roll call shows you voted ${word[oss]} on the Laken Riley Act (S. 5) on January 20, 2025. Thank you for that vote.`, 'agree prefill: ' + (await opener()));
 
   // Locked until the person's own words.
   const send = page.locator('#askpanel [data-act="send"]');
@@ -84,7 +84,7 @@ try {
   check(popUrl === ossoff.contactForm, 'opens Ossoff\'s contact form: ' + popUrl);
   if (pop) await pop.close();
   const clip = await page.evaluate(() => navigator.clipboard.readText());
-  check(clip === `Thank you for voting ${word[oss]} on the Laken Riley Act (S. 5) on January 20, 2025.\n\n${OWN}\n\nThe vote: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00007.htm`, 'clipboard holds the opener, their words unedited, and the record link');
+  check(clip === `The official Senate roll call shows you voted ${word[oss]} on the Laken Riley Act (S. 5) on January 20, 2025. Thank you for that vote.\n\n${OWN}\n\nThe vote: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00007.htm`, 'clipboard holds the opener, their words unedited, and the record link');
 
   // "I sent it": saved on the device, survives a reload, and never claims "no answer".
   await sent.click();
@@ -100,7 +100,7 @@ try {
   const hrow = page.locator('article.bill', { hasText: /\bS\. 5\b/ }).first().locator('.vote-row[data-m="W000788"]').first();
   await hrow.locator('.take [data-tone="disagree"]').click();
   await page.waitForSelector('.vote-row[data-m="W000788"] #askpanel', T);
-  check((await opener()) === `Why did you vote ${word[wil]} on the Laken Riley Act (S. 5) on January 22, 2025? I disagree with that vote.`, 'House prefill uses the House vote date: ' + (await opener()));
+  check((await opener()) === `The official House roll call shows you voted ${word[wil]} on the Laken Riley Act (S. 5) on January 22, 2025. I disagree with that vote. Why did you vote ${word[wil]}?`, 'House prefill uses the House vote date: ' + (await opener()));
   const call = page.locator('#askpanel a[href="tel:' + williams.phone + '"]');
   check((await call.count()) === 1, 'call link dials ' + williams.phone);
   // A sentence written about the Senate roll call does not carry into the House roll call (test8 covers same-vote carry).
@@ -173,7 +173,7 @@ try {
   await miss.locator('[data-act="ask"][data-tone="missed"]').click();
   await page.waitForSelector('#askpanel', T);
   check((await page.locator('#askpanel .sharewrap').count()) === 0, 'a missed vote gets no share card (there is no take)');
-  check(/^Why did you miss the vote on .+ on [A-Z][a-z]+ \d{1,2}, \d{4}\?$/.test(await opener()), 'missed prefill: ' + (await opener()));
+  check(/^The official (Senate|House) roll call shows you did not vote on .+ on [A-Z][a-z]+ \d{1,2}, \d{4}\. Why did you miss it\?$/.test(await opener()), 'missed prefill: ' + (await opener()));
   await page.keyboard.press('Escape');
 
   // Leader election: "Ask how they voted" for a senator who declined to say.
@@ -189,7 +189,7 @@ try {
   check(((await warren.evaluate((e) => e.textContent)).match(/Declined to say/g) || []).length === 1, 'Warren shows "Declined to say" once');
   await warren.locator('[data-act="ask"][data-tone="ballot"]').click();
   await page.waitForSelector('.pcard #askpanel', T);
-  check(/^How did you vote in the Senate Democratic leader election/.test(await opener()), 'ballot prefill: ' + (await opener()));
+  check((await opener()) === 'The Hill reported that you declined to say how you voted for Senate Democratic leader. The vote on December 1, 2026 was a secret ballot, so there is no official record of how you voted. How did you vote, and why?', 'ballot prefill names the report: ' + (await opener()));
   check((await page.locator('.pcard', { hasText: 'Elizabeth Warren' }).locator('#askpanel').count()) === 1, 'the message opens inside her card');
   await page.keyboard.press('Escape');
   await page.goto('about:blank');

@@ -37,7 +37,7 @@ await run('ask why', async () => {
   const mid = await row.getAttribute('data-m');
   await row.locator('.askwhy').click();
   await p.waitForSelector('#askpanel', T);
-  check(/^Why did you vote (yes|no|present) on .+ on [A-Z][a-z]+ \d{1,2}, \d{4}\? Please explain your vote on the record\.$/.test(await opener(p)), 'Ask why opens a neutral question: ' + await opener(p));
+  check(/^The official Senate roll call shows you voted (yes|no|present) on .+ on [A-Z][a-z]+ \d{1,2}, \d{4}\. Why did you vote (yes|no|present)\? Please explain your vote on the record\.$/.test(await opener(p)), 'Ask why opens a neutral question: ' + await opener(p));
   const takes = await p.evaluate(() => JSON.parse(localStorage.getItem('wts-a-takes') || '{}'));
   check(!Object.keys(takes).some((k) => k.startsWith(vid + '~')), 'Ask why records no take');
   check((await p.locator('#askpanel .sharewrap').count()) === 0, 'Ask why shows no take share card');
@@ -98,11 +98,11 @@ await run('a stranger opens a shared ask', async () => {
   await p.goto(sharedAsk);
   await p.waitForSelector('aside.shared', T);
   const box = await p.locator('aside.shared').innerText();
-  check(/Someone says they asked Sen\. .+ \(D-NY\) on .+: "Why did you vote/.test(box), 'the shared ask says who was asked, when, and our question');
+  check(/Someone says they asked Sen\. .+ \(D-NY\) on .+: "The official Senate roll call shows you voted/.test(box), 'the shared ask says who was asked, when, and our question');
   check(/we do not know whether the office answered/.test(box), 'the shared ask does not claim an answer');
   check((await p.evaluate(() => localStorage.getItem('wts-a-takes'))) === null, 'opening a shared ask saves nothing on the stranger\'s device');
   const bg = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  check(bg === 'rgb(21, 12, 28)', 'dark device, no choice made: dark page (' + bg + ')');
+  check(bg === 'rgb(26, 16, 39)', 'dark device, no choice made: dark page (' + bg + ')');
   await p.click('[data-act="ask-yours"]');
   await p.waitForSelector('#zip', T);
   check(await p.evaluate(() => document.activeElement && document.activeElement.id === 'zip'), 'Ask your own members, with no saved place, goes to the ZIP box');
@@ -162,8 +162,25 @@ await run('the leader vote', async () => {
   check((await gil.locator('[data-tone="confirm"]').innerText()).trim() === 'Ask Sen. Gillibrand to confirm their vote', 'a reported backer is asked to confirm');
   await gil.locator('[data-tone="confirm"]').click();
   await p.waitForSelector('#askpanel', T);
-  check((await opener(p)) === 'You were reported as backing Schumer in the Senate Democratic leader election on December 1, 2026. Did you vote for Schumer in the secret ballot? Please confirm it on the record.', 'confirm opener makes no claim about when: ' + await opener(p));
+  check((await opener(p)) === 'The Washington Post reported that you backed Schumer for Senate Democratic leader. The vote on December 1, 2026 was a secret ballot, so there is no official record of how you voted. Did you vote for Schumer? Please confirm it on the record.', 'confirm opener makes no claim about when: ' + await opener(p));
   check(await p.evaluate(() => document.activeElement && document.activeElement.id === 'own'), 'opening a question puts focus in the box for your own words');
+  // Starters: a tap puts the start in the box, a second tap swaps it, and a start alone never unlocks sending.
+  const starters = p.locator('#askpanel .starter');
+  check((await starters.count()) === 2, 'two starters to pick from');
+  check((await starters.evaluateAll((l) => l.every((e) => e.getBoundingClientRect().height >= 44))), 'each starter is at least 44px tall');
+  await starters.nth(0).click();
+  check((await p.inputValue('#own')) === 'Who leads Senate Democrats matters to me because ', 'a starter fills the box: ' + await p.inputValue('#own'));
+  check(await p.evaluate(() => document.activeElement && document.activeElement.id === 'own' && document.activeElement.selectionStart === document.activeElement.value.length), 'focus waits at the end of the starter');
+  await starters.nth(1).click();
+  check((await p.inputValue('#own')) === 'I am asking because ', 'a second starter replaces an untouched first one');
+  check(await p.locator('#askpanel [data-act="sent"]').isDisabled(), 'a starter alone does not unlock sending');
+  await p.keyboard.type('my family in Albany wants a leader who fights for lower costs.');
+  check(!(await p.locator('#askpanel [data-act="sent"]').isDisabled()), 'the starter plus their own words unlocks sending');
+  await starters.nth(0).click();
+  check((await p.inputValue('#own')) === 'I am asking because my family in Albany wants a leader who fights for lower costs. Who leads Senate Democrats matters to me because ', 'a starter after their own words is added, not swapped in');
+  const [pop] = await Promise.all([p.waitForEvent('popup', { timeout: 3000 }).catch(() => null), p.locator('#askpanel [data-act="send"]').click()]);
+  if (pop) await pop.close();
+  check(/\n\nThe report: https:\/\/web\.archive\.org\/web\/20261201215552\/https:\/\/www\.washingtonpost\.com\//.test(await clip(p)), 'the sent message ends with a link to the report it names');
   // One rule for buttons and links: a shared "where do you stand" for someone the page would ask something else is
   // dropped, and so is a date that does not exist.
   const ev = 'x:senate-democratic-leader-election-secret-ballot';
@@ -218,10 +235,10 @@ await run('light and dark', async () => {
   await p.click('#themebtn');
   await p.waitForTimeout(800);
   const bg1 = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  check(bg0 === 'rgb(251, 250, 252)' && bg1 === 'rgb(21, 12, 28)', 'the switch turns the page dark (' + bg0 + ' to ' + bg1 + ')');
+  check(bg0 === 'rgb(251, 250, 252)' && bg1 === 'rgb(26, 16, 39)', 'the switch turns the page dark (' + bg0 + ' to ' + bg1 + ')');
   await p.reload();
   await p.waitForSelector('#themebtn', T);
-  check((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(21, 12, 28)' && (await p.locator('#themebtn').getAttribute('aria-label')) === 'Switch to light mode', 'the choice is kept after a reload');
+  check((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(26, 16, 39)' && (await p.locator('#themebtn').getAttribute('aria-label')) === 'Switch to light mode', 'the choice is kept after a reload');
   await c.close();
   const d = await context({ dark: true });
   await d.p.goto(BASE);

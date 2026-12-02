@@ -49,7 +49,7 @@ try {
     check(/different words/.test(await p.locator('#ask-note').innerText()), 'the hint says the words must be different');
     await p.fill('#own', disagree);
     await pick(p, 'O000174', 'agree');
-    check(/^Thank/.test(await p.locator('#askpanel .opener').innerText()) && await send.isDisabled(), 'locked: disagree prefill pasted, then switched to agree');
+    check(/Thank you for that vote\.$/.test(await p.locator('#askpanel .opener').innerText()) && await send.isDisabled(), 'locked: disagree prefill pasted, then switched to agree');
     await p.fill('#own', OWN);
     check(!(await send.isDisabled()), 'unlocked by a real sentence');
     await c.close();
