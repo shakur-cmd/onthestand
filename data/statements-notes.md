@@ -32,3 +32,167 @@ Every quote in statements.json was checked by script to appear word for word in 
 - Murphy did not vote (recovering from a stroke). Not a dodge, so no entry.
 - WaPo's "Unknown" group (Booker, Coons, Hickenlooper, Luján, Padilla, Bennet, Blunt Rochester, Cantwell, Cooper, Duckworth, Hassan, Heinrich, Kim, Murray, Pappas, Peltola, Schiff, Talarico, Warnock, Warren): no entry except Warren, because no opened source says they declined to say. Hickenlooper said "I haven't given my support to anybody" before the vote; not counted as a dodge.
 - Booker, Duckworth, Bennet: statements on the vote or issue, not explanations of their own recorded vote; their yes/no comes from Voteview.
+
+# Additions, 2026-12-02 (second pass)
+
+Every quote in statements.json (old and new) was re-checked by `~/scratch/wts-statements/check.py` against the saved text of its source in `~/scratch/statements-src/` (index.tsv maps each source URL to its saved file). The same script checks unique ids, member ids against site/data/members.json, voteIds and vote dates against the vote files, `backed` values, and em-dashes.
+
+## New field: `backed` (leader-election entries only)
+
+`"Schumer" | "Van Hollen" | "Neither" | null`, taken only from the entry's own source:
+- WaPo-sourced entries: the group The Post put the person in ("Supporting Schumer", "Supporting Van Hollen", "Didn't vote for Schumer or Van Hollen"). Ossoff and Turek are "Neither".
+- Blumenthal: his own release ("I continue to support Senator Schumer").
+- null: Warren (both entries, declined to say), Stratton (said she did not support Schumer but not who she did support; WaPo lists her under "Unknown"), and every new Drop Site / WaPo "Unknown" entry.
+- For pre-vote pledges `backed` means the stated backing, not a confirmed ballot (the vote was secret).
+
+## Drop Site whip count as a source
+
+- https://whipcount.dropsitenews.com/ fetched 2026-12-02 (page header "Schumer Elected Senate Democratic Leader", "Statements through Dec. 1, 2026"). Saved as statements-src/dropsite.html/.txt; the cards were parsed into wts-statements/dropsite-cards.json (name, chip, "as of" date, Drop Site's source link, its explanation).
+- Added one entry for each senator or senator-elect not already covered whose Drop Site card has a dated position and its own source link (18). Skipped Adam Schiff ("No statement found", no date, no source). Already-covered people (Warner, Wyden, Ossoff, Kaine, Colom, Andrews, Turek, Warren, etc.) were not duplicated even where Drop Site's pre-vote card differs from the post-vote WaPo listing.
+- source.url is the Drop Site page; source.outlet names Drop Site's underlying source; the summary repeats it and gives Drop Site's "as of" date. source.date is 2026-12-01 (the page's "statements through" date). The underlying articles were NOT opened by us.
+- Underlying sources by person (from each card's link): Padilla: The New Republic (Nov 10). Kim: Punchbowl News (Nov 9; the card's March 2026 Hill quote was left out because it predates the race and reads as support). Coons: The Washington Sun (Nov 16). Murphy: The National News Desk via KUTV (March 22, before the race; the only dated source Drop Site has for him). Pappas, Hassan: NHPR (Nov 16). Booker: Drop Site's own X post and C-SPAN video (Nov 22). Talarico: AP (Nov 21). Hickenlooper: AP (Nov 20). Blunt Rochester: Puck (Nov 17). Cantwell: The Spokesman-Review, linked through a reprint on strickland.house.gov (Nov 4). Heinrich: Roll Call (Nov 17). Peltola: Alaska's News Source (Nov 23). Bennet: Axios Denver (Nov 17). Murray: KIRO 7 (Nov 12). Warnock: CNN/Manu Raju via 41NBC (Nov 10). Cooper: Queen City News via AOL (Nov 19). Duckworth: The Hill via AOL (Nov 18).
+- Type: "declined" only where Drop Site says the person was asked or interviewed and would not commit, gave a noncommittal answer, withheld an endorsement, or disclosed no choice (Padilla, Murphy, Pappas, Booker, Hickenlooper, Blunt Rochester, Hassan, Murray, Warnock, Cooper). "said" where they stated they were undecided or still listening (Kim, Coons, Talarico, Cantwell, Heinrich, Peltola, Bennet, Duckworth). Duckworth is a judgment call ("has not announced a choice while seeking greater caucus input").
+- Luján: Drop Site's only card for him is dated Oct. 12, before the race, so his entry uses the WaPo "Unknown" quote instead ("I’m in listening mode"). Hickenlooper has both a Drop Site entry and a WaPo entry ("I haven’t given my support to anybody").
+- Pappas has a current bioguide id (P000614, House member) so `member` is set; Talarico, Peltola and Cooper are not in members.json, so `member` is null with `name`.
+- Drop Site is a competitor to this feature; citing it is a deliberate choice for coverage of the secret ballot.
+
+## Roll-call statements (11 votes, 85 entries)
+
+How they were collected: four research agents, one brief (`~/scratch/wts-statements/BRIEF.txt`), each page saved by curl into `~/scratch/statements-src/` before use. Every voteId was matched to the vote file by date and question; every summary that says how someone voted was checked against that member's recorded cast in the vote file (`lookup.py cast`); crossover claims ("the only Republican to vote no", "one of six Democrats who voted yes") were checked against the vote file's party breakdown. Reviewed and merged here.
+
+Votes, by issue:
+- Health care: h119-371 (ACA premium tax credit 3-year extension, the H.R. 1834 discharge-petition vehicle, titled "Breaking the Gridlock Act" in the vote file); s119-879 (Erica Schwartz, CDC director).
+- Government funding / shutdown: s119-679 (Senate, five-bill package with two-week DHS stopgap); h119-413 (House concurs, ending the short partial shutdown).
+- Immigration / ICE funding: s119-697 (first failed cloture on full-year DHS funding before the DHS lapse); s119-822 and h119-574 (Secure America Act, ~$70B immigration-enforcement reconciliation bill).
+- Armed Forces: h119-638 (FY2027 NDAA, 216-212).
+- Major nominations: s119-722 (Mullin, Homeland Security), s119-889 (Blanche, Attorney General, 50-49), s119-779 (Warsh, Fed chair; the chair vote, not the May 12 board-seat vote).
+
+Judgment calls:
+- Explained absences where the reason comes from the outlet, not the member (s119-822 Bennet, h119-574 Mace and Norman) are typed "said"; the summary says who gave the reason. s119-889 McConnell: his office pointed to a July 27 statement about not being medically cleared; it is about his absence generally, not this vote. h119-371 Greg Murphy: did not vote, then issued a statement opposing the bill that does not mention his absence.
+- s119-697 Thune: no quote; the Senate Press Gallery log says he voted no so he could move to reconsider. Kept because otherwise the majority leader's recorded no on his own bill reads backwards. Typed "said" for lack of a better type.
+- s119-889 Cassidy has two entries: a "declined" (Deseret News, Aug 4: declined to comment on the nomination) and a "said" (announced support the day before the vote). Agent wording "cast the decisive yes vote" was changed to "He voted yes."
+- Kiley (h119-574) is listed as an independent in members.json; the source says he caucuses with Republicans.
+- Only one "declined" entry among roll calls: no source for the other ten votes said a member refused to say how they would vote.
+- Lopsided coverage where sources were thin: s119-879 has one Republican (Cassidy); s119-697 and s119-722 lean Democratic (8 entries, 2-3 Republicans). Both parties are present on every vote.
+- Statements dropped because they were about a different vote (committee votes, the Jan 29 procedural vote, later DHS cloture votes with similar numbers) or contradicted the recorded cast (Cantwell on s119-679). Blocked/403: Axios, Daily Signal, Washington Times, newsfromthestates, Missouri Independent, Alaska Beacon, durbin.senate.gov, cortezmasto.senate.gov, some AOL pages (404).
+- Vote-file note (not changed): recorded casts in `pos` sum to fewer than the official yea/nay totals on several votes (for example h119-574: 213 Y in pos vs 214 yea; s119-889: 49 vs 50), apparently because members no longer in office are dropped from the members list. Worth checking in build-data.ts.
+
+Sources by vote (entry id suffix: outlet, date, URL):
+
+### h119-371 (2026-01-08): Three-year extension of Affordable Care Act premium tax credits (H.R. 1834), passed 230-196
+
+- bresnahan: Office of Rep. Rob Bresnahan, 2026-01-08. https://bresnahan.house.gov/media/press-releases/bresnahan-statement-extension-aca-enhanced-premium-tax-credits
+- lalota: Office of Rep. Nick LaLota, 2026-01-08. https://lalota.house.gov/media/press-releases/lalota-joins-bipartisan-effort-pass-aca-extension-senate-under-deadline
+- joyce: Office of Rep. Dave Joyce, 2026-01-08. https://joyce.house.gov/posts/joyce-releases-statement-on-vote-to-extend-aca-advanced-premium-tax-credits
+- golden: Office of Rep. Jared Golden, 2026-01-08. https://golden.house.gov/media/press-releases/golden-votes-to-lower-health-care-costs-by-renewing-aca-tax-credits
+- jeffries: Associated Press (via Boston.com), 2026-01-08. https://www.boston.com/news/politics/2026/01/08/house-passes-bill-to-extend-health-care-subsidies-in-defiance-of-gop-leaders/
+- kiggans: Office of Rep. Jen Kiggans, 2026-01-09. https://kiggans.house.gov/posts/rep-kiggans-votes-against-democrat-aca-discharge-while-continuing-to-fight-for-responsible-healthcare-reforms
+- fitzgerald: Office of Rep. Scott Fitzgerald, 2026-01-08. https://fitzgerald.house.gov/media/press-releases/rep-fitzgerald-votes-against-obamacare-bailout
+- murphy: Office of Rep. Greg Murphy, 2026-01-08. https://murphy.house.gov/media/press-releases/murphy-statement-passage-temporary-covid-era-obamacare-subsidies
+
+### s119-679 (2026-01-30): Senate passage of five-bill government funding package with two-week Homeland Security extension (H.R. 7148), passed 71-29
+
+- collins: Office of Sen. Susan Collins, 2026-01-30. https://www.collins.senate.gov/newsroom/senator-collins-statement-on-senate-passage-of-five-bill-fy26-funding-package
+- murray: Senate Appropriations Committee Democrats (official press release), 2026-01-30. https://www.appropriations.senate.gov/news/minority/senate-passes-five-funding-bills-strips-out-dhs-bill-to-ensure-negotiations-proceed-to-rein-in-ice-and-cbp
+- durbin: Office of Sen. Dick Durbin, 2026-01-30. https://www.durbin.senate.gov/newsroom/press-releases/durbin-votes-for-five-bipartisan-government-funding-bills
+- budd: Office of Sen. Ted Budd, 2026-01-30. https://www.budd.senate.gov/2026/01/30/senator-budd-releases-statement-after-voting-to-support-appropriations-package
+- lee: Deseret News (via Yahoo News), 2026-01-30. https://www.yahoo.com/news/articles/senate-passes-funding-deal-avoid-234529266.html
+- alsobrooks: Office of Sen. Angela Alsobrooks, 2026-01-30. https://www.alsobrooks.senate.gov/?p=10802
+- slotkin: Office of Sen. Elissa Slotkin, 2026-01-31. https://www.slotkin.senate.gov/?p=2308
+- kim: Office of Sen. Andy Kim, 2026-01-30. https://www.kim.senate.gov/?p=32007
+
+### h119-413 (2026-02-03): Final House passage of government funding package with two-week Homeland Security extension (H.R. 7148, Senate amendments), passed 217-214
+
+- cole: Office of Rep. Tom Cole, 2026-02-03. https://cole.house.gov/media/press-releases/cole-re-votes-favor-five-full-year-funding-bills-restore-government-stability
+- delauro: Office of Rep. Rosa DeLauro, 2026-02-03. https://delauro.house.gov/media-center/press-releases/delauro-votes-open-government
+- kaptur: Office of Rep. Marcy Kaptur, 2026-02-03. https://kaptur.house.gov/media-center/press-releases/kaptur-votes-reopen-government-protect-nw-ohio-priorities-presses-ice
+- mcclellan: Office of Rep. Jennifer McClellan, 2026-02-03. https://mcclellan.house.gov/media/press-releases/mcclellan-statement-government-funding-package-and-vote-extend-dhs-funding
+- adamsmith: Office of Rep. Adam Smith, 2026-02-03. https://adamsmith.house.gov/news/press-releases/statement-congressman-adam-smith-todays-vote-against-federal-funding
+- massie: Fox News, 2026-02-03. https://www.foxnews.com/politics/house-republicans-who-held-out-against-trump-johnson-1-2t-spending-bill.print
+- boebert: Fox News, 2026-02-03. https://www.foxnews.com/politics/house-republicans-who-held-out-against-trump-johnson-1-2t-spending-bill.print
+- burchett: Fox News, 2026-02-03. https://www.foxnews.com/politics/house-republicans-who-held-out-against-trump-johnson-1-2t-spending-bill.print
+
+### s119-697 (2026-02-12): Cloture on the Homeland Security funding bill (H.R. 7147), rejected 52-47 (60 needed)
+
+- fetterman: Fox News, 2026-02-13. https://www.foxnews.com/politics/fetterman-bucks-democrats-says-party-put-politics-over-country-dhs-shutdown-standoff
+- barrasso: Congressional Record (GPO), 2026-02-12. https://www.govinfo.gov/content/pkg/CREC-2026-02-12/html/CREC-2026-02-12-pt1-PgS587-6.htm
+- thune: U.S. Senate Press Gallery, 2026-02-12. https://www.dailypress.senate.gov/thursday-february-12-2026/
+- murray: Congressional Record (GPO), 2026-02-12. https://www.govinfo.gov/content/pkg/CREC-2026-02-12/html/CREC-2026-02-12-pt1-PgS587-6.htm
+- schumer: Washington Examiner, 2026-02-12. https://www.washingtonexaminer.com/?p=4456177
+- whitehouse: Office of Sen. Sheldon Whitehouse, 2026-02-12. https://www.whitehouse.senate.gov/news/release/whitehouse-statement-on-dhs-funding-bill-2/
+- hickenlooper: Office of Sen. John Hickenlooper, 2026-02-12. https://www.hickenlooper.senate.gov/press_releases/hickenlooper-statement-after-no-vote-on-dhs-funding-bill
+- gillibrand: Office of Sen. Kirsten Gillibrand, 2026-02-12. https://www.gillibrand.senate.gov/news/press/release/senator-gillibrand-statement-on-dhs-funding
+
+### s119-722 (2026-03-23): Confirmation of Markwayne Mullin as Secretary of Homeland Security, confirmed 54-45
+
+- heinrich: CBS News, 2026-03-23. https://www.cbsnews.com/amp/news/markwayne-mullin-confirmed-dhs-secretary-senate
+- fetterman: Newsweek, 2026-03-24. https://www.newsweek.com/democrats-who-voted-with-republicans-to-confirm-markwayne-mullin-11724864
+- paul: Semafor, 2026-03-18. https://www.semafor.com/article/03/18/2026/rand-paul-to-oppose-mullin-but-wont-block-him
+- ricketts: Office of Sen. Pete Ricketts, 2026-03-23. https://www.ricketts.senate.gov/?p=12384
+- cornyn: Office of Sen. John Cornyn, 2026-03-23. https://www.cornyn.senate.gov/news/cornyn-votes-to-confirm-markwayne-mullin-for-dhs-secretary/
+- rosen: Newsweek, 2026-03-24. https://www.newsweek.com/democrats-who-voted-with-republicans-to-confirm-markwayne-mullin-11724864
+- duckworth: Office of Sen. Tammy Duckworth, 2026-03-23. https://www.duckworth.senate.gov/news/press-releases/duckworth-votes-against-confirmation-of-markwayne-mullin-as-dhs-secretary
+- padilla: Office of Sen. Alex Padilla, 2026-03-23. https://www.padilla.senate.gov/?p=87693
+
+### s119-779 (2026-05-13): Confirmation of Kevin Warsh as Chairman of the Federal Reserve, confirmed 54-45
+
+- fetterman: Office of Sen. John Fetterman, 2026-05-13. https://www.fetterman.senate.gov/?p=4034
+- scott: Senate Banking Committee (majority), 2026-05-13. https://www.banking.senate.gov/newsroom/majority/scott-applauds-senate-confirmation-of-kevin-warsh-to-lead-the-federal-reserve
+- tillis: Office of Sen. Thom Tillis, 2026-04-26. https://www.tillis.senate.gov/2026/4/tillis-statement-on-powell-investigation
+- warren: Senate Banking Committee (minority), 2026-05-13. https://www.banking.senate.gov/newsroom/minority/ahead-of-warshs-final-nomination-vote-warren-urges-colleagues-to-vote-no-on-trumps-fed-takeover
+- warner: Office of Sen. Mark Warner, 2026-05-13. https://www.warner.senate.gov/newsroom/press-releases/warner-statement-on-voting-against-warshs-confirmation-as-fed-chair/
+- bennet: Office of Sen. Michael Bennet, 2026-05-13. https://www.bennet.senate.gov/2026/05/13/bennet-statement-on-voting-against-the-confirmation-of-kevin-warsh-as-chairman-of-federal-reserve/
+- durbin: Senate Judiciary Committee (Democrats), 2026-05-13. https://www.judiciary.senate.gov/press/dem/releases/durbin-statement-on-confirmation-of-kevin-warsh-to-be-the-next-federal-reserve-chair
+
+### s119-822 (2026-06-05): Senate passage of the Secure America Act, a nearly $70 billion immigration enforcement reconciliation bill (S. 2), passed 52-47
+
+- murkowski: Daily Montanan (States Newsroom), 2026-06-07. https://dailymontanan.com/2026/06/07/repub/republicans-push-70b-for-immigration-enforcement-through-us-senate-with-no-limits-on-ice/
+- bennet: Daily Montanan (States Newsroom), 2026-06-07. https://dailymontanan.com/2026/06/07/repub/republicans-push-70b-for-immigration-enforcement-through-us-senate-with-no-limits-on-ice/
+- thune: Daily Montanan (States Newsroom), 2026-06-07. https://dailymontanan.com/2026/06/07/repub/republicans-push-70b-for-immigration-enforcement-through-us-senate-with-no-limits-on-ice/
+- cornyn: Office of Sen. John Cornyn, 2026-06-05. https://www.cornyn.senate.gov/news/cornyn-statement-on-senate-passage-of-secure-america-act/
+- young: Office of Sen. Todd Young, 2026-06-05. https://www.young.senate.gov/newsroom/press-releases/young-supports-secure-america-act/
+- schumer: Daily Montanan (States Newsroom), 2026-06-07. https://dailymontanan.com/2026/06/07/repub/republicans-push-70b-for-immigration-enforcement-through-us-senate-with-no-limits-on-ice/
+- alsobrooks: Office of Sen. Angela Alsobrooks, 2026-06-05. https://www.alsobrooks.senate.gov/news/press-releases/alsobrooks-votes-no-on-an-additional-70-billion-to-ice/
+- markey: Office of Sen. Edward J. Markey, 2026-06-05. https://www.markey.senate.gov/news/press-releases/senator-markey-statement-on-republican-passage-of-billions-more-for-ice
+
+### h119-574 (2026-06-09): House passage of the Secure America Act, a nearly $70 billion immigration enforcement reconciliation bill (S. 2), passed 214-212
+
+- kiley: Fox News, 2026-06-09. https://www.foxnews.com/politics/trump-locks-ice-funding-through-end-presidency-after-house-passes-70b-package
+- walberg: Washington Examiner, 2026-06-09. https://www.washingtonexaminer.com/?p=4601274
+- massie: Washington Examiner, 2026-06-09. https://www.washingtonexaminer.com/?p=4601274
+- roy: Washington Examiner, 2026-06-09. https://www.washingtonexaminer.com/?p=4601274
+- mace: NOTUS, 2026-06-11. https://www.notus.org/congress/house-republicans-absent-majority
+- norman: NOTUS, 2026-06-11. https://www.notus.org/congress/house-republicans-absent-majority
+- jeffries: Associated Press (via ABC7 News), 2026-06-09. https://abc7news.com/amp/post/house-passes-70b-bill-fund-immigration-enforcement-3-years-sending-measure-trump/19265295/
+- aguilar: Fox News, 2026-06-09. https://www.foxnews.com/politics/trump-locks-ice-funding-through-end-presidency-after-house-passes-70b-package
+
+### h119-638 (2026-07-22): House passage of the National Defense Authorization Act for Fiscal Year 2027 (H.R. 8800), passed 216-212
+
+- rogers: Breaking Defense, 2026-07-22. https://breakingdefense.com/?p=90663
+- smith: House Armed Services Committee Democrats (press release), 2026-07-22. https://democrats-armedservices.house.gov/2026/7/smith-statement-on-house-vote-for-fy27-ndaa
+- golden: Office of Rep. Jared Golden (press release), 2026-07-22. https://golden.house.gov/media/press-releases/house-passes-defense-authorization-bill-with-golden-s-pro-shipbuilding-provisions
+- gluesenkampperez: Office of Rep. Marie Gluesenkamp Perez (press release), 2026-07-23. https://gluesenkampperez.house.gov/posts/rep-marie-gluesenkamp-perez-statement-on-the-ndaa
+- roy: Office of Rep. Chip Roy (press release), 2026-07-22. https://roy.house.gov/media/press-releases/rep-roy-votes-against-bloated-115-trillion-ndaa
+- hageman: Cowboy State Daily, 2026-07-23. https://cowboystatedaily.com/2026/07/23/hageman-one-of-7-republican-no-votes-for-1-15-trillion-trump-backed-defense-act/
+- massie: The Intercept, 2026-07-22. https://theintercept.com/2026/07/22/ndaa-defense-bill-pentagon-israel-massie/
+- hoyle: Office of Rep. Val Hoyle (press release), 2026-07-22. https://hoyle.house.gov/media/press-releases/congresswoman-hoyle-votes-no-on-the-2027-national-defense-authorization-act
+
+### s119-879 (2026-08-05): Senate confirmation of Erica Schwartz as Director of the Centers for Disease Control and Prevention, confirmed 51-44
+
+- cassidy: NPR, 2026-08-05. https://www.npr.org/2026/08/05/nx-s1-5920379/cdc-director-confirmed-erica-schwartz
+- kaine: Roll Call, 2026-07-30. https://rollcall.com/2026/07/30/cdc-public-health-preparedness-nominees-advance-in-senate/
+- sanders: NPR, 2026-08-05. https://www.npr.org/2026/08/05/nx-s1-5920379/cdc-director-confirmed-erica-schwartz
+- ossoff: Office of Sen. Jon Ossoff (press release), 2026-08-05. https://www.ossoff.senate.gov/press-releases/sen-ossoff-statement-on-cdc-director-confirmation-vote-2/
+- warnock: Office of Sen. Raphael Warnock (press release), 2026-08-06. https://www.warnock.senate.gov/?p=78502
+- bluntrochester: Office of Sen. Lisa Blunt Rochester (press release), 2026-07-23. https://www.bluntrochester.senate.gov/?p=12350
+
+### s119-889 (2026-08-08): Confirmation of Todd Blanche as Attorney General, confirmed 50-49
+
+- cassidy: PBS News (Associated Press), 2026-08-08. https://www.pbs.org/newshour/politics/todd-blanche-narrowly-confirmed-as-trumps-attorney-general-in-overnight-vote
+- cassidy-declined: Deseret News, 2026-08-04. https://www.deseret.com/politics/2026/08/04/sen-john-curtis-makes-decision-on-todd-blanche/
+- murkowski: Newsweek, 2026-08-08. https://www.newsweek.com/todd-blanche-confirmed-attorney-general-trump-all-senators-who-voted-against-12299899
+- collins: Newsweek, 2026-08-08. https://www.newsweek.com/todd-blanche-confirmed-attorney-general-trump-all-senators-who-voted-against-12299899
+- curtis: Deseret News, 2026-08-04. https://www.deseret.com/politics/2026/08/04/sen-john-curtis-makes-decision-on-todd-blanche/
+- durbin: PBS News (Associated Press), 2026-08-08. https://www.pbs.org/newshour/politics/todd-blanche-narrowly-confirmed-as-trumps-attorney-general-in-overnight-vote
+- lujan: Newsweek, 2026-08-08. https://www.newsweek.com/todd-blanche-confirmation-schumer-trump-corruption-12300554
+- mcconnell: Fox News, 2026-08-05. https://www.foxnews.com/politics/mcconnells-absence-puts-trump-agenda-risk-kentucky-succession-questions-grow
