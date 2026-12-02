@@ -32,8 +32,8 @@
 <dialog id="sharebox" aria-labelledby="share-h">
   <form method="dialog" class="sharebox">
     <h2 id="share-h">Your take</h2>
-    <p class="hint">This is what gets shared. The link opens the same votes for whoever gets it.</p>
-    <textarea id="sharetext" rows="9" readonly></textarea>
+    <div id="sharetext" class="sharetext" tabindex="0" aria-label="Your take, as it will be shared"></div>
+    <p class="hint">The link at the end opens the same votes for whoever gets it.</p>
     <div class="sharebtns">
       <button type="button" class="btn ink" data-act="do-share" id="sharebtn">Share</button>
       <button type="button" class="btn" data-act="do-copy">Copy text</button>
