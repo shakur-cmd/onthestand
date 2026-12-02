@@ -8,6 +8,7 @@ From the repository root, run:
 
 ```sh
 bun scripts/build-data.ts
+bun scripts/build-summary.ts
 bun scripts/check-data.ts
 bun scripts/check-statements.ts
 ```
