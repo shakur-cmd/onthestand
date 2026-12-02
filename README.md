@@ -9,18 +9,23 @@ From the repository root, run:
 ```sh
 bun scripts/build-data.ts
 bun scripts/check-data.ts
+bun scripts/check-statements.ts
 ```
 
-The builder reuses downloads in `.cache/`. Move that folder aside before rebuilding if you want a fresh snapshot. Voteview can lag the current roster or the official roll-call records. A current member without a chamber match is still listed, but the builder does not infer their votes. A member whose ICPSR ID is not available has `icpsr: null`.
+For a scheduled run, use `./scripts/refresh.sh`. It pulls with rebase, rebuilds, and runs both checks. It exits nonzero if a step fails and writes the checked snapshot to `.cache/refresh-data/` without changing tracked files. It does not commit, push, or deploy. Run it from a checkout without uncommitted edits. The builder fetches fresh Voteview and roster files on each run. It reuses Census downloads and caches recent GovInfo XML for up to seven days.
 
-Vote files include current members and everyone with a Voteview record in that chamber this Congress. A person who switched chambers can appear in both vote files but has one entry in `members.json`. The entry describes their current chamber and seat if `current` is true, or their most recent recorded 119th Congress service otherwise. In a vote's `pos`, `.` marks members not in office for that vote and `-` marks members recorded as not voting. The checker requires every recorded yea and nay tally to match exactly.
+The 120th Congress starts January 3, 2027. The roster follows `legislators-current`, even if Voteview has not caught up. Vote files use the newest Congress with published roll calls in at least one chamber. Each chamber keeps the previous Congress's votes until it has 200 rolls in the new one. `meta.json` lists the roster and vote Congresses, the Congresses present in either vote file, and the latest date by chamber. Each vote file must be under 1.6 MB.
 
-`site/data/zip-districts.json` lists all 119th Congress districts overlapping each 2020 ZIP Code Tabulation Area (ZCTA), largest overlap first by land plus water area. ZCTAs approximate USPS ZIP codes. A split ZIP gives possible districts, not an address-level match. At-large seats and nonvoting delegate districts use district `0`.
+Current members and former voters have one entry each in `members.json`. Someone who switched chambers can appear in both vote files. A former member's entry describes their most recent included service. In a vote's `pos`, `.` marks members not in office for that vote and `-` marks members recorded as not voting. The checker requires exact yea and nay tallies.
+
+`site/data/zip-districts.json` lists districts overlapping each 2020 ZIP Code Tabulation Area (ZCTA), largest overlap first by land plus water area. ZCTAs approximate USPS ZIP codes. A split ZIP gives possible districts, not an address-level match. At-large seats and nonvoting delegate districts use district `0`. The builder uses the 119th crosswalk until Census lists a newer national file, and records which map it used in `meta.json.zipDistrictsCongress`.
+
+The statement checker verifies member, vote, and issue references. It also checks quotes against any saved `.cache/statements-src/<sha1(url)>.txt` text. Missing source text is reported without failing the check, but a quote mismatch fails it. Statements with vote references need editorial review when that Congress's votes leave the published data.
 
 ## Sources
 
-- [Voteview](https://voteview.com/data) supplies 119th Congress roll calls, member votes, and former members’ party, state, and district. Its presidential position rows are excluded from congressional tallies.
-- [GovInfo BILLSTATUS](https://www.govinfo.gov/bulkdata/BILLSTATUS/119) supplies bill titles, CRS summaries, and Congress.gov policy areas. `site/data/bills.json` uses the bill IDs from the roll calls and excludes nominations. Its previews excerpt the latest CRS summary by action date, then update date. `summaryDate` is the action date and `summaryVersion` is the BILLSTATUS version code. Bills without a CRS summary have null summary fields. Bills without a usable policy area and votes without a resolved bill are tagged Other.
+- [Voteview](https://voteview.com/data) supplies roll calls, member votes, and former members’ party, state, and district. Its presidential position rows are excluded from congressional tallies.
+- [GovInfo BILLSTATUS](https://www.govinfo.gov/bulkdata/BILLSTATUS) supplies bill titles, CRS summaries, and Congress.gov policy areas. `site/data/bills.json` uses bill IDs from the roll calls and excludes nominations. Look up a vote with `vote.billKey ?? vote.bill` because an older Congress can reuse the same bill number. Its previews excerpt the latest CRS summary by action date, then update date. `summaryDate` is the action date and `summaryVersion` is the BILLSTATUS version code. Bills without a CRS summary have null summary fields. Bills without a usable policy area and votes without a resolved bill are tagged Other.
 - [United States Congress Legislators](https://unitedstates.github.io/congress-legislators/) supplies the current roster and [historical member names](https://unitedstates.github.io/congress-legislators/legislators-historical.json).
 - The [U.S. Census Bureau 119th Congressional District to 2020 ZCTA relationship file](https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_cd11920_zcta520_natl.txt) supplies ZIP overlaps for the 119th Congress, not the maps that take effect in 2027.
 - Statements are manually sourced. The builder does not create or modify `site/data/statements.json`.

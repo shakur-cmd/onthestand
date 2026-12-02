@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { billParts, billUrl } from "./bill-url";
-import { censusZipUrl } from "./zip-districts";
+import { censusZipDirectory } from "./zip-districts";
 
 const directory = process.argv[2] ?? "site/data";
 const states = new Set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" "));
@@ -22,11 +22,22 @@ try {
   ]);
   check(bills && typeof bills === "object" && !Array.isArray(bills), "Expected a bills object");
   const unreferenced = new Set(Object.keys(bills));
+  const { currentCongress, rosterCongress, congresses, zipDistrictsCongress } = meta;
+  check(Number.isInteger(currentCongress) && Number.isInteger(rosterCongress) && Array.isArray(congresses) &&
+    (JSON.stringify(congresses) === JSON.stringify([currentCongress]) ||
+      JSON.stringify(congresses) === JSON.stringify([currentCongress - 1, currentCongress])),
+    "Invalid meta Congress selection");
+  check(Number.isFinite(Date.parse(meta.generated)) && Number.isInteger(zipDistrictsCongress) &&
+    zipDistrictsCongress >= 119 && zipDistrictsCongress <= rosterCongress && Array.isArray(meta.sources) &&
+    meta.sources.some((source: string) => source.startsWith(censusZipDirectory) &&
+      new RegExp(`(?:cd${zipDistrictsCongress}20_zcta520|zcta520_cd${zipDistrictsCongress}20)_natl\\.txt$`).test(source)),
+    "Invalid meta ZIP source or generation date");
   for (const [key, entry] of Object.entries(bills)) {
-    const parts = billParts(key);
+    const previous = key.startsWith(`${currentCongress - 1}-`);
+    const parts = billParts(previous ? key.slice(key.indexOf("-") + 1) : key);
     check(parts && entry && typeof entry === "object", `Invalid bill entry: ${key}`);
     const { title, shortTitle, summary, summaryDate, summaryVersion, url } = entry as Record<string, unknown>;
-    check(url === billUrl(119, parts.type, parts.number), `Invalid Congress.gov URL for ${key}`);
+    check(url === billUrl(previous ? currentCongress - 1 : currentCongress, parts.type, parts.number), `Invalid Congress.gov URL for ${key}`);
     check(typeof title === "string" && title.trim() &&
       (shortTitle === null || (typeof shortTitle === "string" && shortTitle.trim())), `Invalid title for ${key}`);
     check(summary === null || (typeof summary === "string" && summary.trim()), `Invalid summary for ${key}`);
@@ -54,8 +65,8 @@ try {
   }
 
   const senators = members.filter((member) => member.current && member.chamber === "senate");
-  check(senators.length === 100 && [...states].every((state) => senators.filter((member) => member.state === state).length === 2),
-    `Expected two senators per state, found ${senators.length} senators`);
+  check(senators.length >= 95 && [...states].every((state) => senators.filter((member) => member.state === state).length <= 2),
+    `Unexpected Senate roster: ${senators.length} current senators`);
   const house = members.filter((member) => member.current && member.chamber === "house");
   const voting = house.filter((member) => states.has(member.state));
   check(voting.length >= 425 && voting.length <= 435, `Expected approximately 435 voting House members, found ${voting.length}`);
@@ -77,21 +88,29 @@ try {
     }
   }
 
-  check(Number.isFinite(Date.parse(meta.generated)) && Array.isArray(meta.sources) && meta.sources.includes(censusZipUrl), "Invalid meta.json");
+  const sessions = new Set<number>();
   const counts = new Map<string, number>();
   for (const chamber of ["senate", "house"]) {
-    const { members: order, votes } = await read(`votes-${chamber}.json`);
+    const path = join(directory, `votes-${chamber}.json`);
+    const file = Bun.file(path);
+    const { members: order, votes } = await file.json();
+    check(file.size < 1_600_000, `${path} exceeds the vote file budget`);
     const expected = members.filter((member) => member.chamber === chamber);
     check(Array.isArray(order) && new Set(order).size === order.length &&
       order.every((id) => byId.has(id)) && expected.every(({ id }) => order.includes(id)), `Invalid ${chamber} member order`);
     check(Array.isArray(votes) && votes.length > 0, `No votes for ${chamber}`);
     const seen = new Set<string>();
     let latest = "";
+    let currentCount = 0;
+    let previousCount = 0;
     for (const vote of votes) {
       const { id, congress, roll, pos, yea, nay, issue, bill, billTitle } = vote;
-      check(congress === 119 && Number.isInteger(roll) && roll > 0 && id === `${chamber[0]}${congress}-${roll}` &&
+      check(congresses.includes(congress) && Number.isInteger(roll) && roll > 0 && id === `${chamber[0]}${congress}-${roll}` &&
         !seen.has(id) && vote.chamber === chamber, `Invalid or duplicate roll: ${id}`);
       seen.add(id);
+      sessions.add(congress);
+      if (congress === currentCongress) currentCount++;
+      else previousCount++;
       check(typeof pos === "string" && pos.length === order.length, `${id} pos length must equal ${order.length}`);
       check(/^[YNP.\-]+$/.test(pos), `${id} pos contains invalid characters`);
       check(Number.isInteger(yea) && yea === (pos.match(/Y/g)?.length ?? 0), `${id} Y casts do not match yea count ${yea}`);
@@ -101,12 +120,15 @@ try {
         [bill, billTitle].every((value) => value === null || typeof value === "string") &&
         [vote.question, vote.result, vote.desc].every((value) => typeof value === "string"), `${id} has malformed vote metadata`);
       if (bill && !/^PN[1-9][0-9]*$/.test(bill)) {
-        check(Object.hasOwn(bills, bill), `${id} references missing bill ${bill}`);
-        unreferenced.delete(bill);
+        const key = congress === currentCongress ? bill : `${congress}-${bill}`;
+        check((vote.billKey ?? bill) === key && Object.hasOwn(bills, key) &&
+          bills[key].title === billTitle, `${id} references missing or mismatched bill ${key}`);
+        unreferenced.delete(key);
       }
       counts.set(issue, (counts.get(issue) ?? 0) + 1);
       if (vote.date > latest) latest = vote.date;
     }
+    check((currentCount < 200) === (previousCount > 0), `Incorrect previous-Congress coverage in ${chamber}`);
     check(meta.votesThrough?.[chamber] === latest, `Incorrect ${chamber} votesThrough date`);
     const former = order.filter((id) => {
       const member = byId.get(id);
@@ -114,13 +136,14 @@ try {
     }).length;
     console.log(`${chamber}: ${order.length} member slots (${former} former in this chamber), ${votes.length} votes through ${latest} with exact tallies`);
   }
+  check(congresses.every((session: number) => sessions.has(session)), "Meta lists a Congress without votes");
   check(issues.length === counts.size && issues.every(({ name, count }, i) =>
     counts.get(name) === count && (!i || issues[i - 1].count >= count) && counts.delete(name)),
     "Issue list does not match vote totals or is not sorted");
   check(unreferenced.size === 0, `Bills without votes: ${[...unreferenced].join(", ")}`);
   console.log(`ZIP lookup: ${zipCount} ZCTAs`);
   console.log(`Bills: ${Object.keys(bills).length}`);
-  console.log(`Vacancies: Senate 0; House ${435 - voting.length} (${voting.length} voting members, ${house.length - voting.length} delegates)`);
+  console.log(`Vacancies: Senate ${100 - senators.length}; House ${435 - voting.length} (${voting.length} voting members, ${house.length - voting.length} delegates)`);
   console.log("Data checks passed.");
 } catch (error) {
   console.error(`Data check failed: ${error instanceof Error ? error.message : error}`);

@@ -1,4 +1,5 @@
-export const censusZipUrl = "https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_cd11920_zcta520_natl.txt";
+export const censusZipDirectory = "https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/";
+export const censusZipUrl = censusZipDirectory + "tab20_cd11920_zcta520_natl.txt";
 
 const stateFips: Record<string, string> = {
   "01": "AL", "02": "AK", "04": "AZ", "05": "AR", "06": "CA", "08": "CO", "09": "CT",
@@ -11,12 +12,12 @@ const stateFips: Record<string, string> = {
   "55": "WI", "56": "WY", "60": "AS", "66": "GU", "69": "MP", "72": "PR", "78": "VI",
 };
 
-export function zipDistricts(input: string) {
+export function zipDistricts(input: string, congress: number) {
   const [header, ...lines] = input.trim().split(/\r?\n/);
   const columns = header.split("|");
   const [districtCol, zipCol, landCol, waterCol] =
-    ["GEOID_CD119_20", "GEOID_ZCTA5_20", "AREALAND_PART", "AREAWATER_PART"].map((key) => columns.indexOf(key));
-  if ([districtCol, zipCol, landCol, waterCol].includes(-1)) throw new Error("Invalid Census CD119 crosswalk header");
+    [`GEOID_CD${congress}_20`, "GEOID_ZCTA5_20", "AREALAND_PART", "AREAWATER_PART"].map((key) => columns.indexOf(key));
+  if ([districtCol, zipCol, landCol, waterCol].includes(-1)) throw new Error(`Invalid Census CD${congress} crosswalk header`);
 
   const overlaps = new Map<string, { state: string; district: number; area: number }[]>();
   for (const line of lines) {
@@ -30,7 +31,7 @@ export function zipDistricts(input: string) {
     const code = Number(geoid.slice(2));
     const area = Number(fields[landCol]) + Number(fields[waterCol]);
     if (!/^\d{5}$/.test(zip) || !/^\d{4}$/.test(geoid) || !state || !Number.isSafeInteger(area) || area <= 0) {
-      throw new Error(`Invalid Census CD119 crosswalk row for ${zip}: ${geoid}`);
+      throw new Error(`Invalid Census CD${congress} crosswalk row for ${zip}: ${geoid}`);
     }
     // Census code 98 is an at-large delegate or resident commissioner.
     const entry = { state, district: code === 98 ? 0 : code, area };

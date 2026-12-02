@@ -1,8 +1,10 @@
 import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 import { billParts, billUrl } from "./bill-url";
-import { censusZipUrl, zipDistricts } from "./zip-districts";
+import { censusZipDirectory, censusZipUrl, zipDistricts } from "./zip-districts";
 
-const congress = 119;
+const directory = process.argv[2] ?? "site/data";
+const maxVoteBytes = 1_600_000;
 const rosterUrl = "https://unitedstates.github.io/congress-legislators/legislators-current.json";
 const historicalUrl = "https://unitedstates.github.io/congress-legislators/legislators-historical.json";
 const voteviewUrl = "https://voteview.com/static/data/out";
@@ -16,10 +18,13 @@ type Legislator = {
   terms: { type: "rep" | "sen"; state: string; party: string; district?: number; url?: string; phone?: string }[];
 };
 
-async function download(url: string, cache: string) {
+async function download(url: string, cache: string, maxAge = Infinity): Promise<string>;
+async function download(url: string, cache: string, maxAge: number, optional: true): Promise<string | null>;
+async function download(url: string, cache: string, maxAge = Infinity, optional = false) {
   const file = Bun.file(`.cache/${cache}`);
-  if (await file.exists()) return file.text();
+  if (maxAge && await file.exists() && Date.now() - file.lastModified < maxAge) return file.text();
   const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  if (optional && response.status === 404) return null;
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
   const body = await response.text();
   if (cache.endsWith(".xml") && !body.includes("<billStatus")) throw new Error(`Invalid BILLSTATUS XML for ${url}`);
@@ -101,9 +106,9 @@ function summaryPreview(text?: string) {
   return preview || null;
 }
 
-async function billInfo(type: string, number: string) {
+async function billInfo(congress: number, type: string, number: string, maxAge: number) {
   const key = type + number;
-  const xml = await download(`${billStatusUrl}/${congress}/${type}/BILLSTATUS-${congress}${key}.xml`, `bill-${key}.xml`);
+  const xml = await download(`${billStatusUrl}/${congress}/${type}/BILLSTATUS-${congress}${key}.xml`, `bill-${congress === 119 ? "" : congress + "-"}${key}.xml`, maxAge);
   // The top-level fields have the same indentation as the bill's other direct children.
   const indent = xml.match(/^([ \t]+)<bill>/m)?.[1];
   const direct = new RegExp(`^(${indent ?? "  "}[ \\t]+)<(?:number|type|congress)>`, "m").exec(xml)?.[1];
@@ -140,31 +145,90 @@ function displayName(name: Legislator["name"]) {
     ? name.official_full : [name.first, name.middle, name.last, name.suffix].filter(Boolean).join(" ");
 }
 
-await mkdir(".cache", { recursive: true });
-const [roster, historical, censusZips, ...inputs] = await Promise.all([
-  download(rosterUrl, "legislators-current.json").then((body) => JSON.parse(body) as Legislator[]),
-  download(historicalUrl, "legislators-historical.json").then((body) => JSON.parse(body) as Legislator[]),
-  download(censusZipUrl, "tab20_cd11920_zcta520_natl.txt"),
-  ...chambers.map(async (chamber) => {
-    const prefix = `${chamber[0].toUpperCase()}${congress}`;
-    const [rollcalls, votes, members] = await Promise.all(
-      ["rollcalls", "votes", "members"].map((file) =>
-        download(`${voteviewUrl}/${file}/${prefix}_${file}.csv`, `${prefix}_${file}.csv`)),
-    );
-    return { chamber, rollcalls: [...csv(rollcalls)], votes, members: [...csv(members)] };
-  }),
-] as const);
+function voteviewFile(chamber: Chamber, congress: number, file: string) {
+  return `${chamber[0].toUpperCase()}${congress}_${file}.csv`;
+}
 
-const keys = [...new Set(inputs.flatMap(({ rollcalls }) =>
-  rollcalls.map(({ bill_number }) => bill_number).filter((bill) => billParts(bill))))].sort();
+async function loadRolls(congress: number) {
+  return Promise.all(chambers.map(async (chamber) => {
+    const file = voteviewFile(chamber, congress, "rollcalls");
+    const raw = await download(`${voteviewUrl}/rollcalls/${file}`, file, 0, true);
+    if (raw?.trim() && !/^\uFEFF?congress,chamber,rollnumber,/.test(raw)) throw new Error(`Invalid roll calls in ${file}`);
+    return { chamber, congress, rollcalls: raw?.trim() ? [...csv(raw.replace(/^\uFEFF/, ""))] : [] };
+  }));
+}
+
+async function selectRolls() {
+  // The calendar bounds the search; a Congress isn't usable until Voteview has actual rows.
+  const now = new Date();
+  const year = now.getUTCFullYear();
+  const scheduled = 1 + Math.floor((year - 1789) / 2);
+  const rosterCongress = year % 2 && now < new Date(Date.UTC(year, 0, 3, 17)) ? scheduled - 1 : scheduled;
+  for (let congress = scheduled; congress >= 2; congress--) {
+    const latest = await loadRolls(congress);
+    if (!latest.some(({ rollcalls }) => rollcalls.length)) continue;
+    const previous = latest.some(({ rollcalls }) => rollcalls.length < 200) ? await loadRolls(congress - 1) : [];
+    return { congress, rosterCongress, rolls: [...previous.filter(({ chamber, rollcalls }) =>
+      rollcalls.length && latest.find((input) => input.chamber === chamber)!.rollcalls.length < 200),
+    ...latest.filter(({ rollcalls }) => rollcalls.length)] };
+  }
+  throw new Error("Voteview has no Congress with published roll calls");
+}
+
+async function loadZipCrosswalk(congress: number) {
+  let url = censusZipUrl;
+  let zipDistrictsCongress = 119;
+  if (congress >= 120) {
+    const listing = await download(censusZipDirectory, "census-cd-sld.html", 0);
+    const files = [...listing.matchAll(/href="(tab20_(?:cd(\d+)20_zcta520|zcta520_cd(\d+)20)_natl\.txt)"/gi)]
+      .map(([, file, first, second]) => ({ file, congress: Number(first ?? second) }))
+      .filter((match) => match.congress >= 120 && match.congress <= congress)
+      .sort((a, b) => b.congress - a.congress);
+    if (files.length) {
+      url = new URL(files[0].file, censusZipDirectory).href;
+      zipDistrictsCongress = files[0].congress;
+    }
+  }
+  return {
+    url, zipDistrictsCongress,
+    data: zipDistricts(await download(url, url.split("/").at(-1)!), zipDistrictsCongress),
+  };
+}
+
+await mkdir(".cache", { recursive: true });
+const [{ congress, rosterCongress, rolls }, roster, historical] = await Promise.all([
+  selectRolls(),
+  download(rosterUrl, "legislators-current.json", 0).then((body) => JSON.parse(body) as Legislator[]),
+  download(historicalUrl, "legislators-historical.json", 0).then((body) => JSON.parse(body) as Legislator[]),
+]);
+const [crosswalk, ...inputs] = await Promise.all([
+  loadZipCrosswalk(rosterCongress),
+  ...rolls.map(async (input) => {
+    const [votes, members] = await Promise.all(["votes", "members"].map((kind) => {
+      const file = voteviewFile(input.chamber, input.congress, kind);
+      return download(`${voteviewUrl}/${kind}/${file}`, file, 0);
+    }));
+    return { ...input, votes, members: [...csv(members)] };
+  }),
+]);
+
+const billKey = (session: number, bill: string) => session === congress ? bill : `${session}-${bill}`;
+const keys = new Map<string, { congress: number; type: string; number: string }>();
+for (const input of inputs) {
+  for (const { bill_number } of input.rollcalls) {
+    const parts = billParts(bill_number);
+    if (parts) keys.set(billKey(input.congress, bill_number), { congress: input.congress, ...parts });
+  }
+}
 const bills = new Map<string, Awaited<ReturnType<typeof billInfo>>>();
-console.log(`Looking up ${keys.length} voted-on bills`);
+const pending = [...keys].sort(([a], [b]) => a.localeCompare(b));
+console.log(`Looking up ${keys.size} voted-on bills`);
 let next = 0;
 await Promise.all(Array.from({ length: 6 }, async () => {
-  while (next < keys.length) {
-    const key = keys[next++];
-    const { type, number } = billParts(key)!;
-    bills.set(key, await billInfo(type, number));
+  while (next < pending.length) {
+    const [key, { congress: session, type, number }] = pending[next++];
+    const maxAge = session >= rosterCongress - 1 ? 7 * 24 * 60 * 60 * 1000 : Infinity;
+    bills.set(key, await billInfo(session, type, number, maxAge));
   }
 }));
 
@@ -177,9 +241,9 @@ const votesThrough: Partial<Record<Chamber, string>> = {};
 const output: Record<string, unknown> = {};
 let missingBill = 0;
 let missingPolicy = 0;
-for (const { chamber, rollcalls, votes, members: voteview } of inputs) {
-  const byBio = Map.groupBy(voteview, (row) => row.bioguide_id);
-  const byIcpsr = new Map(voteview.map((row) => [row.icpsr, row]));
+for (const chamber of chambers) {
+  const segments = inputs.filter((input) => input.chamber === chamber);
+  const byBio = Map.groupBy(segments.toReversed().flatMap(({ members }) => members), (row) => row.bioguide_id);
   const slots = new Map<string, number>();
   const order: string[] = [];
   for (const { id: { bioguide, icpsr }, name, terms } of roster) {
@@ -188,7 +252,7 @@ for (const { chamber, rollcalls, votes, members: voteview } of inputs) {
     const matches = byBio.get(bioguide) ?? [];
     const party = parties[term.party];
     if (!party) throw new Error(`Unexpected party ${term.party} for ${bioguide}`);
-    const preferredMatch = matches.find((row) => row.party_code === partyCodes[party]) ?? matches.at(-1);
+    const preferredMatch = matches.find((row) => row.party_code === partyCodes[party]) ?? matches[0];
     if (!preferredMatch) console.warn(`No ${chamber} Voteview member row for ${bioguide} (${name.first} ${name.last})`);
     slots.set(bioguide, order.push(bioguide) - 1);
     members.push({
@@ -198,40 +262,45 @@ for (const { chamber, rollcalls, votes, members: voteview } of inputs) {
     });
   }
 
-  const ballots = new Map(rollcalls.map(({ rollnumber, date }) => [rollnumber, { date, pos: [] as string[] }]));
-  for (const { rollnumber, icpsr, cast_code } of csv(votes)) {
-    const row = byIcpsr.get(icpsr);
-    // Voteview records presidential positions for support scores, not as actual votes.
-    if (row?.chamber === "President") continue;
-    if (!row?.bioguide_id || row.chamber.toLowerCase() !== chamber) {
-      throw new Error(`Unmapped ${chamber} voter ICPSR ${icpsr}`);
-    }
-    const id = row.bioguide_id;
-    // The same person can have multiple ICPSR IDs after a party change.
-    let i = slots.get(id);
-    if (i === undefined) {
-      i = order.push(id) - 1;
-      slots.set(id, i);
-    }
-    const ballot = ballots.get(rollnumber);
-    const value = cast[Number(cast_code)];
-    if (!ballot || !value || cast_code === "") throw new Error(`Invalid cast in ${chamber} roll ${rollnumber}`);
-    const { date, pos } = ballot;
-    if (!currentIds.has(id)) {
-      const serviceDate = value === "." ? "" : date;
-      if (serviceDate >= (formerService.get(id)?.date ?? "")) {
-        formerService.set(id, { row, chamber, date: serviceDate });
+  const segmentsWithBallots = segments.map(({ congress, rollcalls, votes, members: voteview }) => {
+    const byIcpsr = new Map(voteview.map((row) => [row.icpsr, row]));
+    const ballots = new Map(rollcalls.map(({ rollnumber, date }) => [rollnumber, { date, pos: [] as string[] }]));
+    for (const { rollnumber, icpsr, cast_code } of csv(votes)) {
+      const row = byIcpsr.get(icpsr);
+      // Voteview records presidential positions for support scores, not as actual votes.
+      if (row?.chamber === "President") continue;
+      if (!row?.bioguide_id || row.chamber.toLowerCase() !== chamber) {
+        throw new Error(`Unmapped ${chamber} voter ICPSR ${icpsr}`);
       }
+      const id = row.bioguide_id;
+      // The same person can have multiple ICPSR IDs after a party change.
+      let i = slots.get(id);
+      if (i === undefined) {
+        i = order.push(id) - 1;
+        slots.set(id, i);
+      }
+      const ballot = ballots.get(rollnumber);
+      const value = cast[Number(cast_code)];
+      if (!ballot || !value || cast_code === "") throw new Error(`Invalid cast in ${chamber} roll ${rollnumber}`);
+      const { date, pos } = ballot;
+      if (!currentIds.has(id)) {
+        const serviceDate = value === "." ? "" : date;
+        if (serviceDate >= (formerService.get(id)?.date ?? "")) {
+          formerService.set(id, { row, chamber, date: serviceDate });
+        }
+      }
+      if (pos[i] && value !== "." && pos[i] !== value) throw new Error(`Conflicting casts for ${id} on ${chamber} roll ${rollnumber}`);
+      if (value !== ".") pos[i] = value;
     }
-    if (pos[i] && value !== "." && pos[i] !== value) throw new Error(`Conflicting casts for ${id} on ${chamber} roll ${rollnumber}`);
-    if (value !== ".") pos[i] = value;
-  }
+    return { congress, rollcalls, ballots };
+  });
 
   output[`votes-${chamber}.json`] = {
     members: order,
-    votes: rollcalls.map((row) => {
+    votes: segmentsWithBallots.flatMap(({ congress: session, rollcalls, ballots }) => rollcalls.map((row) => {
       const bill = row.bill_number || null;
-      const info = bill ? bills.get(bill) : undefined;
+      const key = bill ? billKey(session, bill) : null;
+      const info = key ? bills.get(key) : undefined;
       const nomination = bill?.startsWith("PN");
       if (!nomination && !info) missingBill++;
       if (info && !info.issue) missingPolicy++;
@@ -240,17 +309,17 @@ for (const { chamber, rollcalls, votes, members: voteview } of inputs) {
       if (!votesThrough[chamber] || row.date > votesThrough[chamber]) votesThrough[chamber] = row.date;
       const { pos } = ballots.get(row.rollnumber)!;
       return {
-        id: `${chamber[0]}${congress}-${row.rollnumber}`, chamber, congress, roll: Number(row.rollnumber),
+        id: `${chamber[0]}${session}-${row.rollnumber}`, chamber, congress: session, roll: Number(row.rollnumber),
         date: row.date, question: row.vote_question, result: row.vote_result, desc: row.vote_desc || row.dtl_desc,
-        bill, billTitle: info?.record.title ?? null, issue, kind: kind(row.vote_question),
+        bill, ...(info && key !== bill ? { billKey: key } : {}), billTitle: info?.record.title ?? null, issue, kind: kind(row.vote_question),
         yea: Number(row.yea_count), nay: Number(row.nay_count),
         pos: order.map((_, i) => pos[i] ?? ".").join(""),
       };
-    }),
+    })),
   };
 }
 
-output["bills.json"] = Object.fromEntries(keys.map((key) => [key, bills.get(key)!.record]));
+output["bills.json"] = Object.fromEntries([...keys.keys()].sort().map((key) => [key, bills.get(key)!.record]));
 for (const [id, { row, chamber }] of formerService) {
   const [last, given] = row.bioname.split(", ");
   const name = historicalNames.get(id) ?? { first: given, last };
@@ -263,17 +332,26 @@ for (const [id, { row, chamber }] of formerService) {
   });
 }
 output["members.json"] = members;
-output["zip-districts.json"] = zipDistricts(censusZips);
+output["zip-districts.json"] = crosswalk.data;
 output["issues.json"] = [...issueCounts].map(([name, count]) => ({ name, count }))
   .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+const congresses = [...new Set(inputs.map((input) => input.congress))].sort((a, b) => a - b);
 output["meta.json"] = {
-  generated: new Date().toISOString(), votesThrough,
-  sources: ["https://voteview.com/data", `${billStatusUrl}/${congress}`, rosterUrl, historicalUrl, censusZipUrl],
+  generated: new Date().toISOString(), currentCongress: congress, rosterCongress, congresses, votesThrough,
+  zipDistrictsCongress: crosswalk.zipDistrictsCongress,
+  sources: ["https://voteview.com/data", ...congresses.map((session) => `${billStatusUrl}/${session}`),
+    rosterUrl, historicalUrl, crosswalk.url],
 };
 
-await mkdir("site/data", { recursive: true });
-for (const [name, data] of Object.entries(output)) {
-  const bytes = await Bun.write(`site/data/${name}`, JSON.stringify(data) + "\n");
+const serialized = Object.entries(output).map(([name, data]) => [name, JSON.stringify(data) + "\n"] as const);
+for (const [name, data] of serialized) {
+  if (name.startsWith("votes-") && Buffer.byteLength(data) >= maxVoteBytes) {
+    throw new Error(`${name} exceeds the ${maxVoteBytes}-byte limit`);
+  }
+}
+await mkdir(directory, { recursive: true });
+for (const [name, data] of serialized) {
+  const bytes = await Bun.write(join(directory, name), data);
   console.log(`${name}: ${bytes} bytes`);
 }
 console.log(`Other: ${issueCounts.get("Other") ?? 0} votes (${missingBill} without a resolved bill, ${missingPolicy} without a policy area)`);
