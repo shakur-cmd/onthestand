@@ -196,3 +196,31 @@ Sources by vote (entry id suffix: outlet, date, URL):
 - durbin: PBS News (Associated Press), 2026-08-08. https://www.pbs.org/newshour/politics/todd-blanche-narrowly-confirmed-as-trumps-attorney-general-in-overnight-vote
 - lujan: Newsweek, 2026-08-08. https://www.newsweek.com/todd-blanche-confirmation-schumer-trump-corruption-12300554
 - mcconnell: Fox News, 2026-08-05. https://www.foxnews.com/politics/mcconnells-absence-puts-trump-agenda-risk-kentucky-succession-questions-grow
+
+# Fairness pass, 2026-12-02 (after review panel)
+
+## New type "undecided"
+`undecided` = publicly uncommitted before the vote. `declined` is now kept only where an opened source says the person declined or refused to say how they voted or would vote.
+- Types before: said 130, declined 13, abstained 1. After: said 120, undecided 18, declined 5, abstained 1.
+- Re-typed to undecided (18): Padilla, Murphy, Booker, Hickenlooper (both entries), Blunt Rochester, Murray, Warnock, Cooper (were declined); Kim, Coons, Talarico, Cantwell, Heinrich, Peltola, Bennet, Duckworth, Luján (were said). Drop Site's wording for these is "noncommittal", "would not commit", "withholding an endorsement", "declined to endorse", "disclosed no choice", "has not said"; Drop Site itself classes them all "Undecided". Booker ("declined to endorse either candidate") is the closest call; endorsing is not the same as saying how he would vote, so undecided.
+- Kept declined (5): Warren x2 (leader vote, declined to say how she voted); Cassidy on s119-889 (Deseret News: "declined to comment on Blanche's nomination at all on Monday", Aug 3); Pappas and Hassan (see next).
+- Pappas and Hassan re-sourced from Drop Site to NHPR, which we opened (https://www.nhpr.org/nh-news/2026-11-16/hassan-and-pappas-newhampshire-senate-majority-leader-schumer-vanhollen, saved as ldr-nhpr-pappas). NHPR: "U.S. Sen. Maggie Hassan and Senator-elect Chris Pappas have declined to say who they will support" and Pappas "has so far declined to spell out whether he plans to back Schumer or Van Hollen". Hassan quote is from her interview with NHPR that Monday (Nov 16). Drop Site entries are now 16, not 18. (Drop Site's note on Pappas, "does not establish a categorical refusal", is about refusing to back Schumer, not refusing to say.)
+- Unchanged: Ossoff abstained; Stratton said; all roll-call entries other than Cassidy's are said.
+
+## saidDate and timing (all 144 entries)
+- `saidDate`: the day the remark was made, only when the source gives it: a member's own release or post (its date), a named day ("Monday", "Thursday interview", "the day before"), or a remark described as after the vote in a story published on the vote day. Otherwise null. A news story's publication date alone is NOT used as saidDate.
+- `timing` relative to the event date: "before" / "after" when saidDate is earlier/later, or when the source says so ("last month", "after the vote", a story published before the vote); same-day remarks are "before"/"after" if the source says which, else "day-of"; "unknown" when the source gives no time.
+- Counts: after 65, before 60, unknown 12, day-of 7.
+- Unknown (12): leader Andrews, Brown, Gallego, Van Hollen, Flanagan (WaPo gives no time); h119-413 Burchett (video, undated); s119-697 Schumer; s119-822 Murkowski and Schumer; h119-574 Kiley and Jeffries; h119-638 Massie.
+- Drop Site "as of" dates were treated as report dates, not remark dates; only Blunt Rochester (Puck interview Nov 17) and Murray (Thursday KIRO 7 interview, Nov 12) get a saidDate. Summaries for Padilla, Warnock, Cantwell and Peltola were reworded so they no longer present the outlet's date as the day of the remark.
+- Outlet-explained absences (s119-822 Bennet, h119-574 Mace and Norman) are "after" with saidDate null (the explanation was reported after the vote). McConnell (s119-889): saidDate is his July 27 statement that his office pointed to.
+- check.py now also validates timing against saidDate and the event date, and rejects day-of without a saidDate; tested with planted errors.
+
+## votedInEvent
+- Murphy (leader election): `votedInEvent: false`. His entry's main source is Drop Site, which does not mention his absence, so the reason comes from The Washington Post ("Sen. Chris Murphy (Connecticut), who has been absent from the Senate after suffering a stroke in late October, did not vote"). It is cited in a new optional field `votedInEventSource` and named in the summary.
+- Pappas: NOT set. No opened source says he could not vote. The panel's claim was not found in NHPR, Drop Site or WaPo, or in a web search. WaPo points the other way: it lists him (senator-elect) among the "Unknown" eligible voters, and its arithmetic (56 seats next year, 54 voted, only Klobuchar's seat and Murphy missing) implies he voted. Drop Site also counts 55 eligible voters (56 caucus seats minus Klobuchar's), which includes Pappas, and lists him as an eligible undecided senator-elect.
+- Klobuchar: Drop Site and WaPo both say she does not vote (governor-elect; successor appointed in January), but she has no statement entry and none of the types fit a non-statement, so no entry was added. The site could show this as a roster note instead.
+
+## site/data/overrides.json
+- HR1834: displayed as "Three-year extension of Affordable Care Act premium tax credits", also Health. Source: UPI via Yahoo (h119-371-yahoo): "House Bill 1834, known as Breaking the Gridlock Act" extends ACA premium tax credits for three years; it also mentions the discharge petition. Golden's release (h119-371-golden) says the same.
+- Checked the other 10 roll calls: H.R. 7148 (Consolidated Appropriations Act, 2026), H.R. 7147 (Homeland Security and Further Additional Continuing Appropriations Act), S. 2 (Secure America Act), H.R. 8800 (FY2027 NDAA) all match what was voted on; the 4 nominations have no bill. No other vehicle overrides needed.
