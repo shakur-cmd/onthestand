@@ -58,8 +58,8 @@ try {
   check(/Abstained/.test(mine) && /Warnock/.test(mine), 'your senators shown with their category');
   check(!/Senate Democratic leader election.*\d+ publicly backed/.test(await (async () => { await page.click('[data-act="tab"][data-p="issues"]'); await page.waitForSelector('#irows'); return page.locator('#irows').innerText(); })()), 'the news row is the title only, no counts');
   await open('s=MA&d=7&i=' + LEADER + '&v=all', '.evsec');
-  const warren = page.locator('.evsec .pcard', { hasText: 'Elizabeth Warren' });
-  check((await warren.count()) === 1 && (await warren.locator('.src a').count()) === 2, 'Warren is one card with two sources');
+  const warren = page.locator('.pcard', { hasText: 'Elizabeth Warren' });
+  check((await warren.count()) === 1 && (await warren.locator('.src a').count()) === 2 && (await page.locator('.evsec .above', { hasText: 'Elizabeth Warren' }).count()) === 1, 'Warren is one card with two sources, shown above rather than repeated in the full list');
   const sec = async (h) => page.locator('.evsec', { has: page.locator('h2', { hasText: h }) }).innerText().catch(() => '');
   check(/Murphy/.test(await sec('Did not take part')) && /Klobuchar/.test(await sec('Did not take part')), 'Murphy and Klobuchar under Did not take part');
   check(/Warren/.test(await sec('Declined to say how they voted')) && !/Pappas|Hassan/.test(await sec('Declined to say how they voted')), 'only after-the-vote refusals under Declined to say how they voted');

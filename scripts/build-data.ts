@@ -114,6 +114,10 @@ async function billInfo(congress: number, type: string, number: string, maxAge: 
   const direct = new RegExp(`^(${indent ?? "  "}[ \\t]+)<(?:number|type|congress)>`, "m").exec(xml)?.[1];
   const issue = xmlText(direct && xml.match(new RegExp(`^${direct}<policyArea>\\s*<name>([^<]*)</name>`, "m"))?.[1]);
   const title = xmlText(direct && xml.match(new RegExp(`^${direct}<title>([^<]*)</title>`, "m"))?.[1]);
+  // CRS legislative subjects ("Firearms and explosives") let plain-word search find bills whose titles don't say it.
+  const subjectBlock = direct ? new RegExp(`^${direct}<subjects>([\\s\\S]*?)^${direct}</subjects>`, "m").exec(xml)?.[1] : undefined;
+  const subjects = [...new Set(items(subjectBlock ?? "", "legislativeSubjects", "item")
+    .map((item) => xmlText(field(item, "name"))).filter((name): name is string => !!name))].sort();
   if (!title) throw new Error(`Missing BILLSTATUS title for ${key}`);
 
   const update = (item: string) => field(item, "updateDate") ?? "";
@@ -131,6 +135,7 @@ async function billInfo(congress: number, type: string, number: string, maxAge: 
       summary, summaryDate: summary ? action(latest) : null,
       summaryVersion: summary ? xmlText(field(latest, "versionCode")) : null,
       url: billUrl(congress, type, number),
+      subjects,
     },
   };
 }

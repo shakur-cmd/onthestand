@@ -79,9 +79,9 @@ try {
     const maFill = ma.cls.match(/c\d/)[0];
     check((await p.locator(`.legend .sw.${maFill}`).locator('xpath=..').innerText()).trim() === 'Health care', 'legend color for Health care matches the MA tile');
     // Standout: a sub-toggle with one line each.
-    check((await p.locator('[data-act="map-sub"]').count()) === 2 && /most-searched topic of the 12/.test(note), 'Most searched | Stands out toggle, with its one-line explanation');
+    check((await p.locator('[data-act="map-sub"]').count()) === 2 && /most-searched topic of the 12/.test(await p.locator('#mapsec').innerText()), 'Most searched | Stands out toggle, with its one-line explanation');
     await p.click('[data-act="map-sub"][data-m="standout"]');
-    check((await p.locator('.tile[data-s="MA"]').getAttribute('aria-label')) === 'Massachusetts, stands out: Climate change' && /more than the country as a whole/.test(await p.locator('#mapsec').innerText()), 'Stands out recolors MA by its standout topic and explains it');
+    check((await p.locator('.tile[data-s="MA"]').getAttribute('aria-label')) === 'Massachusetts, stands out: Climate change' && /bigger share of the state's searches, among these 12, than it does nationally/.test(await p.locator('#mapsec').innerText()), 'Stands out recolors MA by its standout topic and explains it');
     await p.click('[data-act="map-sub"][data-m="top"]');
     // The preview names the topic in words and offers its votes.
     await p.click('.tile[data-s="MA"]');
@@ -113,13 +113,13 @@ try {
     await p.waitForSelector('#isearch', T);
     const search = async (q) => { await p.fill('#isearch', q); await p.waitForFunction((q) => document.querySelector('#iresults').innerText && !/Searching/.test(document.querySelector('#iresults').innerText) && document.querySelector('#isearch').value === q, q, T); await p.waitForTimeout(250); return p.locator('#iresults').innerText(); };
     const ss = await search('Social Security');
-    check(/^3 bills with recorded votes mention Social Security\./.test(ss) && /Social Security Child Protection Act of 2025/.test(ss) && /Filed under Social safety net/.test(ss), 'Social Security finds its 3 voted bills, filed under Social safety net');
+    check(/^\d+ bills with recorded votes match social security\./.test(ss) && (await p.locator('#iresults .found b').first().innerText()) === 'Social Security Child Protection Act of 2025', 'Social Security finds its voted bills, the one named for it first');
     const adhd = await search('ADHD');
     check(/No recorded votes on ADHD this Congress\./.test(adhd) && !/Closest/.test(adhd) && (await p.locator('#irows li').count()) >= 33, 'ADHD: says no votes, invents no closest match, and leaves every issue in the list');
     const lunch = await search('school lunch');
-    check(/No recorded votes on school lunch/.test(lunch) && /Closest\s+Education\s+\d+ votes/.test(lunch), 'two words with a partial match: Closest names a real issue with its vote count');
+    check(/No bill matches all of "school lunch"/.test(lunch) && /Only "school" matched\. Most of those bills are filed under Education, an issue with \d+ votes in all\./.test(lunch), 'two words with a partial match: says which word matched and that the count is the whole issue');
     const junk = await search('zzqx wqpz');
-    check(!/Closest/.test(junk), 'no partial match at all: no Closest line');
+    check(/No recorded votes on zzqx wqpz/.test(junk) && !/matched/.test(junk), 'no partial match at all: no matched line');
     const imm = await search('immigration');
     check((await p.locator('#irows [data-i="Immigration"]').count()) === 1, 'an issue name still matches its row');
     // Opening a found bill lands on it in its issue.

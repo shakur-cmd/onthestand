@@ -212,11 +212,19 @@ const needsDistrict = () => S.view.s && S.view.d == null && houseOf(S.view.s).le
 const isRule = (v) => v.chamber === 'house' && /^providing for (the )?consideration/i.test(v.billTitle || v.desc || '');
 const isNomBill = (v) => /^PN/.test(v.bill || '');
 const isSpeaker = (v) => v.kind === 'other' && /speaker/i.test(v.question || '');
+// A vote between named candidates (the Speaker election) has no yes or no side: the result is a name and our data
+// does not say whom each member named. Any result text we cannot read as pass or fail is treated the same way.
+const isChoice = (v) => /^election of/i.test(v.question || '') || outcomeOf(v).ok === null;
+const choiceId = (id) => { const v = voteById(id); return !!v && isChoice(v); };
+function choiceNote(v) {
+  return `<p class="t14 choice">A vote between named candidates. See who each member voted for in <a href="${recordUrl(v)}" target="_blank" rel="noopener">the official record</a>.</p>`;
+}
 
 // tier 0 = the vote on the thing itself; higher tiers are steps along the way.
 function classify(v) {
   const q = v.question || '';
-  if (isSpeaker(v)) return { tier: 0, label: 'Election of the Speaker', explain: 'Members name their choice for Speaker out loud. Here, yes means a vote for the winner, ' + v.result + ', and no means a vote for someone else.' };
+  if (isSpeaker(v)) return { tier: 0, label: 'Election of the Speaker', explain: '' };
+  if (isChoice(v)) return { tier: 0, label: 'Vote between candidates', explain: '' };
   if (isRule(v)) {
     if (/previous question/i.test(q)) return { tier: 4, label: 'Procedure: ending debate on the rule', explain: 'A vote to stop debating the rule and vote on it. A no vote is often an attempt to bring up a different bill instead.' };
     return { tier: 4, label: 'Rule vote', explain: 'A "rule" sets the terms for debating other bills, like time limits and which changes may be offered. It is not a vote on those bills themselves.' };
@@ -268,6 +276,7 @@ function outcomeOf(v) {
 }
 function outcome(v) {
   if (isSpeaker(v)) return v.result + ' elected with ' + v.yea + ' votes';
+  if (isChoice(v)) return 'Result: ' + v.result;
   return outcomeOf(v).word + ' ' + v.yea + ' to ' + v.nay;
 }
 
@@ -519,6 +528,7 @@ function takeSentences(entries) {
   const out = [];
   for (const [id, list] of byEvent) {
     const v = voteById(id);
+    if (v && isChoice(v)) continue;
     if (v) {
       const clauses = [];
       const own = list.find(([w]) => w === 'me');
@@ -754,25 +764,25 @@ function mapHTML(title) {
     subTabs = standout ? `<div class="seg sub" role="group" aria-label="Which topic each state shows">
         <button type="button" data-act="map-sub" data-m="top" aria-pressed="${sub === 'top'}">Most searched</button>
         <button type="button" data-act="map-sub" data-m="standout" aria-pressed="${sub === 'standout'}">Stands out</button></div>
-      <p class="t14">${sub === 'top' ? `Each state's most-searched topic of the ${I.topics.length}.` : 'The topic each state searches more than the country as a whole does.'}</p>` : '';
+      <p class="t14">${sub === 'top' ? `Each state's most-searched topic of the ${I.topics.length}.` : `The topic that takes a bigger share of the state's searches, among these ${I.topics.length}, than it does nationally. Where several do, the one furthest ahead.`}</p>` : '';
     const kinds = new Set(TILES.map((t) => info(t.s).kind).filter(Boolean));
     const legend = [...fills.keys()].map((id) => { const t = topicById(I, id); return `<li><button type="button" data-act="pick-issue" data-i="${esc(t.issue)}"><i class="sw c${fills.get(id).fill}">${topicIcon(t.label, 12)}</i><span>${esc(t.label)}</span></button></li>`; }).join('')
       + Object.entries(NEUTRAL).filter(([k]) => kinds.has(k)).map(([k, [text, icon]]) => `<li><span class="lg"><i class="sw ${k === 'tie' || k === 'flat' ? 'tie' : 'nd'}">${svg(icon, 12)}</i><span>${esc(text)}</span></span></li>`).join('');
     const rest = I.topics.filter((t) => !fills.has(t.id)).map((t) => t.label);
     extra = `<ul class="legend">${legend}</ul>
       ${rest.length ? `<p class="t14">Also on the list, not ${sub === 'top' ? 'top' : 'the standout'} in any state: ${esc(rest.join(', '))}.</p>` : ''}
-      <p class="t14">These are searches, not votes or polls. Most-searched of ${I.topics.length} topics, <a href="${esc(I.url)}" target="_blank" rel="noopener">${esc(I.source || 'Google Trends')}</a>, ${esc(fmtDate(I.window.from))} to ${esc(fmtDate(I.window.to))}.</p>
+      <p class="t14">These are searches, not votes or polls. ${sub === 'top' ? `Most-searched of ${I.topics.length} topics` : `Each topic's share of searches among these ${I.topics.length}, by state and nationally`}, <a href="${esc(I.url)}" target="_blank" rel="noopener">${esc(I.source || 'Google Trends')}</a>, ${esc(fmtDate(I.window.from))} to ${esc(fmtDate(I.window.to))}.</p>
       <details class="fold small" data-key="trends-method"><summary>How this is measured</summary><p class="t14">${esc(I.method)}</p></details>`;
   }
   return `<h2 class="t20">${search ? 'What people searched for' : esc(title)}</h2>
     ${tabs}
     ${subTabs}
     <div class="map${search ? ' searches' : ''}">${tiles}</div>
-    ${S.preview ? previewHTML(S.preview, search ? info(S.preview) : null) : ''}
+    ${S.preview ? previewHTML(S.preview, search ? info(S.preview) : null, sub) : ''}
     ${extra}`;
 }
-function previewHTML(s, x) {
-  const sub = S.mapSub === 'standout' ? 'Stands out' : 'Most searched';
+function previewHTML(s, x, mapSub) {
+  const sub = mapSub === 'standout' ? 'Stands out' : 'Most searched';
   let line = '';
   let issueBtn = '';
   if (x && x.topic) {
@@ -794,9 +804,24 @@ function previewHTML(s, x) {
 const STOP = new Set('a an and are about any as at be by can did do does for from how i in is it me my of on or our the their this to was what when who why with you your'.split(' '));
 const tokensOf = (s) => (String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().match(/[a-z0-9]+/g) || []);
 const stem = (w) => (w.length > 4 ? w.replace(/ies$/, 'y').replace(/(ing|ers|er|es|ed|s)$/, '') : w);
-const queryStems = (q) => [...new Set(tokensOf(q).filter((w) => !STOP.has(w)).map(stem))];
-// A query word matches a word that starts with it ("rent" finds "rental"), or a slightly shorter form of it
-// ("houses" and "house" both stem near "hous").
+// Plain words people use that the official text says differently. Kept short and explicit on purpose:
+// each entry is searched instead of what was typed, and the results say so.
+const SYNONYMS = {
+  gun: 'firearms', guns: 'firearms',
+  'student loan': 'student aid', 'student loans': 'student aid',
+  vet: 'veterans', vets: 'veterans',
+  insulin: 'prescription drugs', 'drug prices': 'prescription drugs',
+  homeschool: 'home schooling', homeschooling: 'home schooling',
+};
+// The query as terms: the whole phrase if it has a synonym, otherwise one term per word.
+// A typed term matches a bill when each of its stems is somewhere in the bill's text; a synonym must appear as the phrase.
+function queryTerms(q) {
+  const words = tokensOf(q).filter((w) => !STOP.has(w));
+  const one = (said) => { const as = SYNONYMS[said] || said; return { said, as, stems: tokensOf(as).map(stem) }; };
+  if (!words.length) return [];
+  if (SYNONYMS[words.join(' ')]) return [one(words.join(' '))];
+  return [...new Set(words)].map(one);
+}
 const wordHit = (stems, q) => { for (const w of stems) if (w.startsWith(q) || (q.length - w.length <= 2 && w.length >= 4 && q.startsWith(w))) return true; return false; };
 function ensureSearch() {
   if (S.searchIndex || S.searchLoading) return;
@@ -814,22 +839,30 @@ function ensureSearch() {
     S.searchIndex = [...groups.entries()].map(([key, vs]) => {
       const head = [...vs].sort((a, b) => a._c.tier - b._c.tier || b.date.localeCompare(a.date) || b.roll - a.roll)[0];
       const b = billInfo(key);
-      const text = [b && b.title, b && b.shortTitle, b && b.summary, head.billTitle].join(' ');
-      return { key, head, title: groupTitle(vs), issue: head.issue, stems: new Set(tokensOf(text).map(stem)) };
+      const text = [b && b.title, b && b.shortTitle, b && b.summary, head.billTitle, ...((b && b.subjects) || [])].join(' ');
+      const doc = (t) => { const seq = tokensOf(t).map(stem); return { stems: new Set(seq), seq: ' ' + seq.join(' ') + ' ' }; };
+      // The title is kept apart for ranking; subject count says how focused a bill is (a spending bill has hundreds).
+      return { key, head, title: groupTitle(vs), issue: head.issue, ...doc(text), name: doc([b && b.title, b && b.shortTitle, head.billTitle].join(' ')), nsub: ((b && b.subjects) || []).length };
     });
     const box = $('#iresults');
     if (box) box.innerHTML = searchResultsHTML();
   }).catch(() => { S.searchFailed = true; const box = $('#iresults'); if (box) box.innerHTML = searchResultsHTML(); });
 }
+const quoted = (l) => l.map((x) => `"${x}"`).join(' and ');
 function searchResultsHTML() {
   const q = S.issueQuery.trim();
-  const stems = queryStems(q);
-  if (!stems.length) return '';
+  const terms = queryTerms(q);
+  if (!terms.length) return '';
   if (S.searchFailed) return '<p class="t14">Could not load the votes to search. Check your connection and reload.</p>';
   if (!S.searchIndex) { ensureSearch(); return '<p class="t14">Searching the votes.</p>'; }
-  const found = S.searchIndex.filter((d) => stems.every((s) => wordHit(d.stems, s)))
-    .sort((a, b) => b.head.date.localeCompare(a.head.date));
-  const issueHit = S.issues.some((x) => (alias(x.name) + ' ' + x.name).toLowerCase().includes(q.toLowerCase()));
+  // A synonym is an official phrase ("home schooling"), so it must appear as written; typed words can appear anywhere.
+  const hits = (d, t) => (t.as !== t.said ? d.seq.includes(' ' + t.stems.join(' ') + ' ') : t.stems.every((s) => wordHit(d.stems, s)));
+  // Bills named for it first, then the most focused (fewest subject terms), then the newest.
+  const named = (d) => (terms.every((t) => hits(d.name, t)) ? 0 : 1);
+  const found = S.searchIndex.filter((d) => terms.every((t) => hits(d, t)))
+    .sort((a, b) => named(a) - named(b) || a.nsub - b.nsub || b.head.date.localeCompare(a.head.date));
+  const swapped = terms.filter((t) => t.as !== t.said);
+  const shown = terms.map((t) => t.as).join(' ');
   const row = (d) => {
     const v = d.head;
     const c = v._c;
@@ -838,22 +871,27 @@ function searchResultsHTML() {
   if (found.length) {
     const issues = [...new Set(found.map((d) => d.issue))];
     const one = issues.length === 1 && S.issues.find((x) => x.name === issues[0]);
-    return `<p class="t20">${found.length} ${found.length === 1 ? 'bill' : 'bills'} with recorded votes ${found.length === 1 ? 'mentions' : 'mention'} ${esc(q)}.</p>
+    return `<p class="t20">${found.length} ${found.length === 1 ? 'bill' : 'bills'} with recorded votes ${found.length === 1 ? 'matches' : 'match'} ${esc(shown)}${swapped.length ? ` (matched ${esc(quoted(swapped.map((t) => t.said)))})` : ''}.</p>
+      ${swapped.length ? `<p class="t14">The official records say ${esc(quoted(swapped.map((t) => t.as)))}, so we searched for that.</p>` : ''}
       <ul class="rows found">${found.slice(0, 20).map(row).join('')}</ul>
-      ${found.length > 20 ? `<p class="t14">Showing the newest 20. Add a word to narrow it.</p>` : ''}
-      <p class="t14">${one ? `Filed under <button type="button" class="link" data-act="pick-issue" data-i="${esc(one.name)}">${esc(alias(one.name))}</button> (${one.count} votes). ` : ''}Matched on the bill title and its official summary.</p>`;
+      ${found.length > 20 ? `<p class="t14">Showing 20: bills named for it first, then the most focused. Add a word to narrow it.</p>` : ''}
+      <p class="t14">${one ? `All filed under <button type="button" class="link" data-act="pick-issue" data-i="${esc(one.name)}">${esc(alias(one.name))}</button>, an issue with ${one.count} votes in all. ` : ''}Matched on the bill title, its official summary and its subject terms.</p>`;
   }
-  if (issueHit) return '';
-  // The closest real match: the issue holding the most bills that mention at least one of the words.
-  // (A one-word search that got here matched nothing, so it never has one.)
-  const by = new Map();
-  for (const d of S.searchIndex) if (stems.some((s) => wordHit(d.stems, s))) by.set(d.issue, (by.get(d.issue) || 0) + 1);
-  const best = [...by.entries()].sort((a, b) => b[1] - a[1])[0];
-  const closest = best && S.issues.find((x) => x.name === best[0]);
+  if (S.issues.some((x) => (alias(x.name) + ' ' + x.name).toLowerCase().includes(q.toLowerCase()))) return '';
+  // Some words matched and some did not: say which, and point to the issue holding most of those bills.
+  const matched = terms.filter((t) => S.searchIndex.some((d) => hits(d, t)));
+  if (matched.length) {
+    const by = new Map();
+    for (const d of S.searchIndex) if (matched.some((t) => hits(d, t))) by.set(d.issue, (by.get(d.issue) || 0) + 1);
+    const [name, n] = [...by.entries()].sort((a, b) => b[1] - a[1])[0];
+    const iss = S.issues.find((x) => x.name === name);
+    return `<div class="empty"><p class="t20">No bill matches all of "${esc(q)}".</p>
+        <p>Only ${esc(quoted(matched.map((t) => t.said)))} matched. Most of those bills are filed under ${esc(alias(name))}, an issue with ${iss ? iss.count : n} votes in all.</p></div>
+      <ul class="rows"><li><button type="button" data-act="pick-issue" data-i="${esc(name)}"><span>${esc(alias(name))}</span><span class="t14">${iss ? iss.count : n} votes</span></button></li></ul>`;
+  }
   return `<div class="empty"><p class="t20">No recorded votes on ${esc(q)} this Congress.</p>
-      <p>We only show votes that happened. If Congress votes on it, it will show up here.</p></div>
-    ${closest ? `<p class="lbl">Closest</p><ul class="rows"><li><button type="button" data-act="pick-issue" data-i="${esc(closest.name)}"><span>${esc(alias(closest.name))}</span><span class="t14">${closest.count} votes</span></button></li></ul>`
-      : '<p>Try another word, or pick from the issues below.</p>'}`;
+      <p>We looked in bill titles, official summaries and subject terms${swapped.length ? `, and for ${esc(quoted(swapped.map((t) => t.as)))}` : ''}. We only show votes that happened. If Congress votes on it, it will show up here.</p></div>
+    <p>Try another word, or pick from the issues below.</p>`;
 }
 
 // ---------- members, issues, news and how pages ----------
@@ -940,7 +978,7 @@ async function renderResults() {
 
 function memberTable(mine, votes) {
   const rows = mine.map((m) => {
-    const cv = votes.filter((v) => v.chamber === m.chamber);
+    const cv = votes.filter((v) => v.chamber === m.chamber && !isChoice(v));
     const c = { Y: 0, N: 0, P: 0, '-': 0, '.': 0 };
     for (const v of cv) c[posOf(v, m.id)]++;
     const cast = cv.length - c['.'];
@@ -954,7 +992,7 @@ function memberTable(mine, votes) {
 function missedLine(mine, votes) {
   const out = [];
   for (const m of mine) {
-    const cv = votes.filter((v) => v.chamber === m.chamber && posOf(v, m.id) !== '.');
+    const cv = votes.filter((v) => v.chamber === m.chamber && !isChoice(v) && posOf(v, m.id) !== '.');
     const n = cv.filter((v) => posOf(v, m.id) === '-').length;
     if (n) out.push(`${esc(m.last)} missed ${n} of ${cv.length}`);
   }
@@ -1035,6 +1073,14 @@ function voteRow(v, m, compact) {
   const btn = compact ? 'qbtn' : 'btn sm';
   const ids = `data-e="${esc(v.id)}" data-m="${esc(m.id)}"`;
   let act = '';
+  if (isChoice(v)) {
+    // No yes or no to agree with, so no take, card or message; the row says only whether they voted.
+    const said = p === 'Y' || p === 'N' ? 'Voted for a candidate' : word;
+    return `<div class="vote-row p${p === '-' ? 'X' : p === '.' ? 'O' : 'C'}${compact ? ' compact' : ''}" data-m="${esc(m.id)}" data-v="${esc(v.id)}">
+    <p class="who">${esc(fullName(m))} <span class="t14">${esc(tag(m))}</span></p>
+    <p class="pos"><span class="dot" aria-hidden="true"></span><span class="word">${esc(said)}</span></p>
+  </div>`;
+  }
   if (p === '-') {
     if (S.asked[k]) act = askedLine(k, m);
     else if (canAsk(m.id) && !open) act = `<div class="take"><button type="button" class="${btn}" data-act="ask" data-tone="missed" ${ids}>Ask about the missed vote</button></div>`;
@@ -1091,15 +1137,17 @@ function voteBlock(v, mine, mode, isHead, seen) {
   if (seen) seen.add(c.label);
   const plain = isHead && c.label === 'Final vote';
   let body;
+  const choice = isChoice(v);
   if (mode === 'mine') body = who.map((m) => voteRow(v, m, !isHead)).join('');
-  else body = isHead ? tallyHTML(v, mine) : tallyLine(v);
+  else body = choice ? '' : isHead ? tallyHTML(v, mine) : tallyLine(v);
   return `<div class="vote${isHead ? ' head' : ' sub'}" id="vote-${esc(v.id)}">
     ${plain ? '' : `<p class="lbl">${esc(c.label)}${v.bill && !isHead ? `, ${esc(billLabelV(v))}` : ''}</p>`}
     ${resultLine(v)}
     ${showExplain ? `<p class="t14">${esc(c.explain)}</p>` : ''}
     ${purpose ? `<p class="t14">${esc(purpose)}</p>` : ''}
+    ${choice ? choiceNote(v) : ''}
     ${body}
-    ${mode === 'mine' && isHead ? `<details class="fold small" data-key="tally:${esc(v.id)}"><summary>Totals by party</summary>${tallyHTML(v, [])}</details>` : ''}
+    ${mode === 'mine' && isHead && !choice ? `<details class="fold small" data-key="tally:${esc(v.id)}"><summary>Totals by party</summary>${tallyHTML(v, [])}</details>` : ''}
     ${statementsFor(v, mine)}
   </div>`;
 }
@@ -1131,7 +1179,7 @@ function vehicleNote(g) {
 }
 function shareLinkFor(ids) {
   const set = new Set(ids);
-  return Object.keys(S.takes).some((k) => set.has(k.split('~')[0])) ? '<p class="t14"><button type="button" class="link" data-act="open-share">Share my take</button></p>' : '';
+  return Object.keys(S.takes).some((k) => set.has(k.split('~')[0]) && !choiceId(k.split('~')[0])) ? '<p class="t14"><button type="button" class="link" data-act="open-share">Share my take</button></p>' : '';
 }
 
 function billCard(g, mine, mode) {
@@ -1185,14 +1233,16 @@ function fillMore(det) {
 const SHORT_POS = { Y: 'yes', N: 'no', P: 'present', '-': 'missed' };
 function foldedVote(v, mine, mode) {
   const c = v._c || classify(v);
+  const choice = isChoice(v);
   const who = mine.filter((m) => m.chamber === v.chamber && SHORT_POS[posOf(v, m.id)]);
-  const words = mode === 'mine' ? who.map((m) => `${esc(m.last)} ${SHORT_POS[posOf(v, m.id)]}`).join(', ') : '';
+  const short = (p) => (choice && (p === 'Y' || p === 'N') ? 'voted' : SHORT_POS[p]);
+  const words = mode === 'mine' ? who.map((m) => `${esc(m.last)} ${short(posOf(v, m.id))}`).join(', ') : '';
   return `<details class="vrow" id="vote-${esc(v.id)}" data-key="v:${esc(v.id)}"><summary><span><b>${esc(c.label)}</b> <span class="t14">${v.chamber === 'senate' ? 'Senate' : 'House'}, ${esc(outcome(v))}, ${esc(fmtDate(v.date))}</span>${words ? `<br>${words}` : ''}</span></summary>
     <div class="vote sub">
       ${c.explain ? `<p class="t14">${esc(c.explain)}</p>` : ''}
       ${purposeOf(v) ? `<p class="t14">${esc(purposeOf(v))}</p>` : ''}
-      <p class="t14 result"><a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a></p>
-      ${mode === 'mine' ? mine.filter((m) => m.chamber === v.chamber).map((m) => voteRow(v, m, true)).join('') : tallyLine(v)}
+      ${choice ? choiceNote(v) : `<p class="t14 result"><a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a></p>`}
+      ${mode === 'mine' ? mine.filter((m) => m.chamber === v.chamber).map((m) => voteRow(v, m, true)).join('') : choice ? '' : tallyLine(v)}
     </div></details>`;
 }
 // Bills your members could not vote on: title and result lines only.
@@ -1359,13 +1409,16 @@ function renderEvent(ev) {
   const people = eventPeople(ev);
   const plain = (m, text) => `<div class="evm"><p class="who">${esc(fullName(m))} <span class="t14">${esc(tag(m))}</span></p><p class="t14">${text}</p></div>`;
 
+  // Everyone whose full card is already on the page above the full list, so the list does not repeat it.
+  const above = new Set();
+  const mineCard = (p) => { above.add(p); return personCard(p, { mine: true, ev }); };
   const mineHTML = mine.map((m) => {
     // A House member with statements on a Senate caucus vote is there as a senator-elect, who could vote.
-    if (m.chamber === 'house' && people.has(m.id) && people.get(m.id).list.length) return personCard(people.get(m.id), { mine: true, ev });
+    if (m.chamber === 'house' && people.has(m.id) && people.get(m.id).list.length) return mineCard(people.get(m.id));
     if (m.chamber === 'house') return plain(m, 'House members do not vote in this.');
     if (isOutgoing(ev, m)) { const o = evOv(ev); return plain(m, `Outgoing senator, so not part of this vote. ${esc(o.note || '')} <a href="${esc(o.source)}" target="_blank" rel="noopener">Source</a>`); }
     if (!eligible(m)) return plain(m, 'Not part of this vote. Only Senate Democrats and the independents who caucus with them chose this leader.');
-    return personCard(people.get(m.id), { mine: true, ev });
+    return mineCard(people.get(m.id));
   }).join('');
 
   // The incoming senator-elect for the reader's state voted in this even though they aren't a senator yet.
@@ -1373,8 +1426,9 @@ function renderEvent(ev) {
   const incoming = S.view.s ? [...people.values()].filter((p) => p.list.length && !shownIds.has(p.member) && (p.member
     ? (() => { const m = S.byId.get(p.member); return m && m.chamber === 'house' && m.state === S.view.s; })()
     : p.list.some((st) => st.state === S.view.s))) : [];
-  const incomingHTML = incoming.length ? `<p class="subh">Incoming senator-elect for ${esc(STATES[S.view.s])}</p>${incoming.map((p) => personCard(p, { mine: true, ev })).join('')}` : '';
+  const incomingHTML = incoming.length ? `<p class="subh">Incoming senator-elect for ${esc(STATES[S.view.s])}</p>${incoming.map(mineCard).join('')}` : '';
 
+  const shownAbove = (p) => { const w = personName(p); return `<div class="evm above"><p class="who">${esc(w.name)} <span class="t14">${esc(w.tag)}</span></p><p class="t14">Shown above, with ${viewingShared() ? 'the members in this take' : 'your members'}.</p></div>`; };
   let all = '';
   if (mode === 'all') {
     all = CATS.map(([k, label]) => {
@@ -1388,7 +1442,7 @@ function renderEvent(ev) {
         none: 'A gap in what we have collected, not a finding that they stayed silent.',
       };
       if (k === 'none') return `<section class="evsec"><h2 class="t20">${esc(label)} (${list.length})</h2><p class="t14">${notes.none}</p><ul class="silent">${list.map((p) => { const w = personName(p); return `<li>${esc(w.name)} <span class="t14">${esc(w.tag)}</span></li>`; }).join('')}</ul></section>`;
-      return `<section class="evsec"><h2 class="t20">${esc(label)} (${list.length})</h2>${notes[k] ? `<p class="t14">${esc(notes[k])}</p>` : ''}${list.map((p) => personCard(p)).join('')}</section>`;
+      return `<section class="evsec"><h2 class="t20">${esc(label)} (${list.length})</h2>${notes[k] ? `<p class="t14">${esc(notes[k])}</p>` : ''}${list.map((p) => (above.has(p) ? shownAbove(p) : personCard(p))).join('')}</section>`;
     }).join('');
   }
   return `${sharedTakeHTML()}
@@ -1427,7 +1481,7 @@ function currentTakes() {
     for (const [vid, list] of S.byVote) for (const st of list) if (ids.has(vid)) ids.add(st.id);
     for (const st of S.byIssue.get(i) || []) ids.add(st.id);
   }
-  return Object.entries(S.takes).filter(([k]) => ids.has(k.split('~')[0]));
+  return Object.entries(S.takes).filter(([k]) => ids.has(k.split('~')[0]) && !choiceId(k.split('~')[0]));
 }
 // Everything you agreed or disagreed with on this issue: one plain sentence and one record link per vote.
 function shareText() {
@@ -1555,6 +1609,7 @@ function updateLock() {
 const saveDraft = () => { try { sessionStorage.setItem('wts-a-draft', JSON.stringify(S.lastOwn)); } catch { /* the draft just won't carry over */ } };
 function openAsk(e, m, tone) {
   const take = tone === 'agree' || tone === 'disagree';
+  if (choiceId(e)) return;
   // Messages about a missed vote or a secret ballot are only for your own members.
   if (!take && !canAsk(m)) return;
   // A take is recorded only when the person picks one (I agree, I disagree), never by opening a message.
@@ -1764,10 +1819,11 @@ async function render() {
   document.body.dataset.page = page;
   chrome(page);
   const el = $('#app');
+  // To the top before drawing, so a jump to one vote made while drawing is not undone.
+  if (was && was !== place) window.scrollTo(0, 0);
   if (page === 'record') await renderResults();
   else el.innerHTML = page === 'members' ? membersHTML() : page === 'issues' ? issuesPageHTML() : page === 'news' ? newsHTML() : page === 'how' ? howHTML() : homeHTML();
   if (page === 'how') $('#app .how-stmts').textContent = howStmts();
-  if (was && was !== place) window.scrollTo(0, 0);
 }
 // Redraw the record after a take or an ask, keeping folded sections open and the scroll where it was.
 async function redraw() {
@@ -1863,11 +1919,18 @@ document.addEventListener('click', async (e) => {
   else if (act === 'tile') {
     S.preview = S.preview === b.dataset.s ? null : b.dataset.s;
     redrawMap();
+    // The redraw replaces the button that had focus; keyboard users land on the preview's first action, or back on the tile.
+    const first = S.preview && $('#preview button');
+    (first || $(`.tile[data-s="${b.dataset.s}"]`)).focus({ preventScroll: true });
     const pv = $('#preview');
     if (pv) pv.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
   }
-  else if (act === 'map-mode') { S.mapMode = b.dataset.m; redrawMap(); }
-  else if (act === 'map-sub') { S.mapSub = b.dataset.m; redrawMap(); }
+  else if (act === 'map-mode' || act === 'map-sub') {
+    if (act === 'map-mode') S.mapMode = b.dataset.m; else S.mapSub = b.dataset.m;
+    redrawMap();
+    const again = $(`[data-act="${act}"][data-m="${b.dataset.m}"]`);
+    if (again) again.focus({ preventScroll: true });
+  }
   else if (act === 'see-members' || act === 'pick-issue-here') {
     const s = b.dataset.s;
     go({ p: act === 'see-members' ? 'members' : 'issues', s, d: S.loc && S.loc.s === s ? S.loc.d : null, i: null, t: null, mode: 'mine' });
