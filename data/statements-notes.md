@@ -224,3 +224,30 @@ Sources by vote (entry id suffix: outlet, date, URL):
 ## site/data/overrides.json
 - HR1834: displayed as "Three-year extension of Affordable Care Act premium tax credits", also Health. Source: UPI via Yahoo (h119-371-yahoo): "House Bill 1834, known as Breaking the Gridlock Act" extends ACA premium tax credits for three years; it also mentions the discharge petition. Golden's release (h119-371-golden) says the same.
 - Checked the other 10 roll calls: H.R. 7148 (Consolidated Appropriations Act, 2026), H.R. 7147 (Homeland Security and Further Additional Continuing Appropriations Act), S. 2 (Secure America Act), H.R. 8800 (FY2027 NDAA) all match what was voted on; the 4 nominations have no bill. No other vehicle overrides needed.
+
+# Between-vote statements and `issue`, 2026-12-02
+
+- **`issue` on every entry.** Roll calls use the vote's `issue` from the vote files, except H.R. 1834, which uses "Health" per `site/data/overrides.json`. The leader election is "Congress". Nomination votes keep "Nominations", as in the vote files.
+- **Source texts moved into the repo cache.** All saved source texts are now at `.cache/statements-src/<sha1(url)>.txt` (gitignored). `index.tsv` there maps sha1 to URL (308 sources). The scratch copies are still in `~/scratch/statements-src/`. A new `scripts/save-source.ts` saves pages directly into the cache; see `data/collecting-statements.md`.
+- **49 between-vote entries** (`event.kind: "issue"`, `timing: "n/a"`, `saidDate` = event date), all said between 2026-10-01 and 2026-12-01. All are type "said": no source in the window says a member refused to answer a question on these topics. Collected by three research agents from a shared brief, then reviewed here.
+
+| Issue | D | R | Panel states covered |
+|---|---|---|---|
+| Immigration ("ICE and immigration enforcement") | 6 | 3 | GA D/R, TX D/R, MA D, MI D, IL D, NH D |
+| Health ("ACA tax credits and health care costs") | 6 | 3 | GA D/R, MI D/R, TX D/R, MA D, IL D, NH D |
+| Economics and Public Finance ("Government funding and shutdown", "Tariffs") | 5 | 5 | GA D/R, MI R, TX R, MA D, IL D, NH D |
+| International Affairs ("The Iran war") | 4 | 3 | GA D/R, MI R, TX R, MA D, IL D, NH D |
+| Armed Forces ("Defense Secretary Hegseth's leadership", "Hung Cao's nomination for Navy Secretary") | 5 | 3 | MI D, IL D, NH D only |
+| Crime and Law Enforcement ("Justice Department actions against Trump critics", "Federal law enforcement and crime-fighting") | 4 | 2 | MI D, IL D, TX R |
+
+## Judgment calls and gaps
+
+- **Crime is thin.** It has 6 entries and only 2 Republicans. No Republican member commented on the U.S. attorney letters to Democratic lawmakers, so the Republican entries come from a second topic. One of them is weak: Cornyn's Oct 27 grant announcement for the Houston child-exploitation task force is a funding announcement, not a contested position. A further search for dated Republican crime statements in the window found nothing usable.
+- **Armed Forces is also thin.** It covers only MI, IL and NH, and no Republican on Senate Armed Services is from a panel state.
+- **Cornyn on ICE.** The agent's Hill quote ("overzealous ICE enforcement") has no stated day; the article only frames reactions as Republicans returned on Monday, Nov 9. I replaced it with his own Nov 4 Wall Street Journal op-ed from cornyn.senate.gov: "Voters wanted secure borders and peaceful streets, but got hyperaggressive immigration enforcement."
+- **Jeffries on Hegseth (Nov 6, NPR) is typed "said", not "declined".** He gave a clear view of Hegseth ("most unqualified") and sidestepped only the narrower impeachment question ("I don't want to get out ahead of the caucus"). The summary says so.
+- **Dates taken from the member's own release** where the remark itself had no separate date: Shaheen (Nov 17; the quote first ran in Punchbowl), James (Oct 8; the release says the bill was introduced "on Tuesday", Oct 6), Slotkin (Nov 24; the letter was reported on Nov 20). Warren's Nov 13 quote comes from Duckworth's joint release. Bacon's date (Fri Nov 27) is stated by Political.org, which has no direct quote.
+- **Skipped because the source gives no day for the remark:** Clyde, McGovern and McCormick (funding), Mary Miller, Pressley, Ramirez and Thompson (ICE), Cruz on Hegseth, LaHood, Rounds and Tillis (Oct 7 Hill interviews), and Garcia, Raskin and Lynch (U.S. attorney letters).
+- **Blocked (403):** The Hill (non-amp), Axios, AJC, Jewish Insider, Georgia Recorder and Michigan Advance (direct; Wayback or Yahoo copies used instead), Detroit News and newsfromthestates.
+- **Background the sources report:** Democrats won both chambers on Nov 3; Cornyn lost his primary to Paxton; Collins (R-GA) lost to Ossoff; the funding deadline is Dec 11, and the fight is largely over restricting Iran war funds.
+- **`scripts/check-statements.ts` rejects `timing: "n/a"`.** Its timings set has only before/after/day-of/unknown, so it fails all 49 issue entries on that alone. Everything else in it passes: 193 statements, 170 quotes verified, 0 unverifiable. My scratch `check.py` accepts "n/a" only for `kind: "issue"` and passes with 0 problems.

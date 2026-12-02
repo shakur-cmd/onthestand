@@ -45,7 +45,8 @@ try {
     if (namedNonmember) namedNonmembers++;
     else check(memberIds.has(member), `Unknown member ${member}`);
     check(types.has(type), `Invalid type ${type}`);
-    check(timings.has(timing), `Invalid timing ${timing}`);
+    // Statements between votes have no vote to be before or after.
+    check(timings.has(timing) || (timing === "n/a" && event?.kind === "issue"), `Invalid timing ${timing}`);
     check(!JSON.stringify(statement).includes("\u2014"), "Contains an em dash");
     check(event && typeof event.kind === "string", "Missing event kind");
     if (event?.kind === "roll" || (event && Object.hasOwn(event, "voteId"))) {

@@ -69,7 +69,7 @@ const alias = (name) => ALIAS[name] || name;
 // ---------- state ----------
 const S = {
   members: [], byId: new Map(), issues: [], meta: null,
-  statements: [], byVote: new Map(), events: [],
+  statements: [], byVote: new Map(), byIssue: new Map(), events: [],
   votes: {}, loading: {}, bills: null, billsLoading: null, overrides: {},
   zipAvailable: false, zip: null, zipMsg: '', zipHits: null,
   loc: store.get('wts-a-loc', null),
@@ -109,7 +109,14 @@ const billInfo = (b) => (b && S.bills && S.bills[b]) || null;
 // Hand-checked corrections (overrides.json): a better display title, or extra issues for a bill
 // whose official policy area hides what it does (a "vehicle" bill).
 const ov = (b) => (b && S.overrides && S.overrides.bills && S.overrides.bills[b]) || null;
-const inIssue = (v, issue) => v.issue === issue || !!(ov(v.bill) && (ov(v.bill).alsoIssues || []).includes(issue));
+// From the 120th Congress the vote files can mix two Congresses. A previous-Congress vote carries
+// billKey ("119-HR1834"), the bills.json key; overrides.json covers the current Congress only.
+const bkey = (v) => v.billKey ?? v.bill;
+const ovFor = (v) => (v.billKey ? null : ov(v.bill));
+const inIssue = (v, issue) => v.issue === issue || !!(ovFor(v) && (ovFor(v).alsoIssues || []).includes(issue));
+const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+// Bill number for display, naming the Congress when it is not the current one.
+const billLabelV = (v) => billLabel(v.bill) + (v.billKey ? ' (' + ordinal(v.congress) + ' Congress)' : '');
 function issueVotes(issue, chambers) {
   const out = [];
   for (const ch of chambers) if (S.votes[ch]) for (const v of S.votes[ch].votes) if (inIssue(v, issue)) out.push(v);
@@ -264,7 +271,7 @@ function purposeOf(v) {
 // ---------- grouping an issue's votes into measures ----------
 // One group per bill number, so two resolutions with the same title stay apart.
 function groupKey(v) {
-  if (v.bill) return 'b:' + v.bill;
+  if (v.bill) return 'b:' + bkey(v);
   const t = (v.billTitle || '').trim().replace(/\.$/, '').toLowerCase();
   if (t) return 't:' + t;
   return 'v:' + v.id;
@@ -272,10 +279,10 @@ function groupKey(v) {
 function groupTitle(vs) {
   const v = vs.find((x) => x.billTitle) || vs[0];
   if (isNomBill(v)) return (vs.find((x) => x.kind === 'nomination') || v).desc || billLabel(v.bill);
-  const o = ov(v.bill);
+  const o = ovFor(v);
   if (o && o.displayTitle) return o.displayTitle;
   // Congress.gov's display title. The first short title can be a minor section name (H.R. 8800).
-  const b = billInfo(v.bill);
+  const b = billInfo(bkey(v));
   if (b && b.title) return b.title.replace(/\.$/, '');
   if (b && b.shortTitle) return b.shortTitle.replace(/\.$/, '');
   if (v.billTitle) return v.billTitle.replace(/\.$/, '');
@@ -304,8 +311,9 @@ function buildGroups(votes) {
       head[ch] = cv[0];
     }
     const last = vs.reduce((a, v) => (v.date > a ? v.date : a), '');
-    const bill = (vs.find((v) => v.bill) || {}).bill || null;
-    groups.push({ key, vs, tier, head, last, bill, title: groupTitle(vs) });
+    const bv = vs.find((v) => v.bill) || null;
+    const bill = bv ? bv.bill : null;
+    groups.push({ key, vs, tier, head, last, bill, bv, title: groupTitle(vs) });
   }
   // Votes on the thing itself first; then measures members spoke about; then those Congress fought over
   // most (more roll calls); then newest.
@@ -318,6 +326,7 @@ function buildGroups(votes) {
 function kindOf(st) {
   if (st.type === 'said') return { word: 'Said', cls: 'said' };
   if (st.type === 'undecided') return { word: 'Undecided before the vote', cls: 'said' };
+  if (st.type === 'declined' && st.event.kind === 'issue') return { word: 'Would not answer', cls: 'dodge' };
   if (st.type === 'declined') return { word: 'Declined to say', cls: 'dodge' };
   if (st.type === 'abstained') return { word: /spokes|office|aide/i.test(st.summary || '') ? 'Abstained (their office said so publicly)' : 'Abstained (said so publicly)', cls: 'dodge' };
   if (st.type === 'voted-secret') return { word: 'Secret ballot', cls: 'dodge' };
@@ -326,7 +335,10 @@ function kindOf(st) {
 const TIMING = { before: 'before the vote', after: 'after the vote', 'day-of': 'on the day of the vote' };
 // When it was said. The data's own timing and saidDate win; the summary-wording fallback only runs
 // for entries that predate those fields.
+const isBetween = (st) => st.event && st.event.kind === 'issue';
 function whenOf(st) {
+  // Said between votes: there is no vote to be before or after, only a date.
+  if (isBetween(st)) { const d = st.saidDate || st.event.date; return d ? { between: true, date: d } : { unknown: true }; }
   if ('timing' in st || 'saidDate' in st) {
     const t = TIMING[st.timing];
     if (!t) return { unknown: true };
@@ -350,14 +362,21 @@ function whenOf(st) {
 function whenHTML(st) {
   const w = whenOf(st);
   if (w.unknown) return `<span class="when">When said: not known (published ${esc(fmtDate(st.source.date))}).</span> `;
+  if (w.between) return `<span class="when">Said ${esc(fmtDate(w.date))}.</span> `;
   return `<span class="when">When said: ${esc(w.text)}${w.date ? ', ' + esc(fmtDate(w.date)) : ''}.</span> `;
 }
 function indexStatements() {
   const ev = new Map();
   S.byVote = new Map();
+  S.byIssue = new Map();
   for (const st of S.statements) {
     st.summary = dec(st.summary); st.quote = dec(st.quote);
-    if (st.event.kind === 'roll' && st.event.voteId) {
+    if (isBetween(st)) {
+      // Statements made between votes live on their issue page, not on a vote card.
+      if (!st.issue) continue;
+      if (!S.byIssue.has(st.issue)) S.byIssue.set(st.issue, []);
+      S.byIssue.get(st.issue).push(st);
+    } else if (st.event.kind === 'roll' && st.event.voteId) {
       if (!S.byVote.has(st.event.voteId)) S.byVote.set(st.event.voteId, []);
       S.byVote.get(st.event.voteId).push(st);
     } else {
@@ -383,8 +402,9 @@ function stmtHTML(st, opts = {}) {
   const k = kindOf(st);
   const w = stmtWho(st);
   const reactable = opts.react && w.m;
-  return `<div class="stmt ${k.cls}">
+  return `<div class="stmt ${k.cls}" data-st="${esc(st.id)}">
     <p class="stmt-h"><span class="kind">${esc(k.word)}</span>${opts.noName ? '' : ` <b>${esc(w.name)}</b> <span class="tagp">${esc(w.tag)}</span>`}${opts.note ? ` <span class="brk">${esc(opts.note)}</span>` : ''}</p>
+    ${opts.topic ? `<p class="topic">On: ${esc(st.event.title)}</p>` : ''}
     ${stmtBody(st)}
     ${reactable ? reactHTML(st.id, w.m.id) : ''}
   </div>`;
@@ -416,7 +436,7 @@ function ownHTML(v) {
 
 const measureName = (v) => {
   const t = groupTitle([v]);
-  return v.bill && !isNomBill(v) ? t + ' (' + billLabel(v.bill) + ')' : t;
+  return v.bill && !isNomBill(v) ? t + ' (' + billLabelV(v) + ')' : t;
 };
 // What a vote was, in plain words, for a sentence like "On <phrase>, which passed ...".
 function phraseFor(v) {
@@ -476,7 +496,11 @@ function takeSentences(entries) {
       const name = fullName(m) + ' (' + tag(m) + ')';
       const lead = val === 'a' ? 'I agree with ' : 'I disagree with ';
       let text;
-      if (st.type === 'declined' && (st.timing === 'after' || st.timing === 'day-of')) text = lead + name + ', who declined to say how they voted in the ' + st.event.title + '.';
+      const on = isBetween(st) ? `${st.event.title} (${fmtDate(st.saidDate || st.event.date)})` : '';
+      if (isBetween(st) && st.type === 'declined') text = lead + name + ', who would not answer on ' + on + '.';
+      else if (isBetween(st) && st.quote) text = lead + name + ', who said "' + st.quote.replace(/[.,;:]$/, '') + '" on ' + on + '.';
+      else if (isBetween(st)) text = lead + name + ', who spoke on ' + on + ': ' + st.summary;
+      else if (st.type === 'declined' && (st.timing === 'after' || st.timing === 'day-of')) text = lead + name + ', who declined to say how they voted in the ' + st.event.title + '.';
       else if (st.type === 'declined') text = lead + name + ', who declined to say before the ' + st.event.title + ' whom they would back.';
       else if (st.type === 'abstained') text = lead + name + ', who abstained in the ' + st.event.title + '.';
       else if (st.type === 'undecided') text = lead + name + ', who was publicly undecided before the ' + st.event.title + '.';
@@ -548,6 +572,13 @@ function saveLoc(s, d) { S.loc = { s, d }; store.set('wts-a-loc', S.loc); }
 
 // ---------- render: where ----------
 const locComplete = () => !!S.view.s;
+// The ZIP table is stale once the calendar Congress (rosterCongress, which turns over Jan 3 even before
+// any new votes exist) is newer than the maps it was built from.
+const zipStale = () => {
+  const m = S.meta || {};
+  const now = m.rosterCongress ?? m.currentCongress;
+  return !!(m.zipDistrictsCongress && now && m.zipDistrictsCongress < now);
+};
 const viewingShared = () => !!S.view.t;
 
 function memberList(mm) {
@@ -600,6 +631,7 @@ function renderWhere() {
   const zip = S.zipAvailable ? `<div class="field"><label for="zip">ZIP code</label>
       <input id="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]*" placeholder="5 digits" value="${esc(S.zip || '')}">
       <p class="hint">Finds your district from Census ZIP areas, which are close to but not exactly postal ZIP codes. Nothing leaves your device.</p>
+      ${zipStale() ? `<p class="hint warn">These ZIP-to-district matches are from the ${ordinal(S.meta.zipDistrictsCongress)} Congress. District lines may have changed since our last update, so check your district at house.gov.</p>` : ''}
       ${S.zipMsg ? `<p class="hint" role="status">${esc(S.zipMsg)}</p>` : ''}
       ${S.zipHits && new Set(S.zipHits.map(([st]) => st)).size > 1 ? `<div class="chips">${S.zipHits.map(([st, dd]) => `<button type="button" class="chip" data-act="pick-zip" data-s="${st}" data-d="${dd}">${esc(STATES[st])}, ${dd === 0 ? 'at-large' : 'District ' + dd}${repOf(st, dd) ? ': ' + esc(repOf(st, dd).name) : ''}</button>`).join('')}</div>` : ''}
     </div><p class="or">or</p>` : '';
@@ -706,6 +738,8 @@ function renderIssue(issue, chambers) {
   const stmtVotes = S.byVote.size;
   const stmtHereVotes = votes.filter((v) => S.byVote.has(v.id));
   const stmtHere = stmtHereVotes.reduce((a, v) => a + S.byVote.get(v.id).length, 0);
+  const between = S.byIssue.get(issue) || [];
+  const betweenAll = [...S.byIssue.values()].reduce((a, l) => a + l.length, 0);
   const toggle = `<div class="seg" role="group" aria-label="Whose votes">
     <button type="button" data-act="mode" data-m="mine" aria-pressed="${mode === 'mine'}">${viewingShared() ? 'Members in this take' : 'Your members'}</button>
     <button type="button" data-act="mode" data-m="all" aria-pressed="${mode === 'all'}">Everyone</button></div>`;
@@ -718,11 +752,31 @@ function renderIssue(issue, chambers) {
       ${toggle}
     </div>
     ${mode === 'mine' && mine.length ? memberTable(mine, votes) : ''}
-    <p class="coverage">Statements: we have collected public statements on ${stmtVotes} roll-call votes so far${stmtHere ? `. On this issue: ${stmtHere} statements on ${stmtHereVotes.length} ${stmtHereVotes.length === 1 ? 'vote' : 'votes'}, shown on those votes below` : '. None on this issue yet'}. A missing statement means we have not found one, not that none exists.</p>
+    <p class="coverage">Statements: so far we have collected public statements on ${stmtVotes} roll-call votes${betweenAll ? `, plus ${betweenAll} said between votes` : ''}. On this issue: ${stmtHere ? `${stmtHere} on ${stmtHereVotes.length} ${stmtHereVotes.length === 1 ? 'vote' : 'votes'}` : 'none on its votes'}${betweenAll ? `, and ${between.length ? between.length + ' said between votes' : 'none said between votes'}` : ''}. A missing statement means we have not found one, not that none exists.</p>
+    ${betweenHTML(between, mine)}
     ${!votes.length ? '<p class="panel">No votes on this issue in the chambers shown.</p>' : ''}
     <div class="groups">${shown.map((g) => groupHTML(g, mine, mode)).join('')}</div>
     ${groups.length > S.shown ? `<button type="button" class="btn wide" data-act="more">Show ${Math.min(10, groups.length - S.shown)} more of ${groups.length - S.shown} remaining</button>` : ''}
     ${mode === 'mine' ? `<div class="seeall"><p>See how every member voted on ${esc(alias(issue))}, by party and by name.</p><button type="button" class="btn ink" data-act="mode" data-m="all">See everyone</button></div>` : ''}`;
+}
+
+// "Said between votes": what members said on this issue when no vote was happening.
+function betweenHTML(list, mine) {
+  if (!list.length) return '';
+  const ids = new Set(mine.map((m) => m.id));
+  const when = (st) => st.saidDate || st.event.date || '';
+  const newest = (a, b) => when(b).localeCompare(when(a));
+  const ofMine = list.filter((st) => ids.has(st.member)).sort(newest);
+  const others = list.filter((st) => !ids.has(st.member)).sort(newest);
+  const sorted = [...ofMine, ...others];
+  const SHOW = Math.max(3, ofMine.length);
+  const card = (st) => stmtHTML(st, { react: true, topic: true });
+  return `<section class="between" aria-labelledby="between-h">
+    <h3 id="between-h">Said between votes (${list.length})</h3>
+    <p class="hint order">What members said about this issue outside a roll call. ${viewingShared() ? 'Members in this take' : 'Your members'} first, then everyone else, newest first.${ofMine.length ? '' : ` None from ${viewingShared() ? 'these members' : 'your members'} yet.`}</p>
+    ${sorted.slice(0, SHOW).map(card).join('')}
+    ${sorted.length > SHOW ? `<details class="morestmt"><summary>${sorted.length - SHOW} more ${sorted.length - SHOW === 1 ? 'statement' : 'statements'} between votes</summary>${sorted.slice(SHOW).map(card).join('')}</details>` : ''}
+  </section>`;
 }
 
 function rowHTML(v, m, compact) {
@@ -777,7 +831,7 @@ function voteBlock(v, mine, mode, isHead, seen) {
   const o = outcomeOf(v);
   return `<div class="vote${isHead ? ' head' : ' sub'}" id="vote-${esc(v.id)}">
     <p class="vh"><span class="ch">${chName}</span> <span class="lbl">${esc(c.label)}</span></p>
-    <p class="vo"><b class="${o.ok === false ? 'fail' : 'pass'}">${esc(outcome(v))}</b> on ${esc(fmtDate(v.date))}${v.bill ? `, ${esc(billLabel(v.bill))}` : ''}. <a href="${voteviewUrl(v)}" target="_blank" rel="noopener">Record</a></p>
+    <p class="vo"><b class="${o.ok === false ? 'fail' : 'pass'}">${esc(outcome(v))}</b> on ${esc(fmtDate(v.date))}${v.bill ? `, ${esc(billLabelV(v))}` : ''}. <a href="${voteviewUrl(v)}" target="_blank" rel="noopener">Record</a></p>
     ${showExplain ? `<p class="explain">${esc(c.explain)}</p>` : ''}
     ${purpose ? `<p class="purpose">${isHead ? 'Purpose, as written: ' : ''}${esc(purpose)}</p>` : ''}
     ${body}
@@ -787,7 +841,7 @@ function voteBlock(v, mine, mode, isHead, seen) {
 }
 
 function crsHTML(g) {
-  const b = billInfo(g.bill);
+  const b = g.bv && billInfo(bkey(g.bv));
   if (!b || !b.summary || g.tier !== 0) return '';
   let sum = b.summary.trim();
   // CRS summaries often open by repeating the title; drop it so the line starts with what the bill does.
@@ -801,7 +855,7 @@ function crsHTML(g) {
 }
 // Shown when a vote appears under an issue other than its official policy area.
 function vehicleNote(g) {
-  const o = ov(g.bill);
+  const o = g.bv && ovFor(g.bv);
   const v = g.vs[0];
   if (!o || v.issue === S.view.i) return '';
   return `<p class="vehicle">${o.why ? esc(o.why) + ' ' : ''}Congress.gov files it under &ldquo;${esc(v.issue)}&rdquo;.${o.source ? ` <a href="${esc(o.source)}" target="_blank" rel="noopener">Source</a>` : ''}</p>`;
@@ -821,7 +875,7 @@ function groupHTML(g, mine, mode) {
   if (mode === 'mine') for (const v of rest) for (const m of mine) if (m.chamber === v.chamber && posOf(v, m.id) === '-') missedRest++;
   return `<article class="group">
     <h3 class="gt">${esc(g.title)}</h3>
-    ${g.bill && !isNomBill(g.vs[0]) ? `<p class="billno">${esc(billLabel(g.bill))}</p>` : ''}
+    ${g.bill && !isNomBill(g.vs[0]) ? `<p class="billno">${esc(billLabelV(g.bv))}</p>` : ''}
     ${vehicleNote(g)}
     ${crsHTML(g)}
     ${frontVotes.map((v) => voteBlock(v, mine, mode, true, null)).join('')}
@@ -1064,6 +1118,7 @@ function currentTakes() {
     ids = new Set();
     for (const v of issueVotes(i, ['senate', 'house'])) ids.add(v.id);
     for (const [vid, list] of S.byVote) for (const st of list) if (ids.has(vid)) ids.add(st.id);
+    for (const st of S.byIssue.get(i) || []) ids.add(st.id);
   }
   return Object.entries(S.takes).filter(([k]) => ids.has(k.split('~')[0]));
 }
@@ -1272,7 +1327,7 @@ function prefetch(s) {
     S.members = members; S.issues = issues; S.meta = meta; S.statements = statements;
     for (const m of members) S.byId.set(m.id, m);
     indexStatements();
-    $('#dataline').textContent = `Votes through ${fmtDate(meta.votesThrough.senate)} (Senate) and ${fmtDate(meta.votesThrough.house)} (House), 119th Congress. Source: Voteview. Bill summaries: Congressional Research Service via Congress.gov.`;
+    $('#dataline').textContent = `Votes through ${fmtDate(meta.votesThrough.senate)} (Senate) and ${fmtDate(meta.votesThrough.house)} (House), ${(meta.congresses && meta.congresses.length ? meta.congresses : [119]).map(ordinal).join(' and ')} Congress. Source: Voteview. Bill summaries: Congressional Research Service via Congress.gov.`;
     render();
     if (S.view.s) prefetch(S.view.s);
     S.zipAvailable = await zipProbe;
