@@ -32,7 +32,9 @@ try {
     await p.goto(BASE);
     await p.waitForSelector('.map .tile', T);
     await p.waitForTimeout(400);
-    check(!fs.existsSync(new URL('../site/data/search-interest.json', import.meta.url)) ? (await p.locator('[data-act="map-mode"]').count()) === 0 : true, 'no search data file: no Searches tab');
+    // Until scripts/trends.ts has run, the published file holds null (so the site never requests a missing file).
+    const published = fs.existsSync(new URL('../site/data/search-interest.json', import.meta.url)) ? JSON.parse(fs.readFileSync(new URL('../site/data/search-interest.json', import.meta.url), 'utf8')) : null;
+    check(!published ? (await p.locator('[data-act="map-mode"]').count()) === 0 : true, 'no search data yet: no Searches tab');
     check((await p.locator('.map .tile').count()) === 56 && (await p.locator('.map .tile svg').count()) === 0, 'plain map: 56 tiles (50 states, DC, 5 territories), no topic colors');
     const order = await p.evaluate(() => ['#zip', '.map', '#irows'].map((s) => document.querySelector(s).getBoundingClientRect().top));
     check(order[0] < order[1] && order[1] < order[2], 'home order: ZIP box, then the map, then the issue list');

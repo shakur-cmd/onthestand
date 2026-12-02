@@ -12,6 +12,8 @@ const current = new Set(members.filter((m) => m.current !== false).map((m) => m.
 type Vote = { id: string; date: string; pos: string; [k: string]: unknown };
 const record: Record<string, Record<string, { y: number; n: number; p: number; m: number; of: number }>> = {};
 const latest: Record<string, unknown> = {};
+// How many roll calls each chamber has held in the included Congresses, and the first date, for the home page's count.
+const rolls: Record<string, { n: number; since: string }> = {};
 for (const chamber of ["senate", "house"]) {
   const file: { members: string[]; votes: Vote[] } = await read(`votes-${chamber}.json`);
   const rows: Record<string, { y: number; n: number; p: number; m: number; of: number }> = {};
@@ -30,8 +32,9 @@ for (const chamber of ["senate", "house"]) {
   // Votes are in roll order; the last one is the newest. It keeps its own member order so its pos string reads as is.
   const v = file.votes[file.votes.length - 1];
   latest[chamber] = { members: file.members, vote: v };
+  rolls[chamber] = { n: file.votes.length, since: file.votes.map((x) => x.date).sort()[0] };
 }
 
-const out = { through: (await read("meta.json")).votesThrough, record, latest };
+const out = { through: (await read("meta.json")).votesThrough, rolls, record, latest };
 const bytes = await Bun.write(join(dir, "summary.json"), JSON.stringify(out) + "\n");
 console.log(`summary.json: ${bytes} bytes`);
