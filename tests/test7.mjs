@@ -79,7 +79,7 @@ try {
   check(popUrl === ossoff.contactForm, 'opens Ossoff\'s contact form: ' + popUrl);
   if (pop) await pop.close();
   const clip = await page.evaluate(() => navigator.clipboard.readText());
-  check(clip === `Thank you for voting ${word[oss]} on the Laken Riley Act (S. 5) on January 20, 2025.\n\n${OWN}\n\nThe vote: https://voteview.com/rollcall/RS1190007`, 'clipboard holds the opener, their words unedited, and the record link');
+  check(clip === `Thank you for voting ${word[oss]} on the Laken Riley Act (S. 5) on January 20, 2025.\n\n${OWN}\n\nThe vote: https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00007.htm`, 'clipboard holds the opener, their words unedited, and the record link');
 
   // "I sent it": saved on the device, survives a reload, and never claims "no answer".
   await sent.click();
@@ -98,7 +98,8 @@ try {
   check((await opener()) === `Why did you vote ${word[wil]} on the Laken Riley Act (S. 5) on January 22, 2025? I disagree with that vote.`, 'House prefill uses the House vote date: ' + (await opener()));
   const call = page.locator('#ask a[href="tel:' + williams.phone + '"]');
   check((await call.count()) === 1, 'call link dials ' + williams.phone);
-  check((await page.locator('#own').inputValue()) === OWN, 'their last sentence comes along as an editable draft');
+  // A sentence written about the Senate roll call does not carry into the House roll call (test8 covers same-vote carry).
+  check((await page.locator('#own').inputValue()) === '', 'a sentence about a different roll call does not carry over');
   await page.fill('#own', '');
   check((await call.getAttribute('aria-disabled')) === 'true', 'call link locked before their own words');
   check((await page.locator('#ask a[href^="' + williams.url + '"]').count()) >= 1, 'link to their site ' + williams.url);
@@ -122,7 +123,7 @@ try {
   const share = await page.locator('#sharetext').innerText();
   console.log(share.split('\n').map((l) => '    ' + l).join('\n'));
   check(share.includes(`I agree with Sen. Raphael G. Warnock (D-GA), who voted ${word[wpos]}`), 'share sentence names the member and the vote from the data');
-  check(/#.*t=/.test(share) && share.includes('voteview.com/rollcall/RS1190007'), 'share has the record link and the take link');
+  check(/#.*t=/.test(share) && share.includes('senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00007.htm'), 'share has the record link and the take link');
   check(!share.includes(OWN), 'share does not include a private message');
   check(!(await page.evaluate(() => localStorage.getItem('wts-a-asked') || '')).includes('W000790'), 'sharing does not mark the member as asked');
   await page.keyboard.press('Escape');

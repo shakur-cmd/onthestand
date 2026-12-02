@@ -38,6 +38,10 @@ try {
     await locked(disagree.replace(/ /g, ' '), 'prefill with nonbreaking spaces');
     await locked('1 2 3 4 5 6 7 8 9 10', 'ten standalone digits');
     await locked(disagree.split('?')[0] + '?', 'only the first sentence of the prefill');
+    await locked(disagree.split(' ').slice(1).join(' '), 'prefill without its first word');
+    await locked(disagree.replace('vote', 'v\u043Ete'), 'prefill with a Cyrillic letter inside "vote"');
+    await locked(disagree.replace('vote', 'vo\u200Bte'), 'prefill with a zero-width space inside "vote"');
+    await locked('neighbor '.repeat(8), 'one word typed eight times');
     await p.fill('#own', disagree);
     await p.locator('#ask [data-act="tone"][data-tone="agree"]').click();
     check(await send.isDisabled(), 'locked: disagree prefill pasted, then switched to agree');
@@ -104,7 +108,7 @@ try {
     await pop;
     const clip = await p.evaluate(() => navigator.clipboard.readText());
     check(clip.includes(typed), 'clipboard keeps their words exactly, spaces and all');
-    check(clip.startsWith(opener) && clip.includes('https://voteview.com/rollcall/RS1190007'), 'clipboard includes the official record link');
+    check(clip.startsWith(opener) && clip.includes('https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00007.htm'), 'clipboard includes the official Senate record link');
     await c.close();
     const nf = await context({ s: 'GA', d: 5, zip: '30303' });
     await nf.c.route('**/data/members.json', (r) => r.fulfill({ json: members.map((m) => (m.id === ossoff.id ? { ...m, contactForm: null } : m)) }));
@@ -119,6 +123,25 @@ try {
     const note = await nf.p.locator('#ask-note').innerText();
     check(/website/i.test(note) && /Contact/.test(note) && !/form that just opened/.test(note), 'no-form fallback says it opened their website: ' + note);
     await nf.c.close();
+  }
+  // 5. A draft only carries to another member on the same vote with the same take, and the Senate
+  //    done button fits a call as well as a message.
+  {
+    const { c, p } = await context({ s: 'GA', d: 5, zip: '30303' });
+    await p.goto(BASE + '#s=GA&d=5&i=Immigration');
+    await p.waitForSelector('article.bill', T);
+    await laken(p).locator('.vote.head .vote-row[data-m="O000174"] [data-act="ask"][data-tone="disagree"]').click();
+    await p.fill('#own', OWN);
+    check(/called/.test(await p.locator('#ask [data-act="sent"]').innerText()), 'Senate done button covers calling too');
+    await p.click('#ask [data-act="close-ask"]');
+    await laken(p).locator('.vote.head .vote-row[data-m="W000790"] [data-act="ask"][data-tone="disagree"]').click();
+    check((await p.inputValue('#own')) === OWN, 'draft carries to the other senator on the same vote and take');
+    await p.click('#ask [data-act="close-ask"]');
+    const other = p.locator('article.bill').filter({ hasNotText: /\bS\. 5\b/ }).locator('.vote-row[data-m="O000174"] [data-act="ask"]').first();
+    await other.click();
+    await p.waitForSelector('#ask[open]', T);
+    check((await p.inputValue('#own')) === '' && await p.locator('#ask [data-act="send"]').isDisabled(), 'a different vote starts empty and locked');
+    await c.close();
   }
 } catch (e) { fails++; console.log('EXCEPTION ' + e.message.split('\n')[0]); }
 check(!errors.length, 'no page errors ' + errors.join('; '));

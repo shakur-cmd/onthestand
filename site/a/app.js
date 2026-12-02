@@ -263,7 +263,12 @@ function billLabel(b) {
   const map = { HR: 'H.R.', S: 'S.', HJRES: 'H.J.Res.', SJRES: 'S.J.Res.', HRES: 'H.Res.', SRES: 'S.Res.', HCONRES: 'H.Con.Res.', SCONRES: 'S.Con.Res.', PN: 'Nomination PN' };
   return (map[m[1]] || m[1]) + ' ' + m[2];
 }
-const voteviewUrl = (v) => 'https://voteview.com/rollcall/R' + (v.chamber === 'senate' ? 'S' : 'H') + v.congress + String(v.roll).padStart(4, '0');
+// The chamber's own page for the vote. Clerks number votes per session, so this needs session and clerk roll.
+function recordUrl(v) {
+  if (!v.session || !v.clerkRoll) return 'https://voteview.com/rollcall/R' + (v.chamber === 'senate' ? 'S' : 'H') + v.congress + String(v.roll).padStart(4, '0');
+  if (v.chamber === 'senate') return `https://www.senate.gov/legislative/LIS/roll_call_votes/vote${v.congress}${v.session}/vote_${v.congress}_${v.session}_${String(v.clerkRoll).padStart(5, '0')}.htm`;
+  return `https://clerk.house.gov/Votes/${1787 + 2 * v.congress + v.session - 1}${v.clerkRoll}`;
+}
 
 // An amendment or motion carries its own stated purpose ("To prohibit ..."). Bill-level votes carry the bill's
 // long title instead, which can be stale shell-bill text, so those get the CRS summary rather than a purpose line.
@@ -493,7 +498,7 @@ function takeSentences(entries) {
       }
       if (!clauses.length) continue;
       const res = `${outcomeOf(v).verb} ${v.yea} to ${v.nay} in the ${v.chamber === 'senate' ? 'Senate' : 'House'} on ${fmtDate(v.date)}`;
-      out.push({ id, vote: true, text: `On ${phraseFor(v)}, which ${res}, ${clauses.join('; ')}.`, url: voteviewUrl(v) });
+      out.push({ id, vote: true, text: `On ${phraseFor(v)}, which ${res}, ${clauses.join('; ')}.`, url: recordUrl(v) });
       continue;
     }
     const st = S.statements.find((x) => x.id === id);
@@ -804,7 +809,7 @@ function statementsFor(v, mine) {
 
 function resultLine(v) {
   const ch = v.chamber === 'senate' ? 'Senate' : 'House';
-  return `<p class="t14 result">${ch}: ${esc(outcome(v))} on ${esc(fmtDate(v.date))}. <a href="${voteviewUrl(v)}" target="_blank" rel="noopener">Record</a></p>`;
+  return `<p class="t14 result">${ch}: ${esc(outcome(v))} on ${esc(fmtDate(v.date))}. <a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a></p>`;
 }
 // One vote inside a card. The head vote of each chamber shows big; folded votes are compact.
 function voteBlock(v, mine, mode, isHead, seen) {
@@ -915,7 +920,7 @@ function foldedVote(v, mine, mode) {
     <div class="vote sub">
       ${c.explain ? `<p class="t14">${esc(c.explain)}</p>` : ''}
       ${purposeOf(v) ? `<p class="t14">${esc(purposeOf(v))}</p>` : ''}
-      <p class="t14 result"><a href="${voteviewUrl(v)}" target="_blank" rel="noopener">Record</a></p>
+      <p class="t14 result"><a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a></p>
       ${mode === 'mine' ? mine.filter((m) => m.chamber === v.chamber).map((m) => voteRow(v, m, true)).join('') : tallyLine(v)}
     </div></details>`;
 }
@@ -1211,20 +1216,17 @@ function openerFor(a, tone = a.tone) {
   if (tone === 'agree') return `Thank you for voting ${w} on ${what} on ${when}.`;
   return `Why did you vote ${w} on ${what} on ${when}? I disagree with that vote.`;
 }
-// Their own words: eight words of at least two letters, after removing any copy of any opening line
-// (either tone, whole or sentence by sentence), ignoring spacing, case and punctuation.
-const plainWords = (s) => s.toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+// Their own words: at least 8 different words, and at least 4 that are not in any opening line, so a trimmed or
+// reworded copy of the opener, or one word repeated, stays locked. Hidden characters are removed and a word that
+// mixes alphabets (a Cyrillic letter inside "vote") does not count.
+const SCRIPTS = ['Latin', 'Cyrillic', 'Greek', 'Arabic', 'Hebrew', 'Han', 'Hiragana', 'Katakana', 'Hangul', 'Devanagari'].map((x) => new RegExp(`^\\p{Script=${x}}+$`, 'u'));
+const wordsOf = (s) => (s.normalize('NFKC').replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g, '').toLowerCase().match(/\p{L}+/gu) || [])
+  .filter((w) => w.length >= 2 && SCRIPTS.some((r) => r.test(w)));
 function ownOK(a) {
   const tones = a.tone === 'ballot' ? ['ballot'] : ['agree', 'disagree', 'missed'];
-  const pieces = new Set();
-  for (const t of tones) {
-    const op = openerFor(a, t);
-    pieces.add(plainWords(op));
-    for (const part of op.split(/(?<=[.?!])\s+/)) pieces.add(plainWords(part));
-  }
-  let text = ' ' + plainWords(a.own) + ' ';
-  for (const piece of [...pieces].filter(Boolean).sort((x, y) => y.length - x.length)) text = text.split(' ' + piece + ' ').join(' ');
-  return text.split(' ').filter((w) => (w.match(/\p{L}/gu) || []).length >= 2).length >= 8;
+  const opener = new Set(tones.flatMap((t) => wordsOf(openerFor(a, t))));
+  const words = new Set(wordsOf(a.own));
+  return words.size >= 8 && [...words].filter((w) => !opener.has(w)).length >= 4;
 }
 function whereFrom() {
   const { s, d, zip } = S.loc;
@@ -1257,7 +1259,7 @@ function askHTML() {
       <p class="t14">How does this affect you or ${esc(STATES[S.loc.s])}? We never change your words.</p>
       <textarea id="own" rows="3">${esc(a.own)}</textarea></div>
     ${foot}
-    <button type="button" class="btn" data-act="sent" disabled>${senate ? 'I sent it' : 'I called'}</button>
+    <button type="button" class="btn" data-act="sent" disabled>${senate ? 'I sent it or called' : 'I called'}</button>
     <p class="t14" id="ask-note" role="status"></p>
     ${a.tone === 'agree' || a.tone === 'disagree' ? '<p class="t14"><button type="button" class="link" data-act="share-take">Just share my take</button> No message to the member.</p>' : ''}`;
 }
@@ -1275,9 +1277,11 @@ function openAsk(e, m, tone) {
   if (!canAsk(m)) return;
   // A take is recorded only when the person picks one (I agree, I disagree), never by opening a sheet.
   if (tone === 'agree' || tone === 'disagree') setTake(takeKey(e, m), tone === 'agree' ? 'a' : 'd');
-  // Their last sentence comes along as a draft they can edit.
-  if (S.lastOwn == null) { try { S.lastOwn = sessionStorage.getItem('wts-a-draft') || ''; } catch { S.lastOwn = ''; } }
-  S.ask = { e, m, tone, own: S.lastOwn };
+  // Their sentence comes along as an editable draft only to another member on the same vote with the same take,
+  // so words written about one vote never unlock a message about another.
+  if (S.lastOwn == null) { try { S.lastOwn = JSON.parse(sessionStorage.getItem('wts-a-draft')) || {}; } catch { S.lastOwn = {}; } }
+  const d0 = S.lastOwn;
+  S.ask = { e, m, tone, own: d0.e === e && d0.tone === tone && typeof d0.own === 'string' ? d0.own : '' };
   $('#askbody').innerHTML = askHTML();
   updateLock();
   const d = $('#ask');
@@ -1298,7 +1302,7 @@ if (window.visualViewport) { visualViewport.addEventListener('resize', fitSheet)
 function messageText(a) {
   // Their words exactly as typed, then the official record of the vote.
   const v = a.tone === 'ballot' ? null : voteById(a.e);
-  return openerFor(a) + '\n\n' + a.own + (v ? '\n\nThe vote: ' + voteviewUrl(v) : '');
+  return openerFor(a) + '\n\n' + a.own + (v ? '\n\nThe vote: ' + recordUrl(v) : '');
 }
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {
@@ -1393,8 +1397,8 @@ document.addEventListener('input', (e) => {
     $('#irows').innerHTML = issueRows();
   } else if (id === 'own' && S.ask) {
     S.ask.own = e.target.value;
-    S.lastOwn = e.target.value;
-    try { sessionStorage.setItem('wts-a-draft', e.target.value); } catch { /* the draft just won't carry over */ }
+    S.lastOwn = { e: S.ask.e, tone: S.ask.tone, own: e.target.value };
+    try { sessionStorage.setItem('wts-a-draft', JSON.stringify(S.lastOwn)); } catch { /* the draft just won't carry over */ }
     S.ask.status = '';
     updateLock();
   }
@@ -1456,6 +1460,7 @@ document.addEventListener('click', async (e) => {
   else if (act === 'claim-loc') { saveLoc(S.view.s, S.view.d); go({ t: null }); }
   else if (act === 'tone' && S.ask) {
     S.ask.tone = b.dataset.tone;
+    if (S.lastOwn && S.lastOwn.e === S.ask.e) { S.lastOwn.tone = S.ask.tone; try { sessionStorage.setItem('wts-a-draft', JSON.stringify(S.lastOwn)); } catch { /* fine */ } }
     setTake(takeKey(S.ask.e, S.ask.m), S.ask.tone === 'agree' ? 'a' : 'd');
     const own = S.ask.own;
     $('#askbody').innerHTML = askHTML();
@@ -1469,7 +1474,7 @@ document.addEventListener('click', async (e) => {
     const copied = copyText(messageText(S.ask));
     window.open(m.contactForm || m.url, '_blank', 'noopener');
     const where = m.contactForm ? 'Paste it into the contact form that just opened' : 'We opened their website. Look for Contact and paste it there';
-    S.ask.status = (await copied) ? `Copied. ${where}, then come back and tap "I sent it".` : 'Could not copy. Select your message above and copy it by hand.';
+    S.ask.status = (await copied) ? `Copied. ${where}, then come back and tap "I sent it or called".` : 'Could not copy. Select your message above and copy it by hand.';
     $('#ask-note').textContent = S.ask.status;
   }
   else if (act === 'sent' && S.ask) {

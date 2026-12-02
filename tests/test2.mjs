@@ -103,7 +103,7 @@ try {
   await take(lr2.locator('.more-body [data-act="ask"][data-tone="disagree"]').first());
   const share = await shareText();
   console.log(share.split('\n').map((l) => '    ' + l).join('\n'));
-  check((share.match(/voteview\.com\/rollcall\/RS119\d{4}/g) || []).length === 2, 'each take links to its roll call');
+  check((share.match(/senate\.gov\/legislative\/LIS\/roll_call_votes\/vote119\d\/vote_119_\d_\d{5}\.htm/g) || []).length === 2, 'each take links to its roll call');
   check(/^My take on Immigration:\n- On /.test(share), 'share preview starts with the take');
   await page.locator('[data-act="open-share"]').first().click();
   check((await page.locator('#sharetext').evaluate((e) => e.scrollTop)) === 0, 'share preview scrolled to the top');

@@ -310,6 +310,8 @@ for (const chamber of chambers) {
       const { pos } = ballots.get(row.rollnumber)!;
       return {
         id: `${chamber[0]}${session}-${row.rollnumber}`, chamber, congress: session, roll: Number(row.rollnumber),
+        // Chamber clerks number votes per session; these build the link to the official record.
+        session: Number(row.session), clerkRoll: Number(row.clerk_rollnumber),
         date: row.date, question: row.vote_question, result: row.vote_result, desc: row.vote_desc || row.dtl_desc,
         bill, ...(info && key !== bill ? { billKey: key } : {}), billTitle: info?.record.title ?? null, issue, kind: kind(row.vote_question),
         yea: Number(row.yea_count), nay: Number(row.nay_count),
