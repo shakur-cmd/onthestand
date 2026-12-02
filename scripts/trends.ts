@@ -18,7 +18,8 @@ const definitions = [
   ["Military", "Armed Forces and National Security"],
 ] as const;
 const states = "AK AL AR AZ CA CO CT DC DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA RI SC SD TN TX UT VA VT WA WI WV WY".split(" ");
-const delay = 20_000;
+// Google rate-limits regional comparisons per IP; slow runs (TRENDS_DELAY_MS) get through where 20s did not.
+const delay = Number(process.env.TRENDS_DELAY_MS) || 20_000;
 const method = "US Google Web Search, all categories. Compared regional shares divided by the shared Education share in each batch and geography. Education = 100. Shares under 5 for the anchor or missing/nonpositive topic shares make a region low data. Top two within 5% of the top score are tied.";
 const path = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 
