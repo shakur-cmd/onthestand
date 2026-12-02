@@ -1217,10 +1217,11 @@ function openerFor(a, tone = a.tone) {
   return `Why did you vote ${w} on ${what} on ${when}? I disagree with that vote.`;
 }
 // Their own words: at least 8 different words, and at least 4 that are not in any opening line, so a trimmed or
-// reworded copy of the opener, or one word repeated, stays locked. Hidden characters are removed and a word that
-// mixes alphabets (a Cyrillic letter inside "vote") does not count.
+// reworded copy of the opener, or one word repeated, stays locked. Invisible characters (format and combining marks)
+// are removed so they cannot split opener words into "new" ones, and a word that mixes alphabets does not count.
+// This is a nudge against pasted form letters, not a wall: someone set on typing filler can always get past it.
 const SCRIPTS = ['Latin', 'Cyrillic', 'Greek', 'Arabic', 'Hebrew', 'Han', 'Hiragana', 'Katakana', 'Hangul', 'Devanagari'].map((x) => new RegExp(`^\\p{Script=${x}}+$`, 'u'));
-const wordsOf = (s) => (s.normalize('NFKC').replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g, '').toLowerCase().match(/\p{L}+/gu) || [])
+const wordsOf = (s) => (s.normalize('NFKC').replace(/[\p{Cf}\p{Mn}\p{Me}]/gu, '').toLowerCase().match(/\p{L}+/gu) || [])
   .filter((w) => w.length >= 2 && SCRIPTS.some((r) => r.test(w)));
 function ownOK(a) {
   const tones = a.tone === 'ballot' ? ['ballot'] : ['agree', 'disagree', 'missed'];
@@ -1271,7 +1272,7 @@ function updateLock() {
   const call = $('#call');
   if (call) call.setAttribute('aria-disabled', String(!ok));
   for (const e of document.querySelectorAll('#ask .echo')) e.innerHTML = ok ? esc(a.own) : '<span class="t14">[your sentence]</span>';
-  if (!a.status) $('#ask-note').textContent = ok ? `"${$('#ask [data-act="sent"]').textContent}" saves this on your device only.` : 'Unlocks after 8 words of your own. Offices discount identical messages.';
+  if (!a.status) $('#ask-note').textContent = ok ? `"${$('#ask [data-act="sent"]').textContent}" saves this on your device only.` : 'Unlocks after 8 different words of your own. Offices discount identical messages.';
 }
 function openAsk(e, m, tone) {
   if (!canAsk(m)) return;
@@ -1460,7 +1461,8 @@ document.addEventListener('click', async (e) => {
   else if (act === 'claim-loc') { saveLoc(S.view.s, S.view.d); go({ t: null }); }
   else if (act === 'tone' && S.ask) {
     S.ask.tone = b.dataset.tone;
-    if (S.lastOwn && S.lastOwn.e === S.ask.e) { S.lastOwn.tone = S.ask.tone; try { sessionStorage.setItem('wts-a-draft', JSON.stringify(S.lastOwn)); } catch { /* fine */ } }
+    // Only the words in this sheet move to the new take; an empty sheet leaves any saved draft where it was.
+    if (S.ask.own) { S.lastOwn = { e: S.ask.e, tone: S.ask.tone, own: S.ask.own }; try { sessionStorage.setItem('wts-a-draft', JSON.stringify(S.lastOwn)); } catch { /* fine */ } }
     setTake(takeKey(S.ask.e, S.ask.m), S.ask.tone === 'agree' ? 'a' : 'd');
     const own = S.ask.own;
     $('#askbody').innerHTML = askHTML();

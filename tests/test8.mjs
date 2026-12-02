@@ -42,6 +42,11 @@ try {
     await locked(disagree.replace('vote', 'v\u043Ete'), 'prefill with a Cyrillic letter inside "vote"');
     await locked(disagree.replace('vote', 'vo\u200Bte'), 'prefill with a zero-width space inside "vote"');
     await locked('neighbor '.repeat(8), 'one word typed eight times');
+    const splitEach = (ch) => disagree.replace(/\b(Why|did|you|vote|with|that)\b/g, (w) => w.slice(0, 2) + ch + w.slice(2));
+    await locked(splitEach('\u034F'), 'prefill with a combining grapheme joiner inside six words');
+    await locked(splitEach('\u202E'), 'prefill with a right-to-left override inside six words');
+    await p.fill('#own', '');
+    check(/different words/.test(await p.locator('#ask-note').innerText()), 'the hint says the words must be different');
     await p.fill('#own', disagree);
     await p.locator('#ask [data-act="tone"][data-tone="agree"]').click();
     check(await send.isDisabled(), 'locked: disagree prefill pasted, then switched to agree');
@@ -136,6 +141,15 @@ try {
     await p.click('#ask [data-act="close-ask"]');
     await laken(p).locator('.vote.head .vote-row[data-m="W000790"] [data-act="ask"][data-tone="disagree"]').click();
     check((await p.inputValue('#own')) === OWN, 'draft carries to the other senator on the same vote and take');
+    await p.click('#ask [data-act="close-ask"]');
+    // Flipping the take on an empty sheet must not relabel a saved draft for the other take.
+    await laken(p).locator('.vote.head .vote-row[data-m="W000790"] [data-act="ask"][data-tone="agree"]').click();
+    await p.click('#ask [data-act="tone"][data-tone="disagree"]');
+    await p.fill('#own', '');
+    await p.click('#ask [data-act="tone"][data-tone="agree"]');
+    await p.click('#ask [data-act="close-ask"]');
+    await laken(p).locator('.vote.head .vote-row[data-m="O000174"] [data-act="ask"][data-tone="agree"]').click();
+    check((await p.inputValue('#own')) === '' && await p.locator('#ask [data-act="send"]').isDisabled(), 'a disagree draft never shows up on an agree sheet');
     await p.click('#ask [data-act="close-ask"]');
     const other = p.locator('article.bill').filter({ hasNotText: /\bS\. 5\b/ }).locator('.vote-row[data-m="O000174"] [data-act="ask"]').first();
     await other.click();
