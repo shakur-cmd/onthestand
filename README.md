@@ -24,3 +24,7 @@ Vote files include current members and everyone with a Voteview record in that c
 - [United States Congress Legislators](https://unitedstates.github.io/congress-legislators/) supplies the current roster and [historical member names](https://unitedstates.github.io/congress-legislators/legislators-historical.json).
 - The [U.S. Census Bureau 119th Congressional District to 2020 ZCTA relationship file](https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_cd11920_zcta520_natl.txt) supplies ZIP overlaps for the 119th Congress, not the maps that take effect in 2027.
 - Statements are manually sourced. The builder does not create or modify `site/data/statements.json`.
+
+## Deploy
+
+`sh ~/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh site where-they-stand-f6dbe6 --unlisted` (Cloudflare Pages, unlisted). Live: https://where-they-stand-f6dbe6.pages.dev/a/

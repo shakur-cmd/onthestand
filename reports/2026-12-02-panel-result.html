@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where They Stand: panel result</title>
+<style>
+  :root {
+    --fg: var(--foreground, #1a1a1a); --mut: var(--muted-foreground, #666); --line: var(--border, #ddd);
+    --soft: var(--secondary, #f2f2f2); --warnbg: var(--warning-surface, #fff7e0); --warn: var(--warning, #e0a800);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: var(--foreground, #ececec); --mut: var(--muted-foreground, #a0a0a0); --line: var(--border, #3a3a3a);
+      --soft: var(--secondary, #262626); --warnbg: var(--warning-surface, #3a2f0c); --warn: var(--warning, #d9a200); }
+    body { background: var(--background, #161616); }
+  }
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; color: var(--fg); max-width: 760px; margin: 32px auto; padding: 0 20px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .meta { color: var(--mut); font-size: 14px; margin-bottom: 20px; }
+  .decisions { background: var(--warnbg); border-left: 4px solid var(--warn); padding: 12px 16px; margin-bottom: 20px; }
+  .decisions h2 { margin: 0 0 8px; font-size: 16px; text-transform: uppercase; letter-spacing: .04em; }
+  .decisions li { margin: 6px 0; }
+  .status { background: var(--soft); padding: 12px 16px; margin-bottom: 28px; }
+  .status h2 { margin: 0 0 8px; font-size: 16px; }
+  h2 { font-size: 18px; margin: 28px 0 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code { background: var(--soft); padding: 1px 4px; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Where They Stand: panel result</h1>
+<div class="meta">2026-12-02 · scope: vote tracker from the Schumer video question · status: awaiting your check</div>
+
+<div class="decisions">
+<h2>Your calls</h2>
+<ul>
+  <li><b>Public or unlisted?</b> It's unlisted now (noindex). Making it public is a one-line change, but then strangers will judge the statements coverage.</li>
+  <li><b>Personal tool or CodeMyVibe idea?</b> If it's an idea, I'll add it to the stages map.</li>
+  <li><b>Keeping it fresh.</b> The new Congress starts Jan 3, 2027, with new members and new districts in some states. The vote data rebuilds with one command, but statements are hand-collected. Should I schedule a monthly rebuild plus a statements pass?</li>
+</ul>
+</div>
+
+<div class="status">
+<h2>Done and proven</h2>
+<ul>
+  <li><b>Live:</b> <a href="https://where-they-stand-f6dbe6.pages.dev/a/">where-they-stand-f6dbe6.pages.dev/a/</a> (the winner). The other two drafts are at <code>/b/</code> and <code>/c/</code>.</li>
+  <li><b>Panel:</b> Codex (GPT-6.2 Sol), Fable 5.2 and Opus 5.5 each drove all three drafts at phone and desktop width. All three picked A. After 3 rounds of fixes, plus two narrow re-checks for Codex, all three said HAPPY: it beats the best alternative on all three of your jobs.</li>
+  <li><b>Data:</b> 938 Senate and 687 House roll calls (through Nov 20, 2026, from Voteview). Every vote's yes/no count matches the official total exactly. Three votes were spot-checked against senate.gov and clerk.house.gov.</li>
+  <li><b>Statements:</b> 144 hand-collected, each with a source link. The checker confirms every quote appears word for word in the saved source page. They cover the leader vote plus 13 roll calls across health care, funding, immigration, defense and nominations, with both parties on each.</li>
+  <li><b>Tests:</b> 4 Playwright suites (about 120 checks). Each fix's test was shown failing on the old code first.</li>
+</ul>
+</div>
+
+<h2>How it beats the alternatives (panel's verdict)</h2>
+<table>
+<tr><th>Your job</th><th>Best alternative</th><th>Why ours wins</th></tr>
+<tr><td>Pick an issue, see how they voted</td><td>MyRepTracker, Capitol Lens</td><td>Type a ZIP, then pick an issue, and all three of your members show on one screen with a plain "what it does" line. Procedure votes are explained, not hidden.</td></tr>
+<tr><td>Share what you think</td><td>IssueVoter</td><td>No account. One tap to agree or disagree, or vote yourself. You get a plain sentence plus a link that reopens your take for whoever you send it to.</td></tr>
+<tr><td>What they say or refuse to say</td><td>Drop Site whip count, Vote Smart</td><td>Recorded, said and dodged sit side by side for your own members. Warren "declined to say how she voted", Ossoff "abstained", and "undecided before the vote" is kept apart from a refusal.</td></tr>
+</table>
+
+<h2>What the panel caught along the way</h2>
+<ul>
+  <li><b>Accuracy:</b> a defeated resolution shown as "Passed". Tallies were missing senators who have since left office. The defense bill showed the wrong title, and the ACA vote was filed under "Congress".</li>
+  <li><b>Fairness:</b> ten senators who were only undecided before the leader vote had been counted as dodging. Outgoing senators were counted in a vote they couldn't take part in.</li>
+  <li><b>One panelist claim that didn't hold up:</b> that Pappas couldn't vote. No source said so, and the reviewer later withdrew it.</li>
+</ul>
+
+<h2>Known limits</h2>
+<ul>
+  <li>Statements cover 13 roll calls so far. Each issue page says honestly how many it has.</li>
+  <li>19 bills have no usable official summary, so none is shown.</li>
+  <li>ZIP lookup uses Census ZIP areas, which only approximate postal ZIPs.</li>
+  <li>The native share sheet wasn't tested on a real phone; only copy-to-clipboard ran headless.</li>
+</ul>
+
+<h2>Files</h2>
+<p>Repo: <a href="https://github.com/shakur-cmd/where-they-stand">github.com/shakur-cmd/where-they-stand</a>. <code>SPEC.md</code> holds your three jobs and the rules. <code>versions/round1-panel.md</code> has the first verdicts. <code>data/alternatives.md</code> is the competitor teardown. <code>data/statements-notes.md</code> shows the source behind each statement. Rebuild the data with <code>bun scripts/build-data.ts && bun scripts/check-data.ts</code>. Redeploy with <code>sh ~/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh site where-they-stand-f6dbe6 --unlisted</code>.</p>
+</body>
+</html>
