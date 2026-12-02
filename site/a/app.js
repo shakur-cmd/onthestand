@@ -14,7 +14,7 @@ const fmtDate = (d) => {
 };
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const scrollTo = (el) => { if (el) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); };
+const scrollToEl = (el) => { if (el) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); };
 // Source text arrives with entities, sometimes double-encoded ("&amp;#38;").
 const decoder = document.createElement('textarea');
 function dec(s) {
@@ -1078,7 +1078,7 @@ async function renderResults() {
   updateLock();
   fillCards();
   if (S.pendingJump) { const id = S.pendingJump; S.pendingJump = null; jumpTo(id); }
-  if (S.openBetween) { S.openBetween = false; const d = $('details.between'); if (d) { d.open = true; scrollTo(d); } }
+  if (S.openBetween) { S.openBetween = false; const d = $('details.between'); if (d) { d.open = true; scrollToEl(d); } }
 }
 
 function memberTable(mine, votes) {
@@ -1962,7 +1962,7 @@ async function jumpTo(id) {
     el = document.getElementById('vote-' + id);
   }
   if (el && el.tagName === 'DETAILS') el.open = true;
-  if (el) { scrollTo(el); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
+  if (el) { scrollToEl(el); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
 }
 
 // ---------- events ----------

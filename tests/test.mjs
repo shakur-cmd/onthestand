@@ -23,6 +23,9 @@ try {
   check(/Who represents you, and how did they vote\?/.test(await app()) && (await page.locator('[data-act="zip-go"]').innerText()) === 'Find my members', 'home: one question, ZIP field, one filled button');
   check((await page.title()) === 'On the Stand', 'site is named On the Stand');
   check((await page.locator('.map .tile').count()) === 56 && (await page.locator('#irows li').count()) === 10, 'home: tile map (50 states, DC, 5 territories) and the issue list below it');
+  // The app's own helpers must not shadow the browser's globals: a top-level `scrollTo` once did, so any other
+  // script's scrollTo(0, y) silently did nothing.
+  check(await page.evaluate(() => { scrollTo(0, 400); const y = scrollY; scrollTo(0, 0); return y > 0; }), 'window.scrollTo still scrolls the page');
 
   // No ZIP: tap a state on the map, say you live there, then add a district.
   await page.click('.tile[data-s="GA"]');
