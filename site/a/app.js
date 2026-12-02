@@ -445,9 +445,11 @@ const measureName = (v) => {
   return v.bill && !isNomBill(v) ? t + ' (' + billLabelV(v) + ')' : t;
 };
 // What a vote was, in plain words, for a sentence like "On <phrase>, which passed ...".
-function phraseFor(v) {
+// "the Laken Riley Act" in a message; share sentences keep the bare title.
+function phraseFor(v, article) {
   const c = v._c || classify(v);
-  const name = measureName(v);
+  const bare = measureName(v);
+  const name = article && /\b(Act|Resolution)\b/.test(bare) && !/^(the|a|an)\s/i.test(bare) ? 'the ' + bare : bare;
   const q = v.question || '';
   if (c.tier === 0) return isNomBill(v) ? 'the nomination of ' + name : name;
   if (c.tier === 2) return 'an amendment to ' + name;
@@ -626,7 +628,10 @@ function issueRows() {
   const main = S.issues.filter((x) => !LATER_ISSUES.has(x.name)).sort((a, b) => b.count - a.count);
   const later = S.issues.filter((x) => LATER_ISSUES.has(x.name));
   const all = S.allIssues || q;
-  const list = (all ? [...main, ...later] : main.slice(0, 8)).filter((x) => hit(alias(x.name), x.name));
+  // The 8 biggest, plus Health, which people look for by name even though it has fewer votes.
+  const top = main.slice(0, 8);
+  for (const name of ['Health']) { const x = main.find((y) => y.name === name); if (x && !top.includes(x)) top.push(x); }
+  const list = (all ? [...main, ...later] : top).filter((x) => hit(alias(x.name), x.name));
   return news + list.map(row).join('') + (q && !news && !list.length ? '<li><p class="t14">No issue matches that.</p></li>' : '');
 }
 function issuesHTML() {
@@ -696,7 +701,12 @@ function renderIssue(issue, chambers) {
   const groups = buildGroups(votes);
   const between = S.byIssue.get(issue) || [];
   const withStmt = votes.filter((v) => S.byVote.has(v.id)).length;
-  const shown = groups.slice(0, S.shown);
+  // Bills your members could vote on come first. The rest (before they took office, or votes not open
+  // to them) fold into one line so the page never opens on a dead end.
+  const could = (g) => mine.some((m) => g.vs.some((v) => v.chamber === m.chamber && posOf(v, m.id) !== '.'));
+  const live = mode === 'mine' ? groups.filter(could) : groups;
+  const dead = mode === 'mine' ? groups.filter((g) => !could(g)) : [];
+  const shown = live.slice(0, S.shown);
   const newest = groups.reduce((a, g) => (g.last > a ? g.last : a), '');
   const kind = issue === 'Nominations' ? 'nominations' : 'bills';
   const place = S.view.s ? ' ' + placeName(S.view.s, S.view.d) + '.' : '';
@@ -707,13 +717,17 @@ function renderIssue(issue, chambers) {
       <h1 class="t28" id="res-h">${esc(alias(issue))}${mode === 'all' ? ': everyone' : ''}</h1>
       <p class="t14">${groups.length} ${groups.length === 1 ? kind.replace(/s$/, '') : kind}, ${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}. Newest ${esc(fmtDate(newest))}.${mode === 'mine' ? esc(place) : ''}${alias(issue) !== issue ? ` Congress.gov policy area: ${esc(issue)}.` : ''}</p>
       ${shared && mode === 'mine' ? `<p class="t14">Members in this take: ${esc(mine.map(fullName).join(', '))}.${mineSaved ? ` <button type="button" class="link" data-act="use-mine">Show my own members</button>` : ''}</p>` : ''}
+      ${mode === 'mine' ? askGate(mine) : ''}
       ${mode === 'mine' && needsDistrict() ? `<p class="t14">Showing your senators. <button type="button" class="link" data-act="add-district">Add your district</button> to include your House member.</p>` : ''}
       ${mode === 'mine' && mine.length ? `${missedLine(mine, votes)}<details class="fold" data-key="totals"><summary>Totals</summary>${memberTable(mine, votes)}</details>` : ''}
       <p class="t14">Statements found for ${withStmt} of ${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}. <button type="button" class="link" data-act="how">How this works</button></p>
     </div>
     ${!votes.length ? '<p>No votes on this issue in the chambers shown.</p>' : ''}
     <div class="bills">${shown.map((g) => billCard(g, mine, mode)).join('')}</div>
-    ${groups.length > S.shown ? `<p class="after rule"><button type="button" class="link" data-act="more-bills">${groups.length - S.shown} more ${groups.length - S.shown === 1 ? kind.replace(/s$/, '') : kind}</button></p>` : ''}
+    ${live.length > S.shown ? `<p class="after rule"><button type="button" class="link" data-act="more-bills">${live.length - S.shown} more ${live.length - S.shown === 1 ? kind.replace(/s$/, '') : kind}</button></p>` : ''}
+    ${dead.length ? `<details class="fold before rule" data-key="before"><summary>${dead.length} ${dead.length === 1 ? kind.replace(/s$/, '') : kind} your members could not vote on</summary>
+      <p class="t14">They were not in office yet, or the vote was not open to them.</p><div class="before-body" data-g="${esc(dead.map((g) => g.key).join('|'))}"></div></details>` : ''}
+    ${mode === 'mine' && votes.length ? '<p class="soon t14"><b>Coming soon:</b> the public record for each vote. How many constituents asked, and whether each member answered.</p>' : ''}
     ${mode === 'mine' ? betweenHTML(between, mine) : ''}
     <p class="after rule">${mode === 'mine'
       ? `<button type="button" class="link" data-act="mode" data-m="all">See how everyone voted on ${esc(alias(issue))}</button>`
@@ -752,7 +766,8 @@ function voteRow(v, m, compact) {
   const btn = compact ? 'qbtn' : 'btn half';
   let act = '';
   if (S.asked[k]) act = askedLine(k, m);
-  else if (p === '-') act = `<div class="take"><button type="button" class="${btn}" data-act="ask" data-tone="missed" data-e="${esc(v.id)}" data-m="${esc(m.id)}" aria-pressed="${cur === 'd'}">Ask why they missed it</button></div>`;
+  else if (!canAsk(m.id)) act = '';
+  else if (p === '-') act = `<div class="take"><button type="button" class="${btn}" data-act="ask" data-tone="missed" data-e="${esc(v.id)}" data-m="${esc(m.id)}">Ask about the missed vote</button></div>`;
   else if (POS_WORD[p]) act = `<div class="take" role="group" aria-label="Your take on ${esc(fullName(m))}'s vote">
       <button type="button" class="${btn}" data-act="ask" data-tone="agree" data-e="${esc(v.id)}" data-m="${esc(m.id)}" aria-pressed="${cur === 'a'}">I agree</button>
       <button type="button" class="${btn}" data-act="ask" data-tone="disagree" data-e="${esc(v.id)}" data-m="${esc(m.id)}" aria-pressed="${cur === 'd'}">I disagree</button>
@@ -867,7 +882,6 @@ function billCard(g, mine, mode) {
       <summary>${rest.length} more ${rest.length === 1 ? 'vote' : 'votes'} on this: ${esc(summarizeKinds(rest))}${missedRest ? `. ${missedRest} missed by ${viewingShared() ? 'these members' : 'your members'}` : ''}</summary>
       <div class="more-body"></div>
     </details>` : ''}
-    ${mode === 'mine' && g.tier === 0 && !isNomBill(g.vs[0]) ? '<p class="soon t14"><b>Coming soon:</b> the public record for this vote. How many constituents asked, and whether each member answered.</p>' : ''}
     ${shareLinkFor(ids)}
   </article>`;
 }
@@ -887,8 +901,32 @@ function fillMore(det) {
   if (!g) return;
   const heads = new Set(chambers.map((ch) => g.head[ch] && g.head[ch].id));
   const rest = g.vs.filter((v) => !heads.has(v.id) && !S.byVote.has(v.id)).sort(byImportance);
-  const seen = new Set();
-  body.innerHTML = rest.map((v) => voteBlock(v, mine, mode, false, seen)).join('');
+  body.innerHTML = rest.map((v) => foldedVote(v, mine, mode)).join('');
+  body.dataset.filled = '1';
+}
+// A folded vote is one plain row: what it was, the result, and your members' votes in words.
+// Its explanation and buttons appear only when the row is opened.
+const SHORT_POS = { Y: 'yes', N: 'no', P: 'present', '-': 'missed' };
+function foldedVote(v, mine, mode) {
+  const c = v._c || classify(v);
+  const who = mine.filter((m) => m.chamber === v.chamber && SHORT_POS[posOf(v, m.id)]);
+  const words = mode === 'mine' ? who.map((m) => `${esc(m.last)} ${SHORT_POS[posOf(v, m.id)]}`).join(', ') : '';
+  return `<details class="vrow" id="vote-${esc(v.id)}" data-key="v:${esc(v.id)}"><summary><span><b>${esc(c.label)}</b> <span class="t14">${v.chamber === 'senate' ? 'Senate' : 'House'}, ${esc(outcome(v))}, ${esc(fmtDate(v.date))}</span>${words ? `<br>${words}` : ''}</span></summary>
+    <div class="vote sub">
+      ${c.explain ? `<p class="t14">${esc(c.explain)}</p>` : ''}
+      ${purposeOf(v) ? `<p class="t14">${esc(purposeOf(v))}</p>` : ''}
+      <p class="t14 result"><a href="${voteviewUrl(v)}" target="_blank" rel="noopener">Record</a></p>
+      ${mode === 'mine' ? mine.filter((m) => m.chamber === v.chamber).map((m) => voteRow(v, m, true)).join('') : tallyLine(v)}
+    </div></details>`;
+}
+// Bills your members could not vote on: title and result lines only.
+function fillBefore(det) {
+  const body = det.querySelector('.before-body');
+  if (!body || body.dataset.filled) return;
+  const keys = new Set(body.dataset.g.split('|'));
+  const chambers = [...new Set(myMembers().map((m) => m.chamber))];
+  const groups = buildGroups(issueVotes(S.view.i, chambers).filter((v) => keys.has(groupKey(v))));
+  body.innerHTML = groups.map((g) => `<div class="plainbill"><p><b>${esc(g.title)}</b></p>${chambers.map((ch) => g.head[ch]).filter(Boolean).map(resultLine).join('')}</div>`).join('');
   body.dataset.filled = '1';
 }
 
@@ -1006,20 +1044,23 @@ function personCard(p, opts = {}) {
   const c = CAT[p.cat];
   const cls = DODGE_CATS.has(p.cat) ? 'dodge' : p.cat === 'none' ? 'none' : 'said';
   const note = p.note ? `<div class="pst"><p class="stmt-s">${esc(p.note.text)}</p><p class="src t14">Source: <a href="${esc(p.note.url)}" target="_blank" rel="noopener">${esc(p.note.outlet)}</a>, published ${esc(fmtDate(p.note.date))}</p></div>` : '';
+  // A statement's own label shows only when it adds to the category ("Declined to say" is not repeated).
   const body = p.list.length || note
-    ? note + p.list.map((st) => `<div class="pst">${st.type !== 'said' && kindOf(st).word !== c.label ? `<p class="pk t14">${esc(kindOf(st).word)}</p>` : ''}${stmtBody(st)}</div>`).join('')
-    : `<p class="t14">We have not found anything ${esc(who.m ? who.m.last : p.name)} said about how they voted. That is not proof of silence; it is what we have collected so far.</p>`;
-  // Your own members who would not say, or said nothing we found, can be asked directly.
+    ? note + p.list.map((st) => `<div class="pst">${st.type !== 'said' && !c.label.startsWith(kindOf(st).word) ? `<p class="pk t14">${esc(kindOf(st).word)}</p>` : ''}${stmtBody(st)}</div>`).join('')
+    : `<p class="t14">We have not found anything ${esc(who.m ? who.m.last : p.name)} said about this vote. That is not proof of silence; it is what we have collected so far.</p>`;
+  const head = `<p class="stmt-h"><span class="kind cat"><span class="sw ${c.cls}" aria-hidden="true"></span> ${esc(c.label)}</span> ${esc(who.name)} <span class="t14">${esc(who.tag)}</span></p>`;
+  if (!opts.mine) return `<div class="stmt pcard ${cls}">${head}${body}</div>`;
+  // Your own members: one line each with the action right under it; what they said is one tap away.
   let ask = '';
-  if (opts.mine && who.m && ['declined', 'wouldnt', 'none'].includes(p.cat)) {
+  if (who.m && canAsk(who.m.id) && ['declined', 'wouldnt', 'none'].includes(p.cat)) {
     const k = takeKey(opts.ev.key, who.m.id);
-    ask = S.asked[k] ? askedLine(k, who.m) : `<div class="take"><button type="button" class="btn half" data-act="ask" data-tone="ballot" data-e="${esc(opts.ev.key)}" data-m="${esc(who.m.id)}">Ask how they voted</button></div>`;
+    ask = S.asked[k] ? askedLine(k, who.m) : `<div class="take"><button type="button" class="btn half" data-act="ask" data-tone="ballot" data-e="${esc(opts.ev.key)}" data-m="${esc(who.m.id)}">Ask about this vote</button></div>`;
   }
+  const n = p.list.length + (p.note ? 1 : 0);
   return `<div class="stmt pcard ${cls}">
-    <p class="stmt-h"><span class="kind cat"><span class="sw ${c.cls}" aria-hidden="true"></span> ${esc(c.label)}</span> ${esc(who.name)} <span class="t14">${esc(who.tag)}</span></p>
-    ${body}
+    ${head}
     ${ask}
-    ${opts.mine && who.m && p.list.length ? stmtReact(p.list[0], who.m) : ''}
+    ${n ? `<details class="fold small" data-key="said:${esc(opts.ev.key)}:${esc(p.key)}"><summary>Statements and sources (${n})</summary>${body}${who.m && p.list.length ? stmtReact(p.list[0], who.m) : ''}</details>` : body}
   </div>`;
 }
 function sideTally(ev, people) {
@@ -1080,7 +1121,7 @@ function renderEvent(ev) {
       <h1 class="t28" id="res-h">${esc(ev.title)}</h1>
       <p class="t14">${esc(fmtDate(ev.date))}. Secret ballot, so there is no official record of who voted how. What each senator said publicly, with sources.</p>
     </div>
-    ${mine.length ? `<p class="subh">${viewingShared() ? 'Members in this take' : 'Your members'}</p><div class="evmine">${mineHTML}${incomingHTML}</div>` : ''}
+    ${mine.length ? `<p class="subh">${viewingShared() ? 'Members in this take' : 'Your members'}</p>${askGate(mine)}<div class="evmine">${mineHTML}${incomingHTML}</div>` : ''}
     ${sideTally(ev, people)}
     <p class="after rule">${mode === 'mine' ? '<button type="button" class="link" data-act="mode" data-m="all">See every senator in the caucus, with sources</button>' : `<button type="button" class="link" data-act="mode" data-m="mine">Back to ${viewingShared() ? 'the members in this take' : 'your members'}</button>`}</p>
     ${all}`;
@@ -1139,75 +1180,125 @@ function openShare() {
 // ---------- the ask sheet ----------
 const shortName = (m) => title(m) + ' ' + m.last;
 const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
-function openerFor(a) {
-  if (a.tone === 'ballot') {
+// Asking and calling are only ever for the reader's own members, from the place they chose themselves,
+// never from the place in a link someone sent them.
+function ownMembers() {
+  const l = S.loc;
+  if (!l || !STATES[l.s]) return [];
+  const out = senatorsOf(l.s);
+  const r = repOf(l.s, l.d);
+  if (r) out.push(r);
+  return out;
+}
+const canAsk = (id) => ownMembers().some((m) => m.id === id);
+function askGate(mine) {
+  if (!mine.length || mine.every((m) => canAsk(m.id))) return '';
+  const claim = `<button type="button" class="link" data-act="claim-loc">I live here</button>`;
+  if (!S.loc) return `<p class="t14">To ask these members about a vote, tell us this is where you live. ${claim}</p>`;
+  // A shared take already offers "Show my own members" in its header.
+  return `<p class="t14">You can ask only your own members (${esc(placeName(S.loc.s, S.loc.d))}). ${viewingShared() ? '' : '<button type="button" class="link" data-act="use-mine">Show my members</button> or '}${claim}</p>`;
+}
+function openerFor(a, tone = a.tone) {
+  if (tone === 'ballot') {
     const ev = S.events.find((e) => e.key === a.e);
     return `How did you vote in the ${ev.title.replace(/\s*\([^)]*\)\s*$/, '')} on ${longDate(ev.date)}? It was a secret ballot, so I am asking you directly.`;
   }
   const v = voteById(a.e);
-  const p = posOf(v, a.m);
-  const what = phraseFor(v);
+  const what = phraseFor(v, true);
   const when = longDate(v.date);
-  if (a.tone === 'missed') return `Why did you miss the vote on ${what} on ${when}?`;
-  const w = { Y: 'yes', N: 'no', P: 'present' }[p];
-  if (a.tone === 'agree') return `Thank you for voting ${w} on ${what} on ${when}.`;
+  if (tone === 'missed') return `Why did you miss the vote on ${what} on ${when}?`;
+  const w = { Y: 'yes', N: 'no', P: 'present' }[posOf(v, a.m)];
+  if (tone === 'agree') return `Thank you for voting ${w} on ${what} on ${when}.`;
   return `Why did you vote ${w} on ${what} on ${when}? I disagree with that vote.`;
 }
-// Their own words: at least eight, not counting any copy of the opening line. Offices discount identical text.
-const wordCount = (s) => (s.match(/[A-Za-z0-9][A-Za-z0-9'’-]*/g) || []).length;
-const ownOK = (own, opener) => wordCount(own.split(opener).join(' ')) >= 8;
+// Their own words: eight words of at least two letters, after removing any copy of any opening line
+// (either tone, whole or sentence by sentence), ignoring spacing, case and punctuation.
+const plainWords = (s) => s.toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function ownOK(a) {
+  const tones = a.tone === 'ballot' ? ['ballot'] : ['agree', 'disagree', 'missed'];
+  const pieces = new Set();
+  for (const t of tones) {
+    const op = openerFor(a, t);
+    pieces.add(plainWords(op));
+    for (const part of op.split(/(?<=[.?!])\s+/)) pieces.add(plainWords(part));
+  }
+  let text = ' ' + plainWords(a.own) + ' ';
+  for (const piece of [...pieces].filter(Boolean).sort((x, y) => y.length - x.length)) text = text.split(' ' + piece + ' ').join(' ');
+  return text.split(' ').filter((w) => (w.match(/\p{L}/gu) || []).length >= 2).length >= 8;
+}
 function whereFrom() {
-  const { s, d } = S.view;
-  if (S.loc && S.loc.zip && S.loc.s === s && S.loc.d === d) return 'in ZIP ' + S.loc.zip;
+  const { s, d, zip } = S.loc;
+  if (zip) return 'in ZIP ' + zip;
   return 'in ' + (repOf(s, d) && houseOf(s).length > 1 ? `${STATES[s]}'s ${ordinal(d)} District` : STATES[s]);
 }
+const scriptHTML = (op) => `<div class="script"><p class="t14">Your call script</p><p>Hi, I am a constituent ${esc(whereFrom())}. ${esc(op)} <span class="echo"></span></p></div>`;
 function askHTML() {
   const a = S.ask;
   const m = S.byId.get(a.m);
   const op = openerFor(a);
-  const title = a.tone === 'agree' ? `Thank ${shortName(m)}` : a.tone === 'ballot' ? `Ask ${shortName(m)} how they voted` : `Ask ${shortName(m)} why`;
+  const title = a.tone === 'agree' ? `Thank ${shortName(m)}` : a.tone === 'ballot' ? `Ask ${shortName(m)} about this vote` : `Ask ${shortName(m)} why`;
   const senate = m.chamber === 'senate';
   const site = m.contactForm || m.url;
-  const channel = senate
-    ? `<button type="button" class="btn fill" data-act="send" disabled>Copy and open ${esc(shortName(m))}'s ${m.contactForm ? 'form' : 'website'}</button>
-       <p class="t14">Opens ${esc(hostOf(site))}, ${m.contactForm ? "the senator's official contact form. Paste your message there." : "the senator's website. Find its contact page and paste your message there."} You send it yourself, so the office can see it is from a constituent.</p>`
-    : `<div class="script"><p class="t14">Your call script</p><p>Hi, I am a constituent ${esc(whereFrom())}. ${esc(op)} <span id="echo"></span></p></div>
-       <a class="btn fill" id="call" href="tel:${esc(m.phone)}" aria-disabled="true">Call ${esc(m.phone)}</a>
-       <p class="t14">${esc(shortName(m))}'s Washington office. Or write to them at <a href="${esc(site)}" target="_blank" rel="noopener">${esc(hostOf(site))}</a>, which checks your address.</p>`;
   const tones = a.tone === 'agree' || a.tone === 'disagree'
     ? `<div class="seg" role="group" aria-label="Your take"><button type="button" data-act="tone" data-tone="agree" aria-pressed="${a.tone === 'agree'}">I agree</button><button type="button" data-act="tone" data-tone="disagree" aria-pressed="${a.tone === 'disagree'}">I disagree</button></div>` : '';
+  // The main button sits in a sticky footer so the on-screen keyboard cannot hide it.
+  const foot = senate
+    ? `<div class="sheet-foot"><button type="button" class="btn fill" data-act="send" disabled>Copy and open ${esc(shortName(m))}'s ${m.contactForm ? 'form' : 'website'}</button></div>
+       <p class="t14">Opens ${esc(hostOf(site))}${m.contactForm ? '' : ', their website'}. Paste your message there and send it yourself.</p>
+       <details class="fold small" data-key="orcall"><summary>Or call ${esc(m.phone)}</summary>${scriptHTML(op)}
+         <a class="btn" id="call" href="tel:${esc(m.phone)}" aria-disabled="true">Call ${esc(m.phone)}</a></details>`
+    : `${scriptHTML(op)}
+       <div class="sheet-foot"><a class="btn fill" id="call" href="tel:${esc(m.phone)}" aria-disabled="true">Call ${esc(m.phone)}</a></div>
+       <p class="t14">Their Washington office. Or write at <a href="${esc(site)}" target="_blank" rel="noopener">${esc(hostOf(site))}</a>.</p>`;
   return `<div class="sheet-top"><h2 class="t20" id="ask-h">${esc(title)}</h2><button type="button" class="link" data-act="close-ask">Close</button></div>
     ${tones}
     <div><p class="t14">Your message starts with the vote</p><p class="opener">${esc(op)}</p></div>
     <div><label for="own">Now add your own sentence</label>
-      <p class="t14">Required. How does this affect you, your family or ${esc(STATES[S.view.s] || 'your area')}? We never write or rewrite it for you.</p>
+      <p class="t14">How does this affect you or ${esc(STATES[S.loc.s])}? We never change your words.</p>
       <textarea id="own" rows="3">${esc(a.own)}</textarea></div>
-    ${channel}
+    ${foot}
     <button type="button" class="btn" data-act="sent" disabled>${senate ? 'I sent it' : 'I called'}</button>
     <p class="t14" id="ask-note" role="status"></p>
-    ${a.tone !== 'ballot' ? '<p class="t14"><button type="button" class="link" data-act="share-take">Just share my take</button> No message to the member.</p>' : ''}`;
+    ${a.tone === 'agree' || a.tone === 'disagree' ? '<p class="t14"><button type="button" class="link" data-act="share-take">Just share my take</button> No message to the member.</p>' : ''}`;
 }
 function updateLock() {
   const a = S.ask;
   if (!a) return;
-  const ok = ownOK(a.own, openerFor(a));
+  const ok = ownOK(a);
   for (const b of document.querySelectorAll('#ask [data-act="send"], #ask [data-act="sent"]')) b.disabled = !ok;
   const call = $('#call');
   if (call) call.setAttribute('aria-disabled', String(!ok));
-  const echo = $('#echo');
-  if (echo) echo.innerHTML = ok ? esc(a.own.trim()) : '<span class="t14">[your sentence]</span>';
-  if (!a.status) $('#ask-note').textContent = ok ? `Tapping "${$('#ask [data-act="sent"]').textContent}" saves this on your device only.` : 'The buttons unlock once you add your own words. Offices discount identical messages.';
+  for (const e of document.querySelectorAll('#ask .echo')) e.innerHTML = ok ? esc(a.own) : '<span class="t14">[your sentence]</span>';
+  if (!a.status) $('#ask-note').textContent = ok ? `"${$('#ask [data-act="sent"]').textContent}" saves this on your device only.` : 'Unlocks after 8 words of your own. Offices discount identical messages.';
 }
 function openAsk(e, m, tone) {
-  S.ask = { e, m, tone, own: '' };
-  const k = takeKey(e, m);
-  if (tone === 'agree' || tone === 'disagree') setTake(k, tone === 'agree' ? 'a' : 'd');
-  if (tone === 'missed') setTake(k, 'd');
+  if (!canAsk(m)) return;
+  // A take is recorded only when the person picks one (I agree, I disagree), never by opening a sheet.
+  if (tone === 'agree' || tone === 'disagree') setTake(takeKey(e, m), tone === 'agree' ? 'a' : 'd');
+  // Their last sentence comes along as a draft they can edit.
+  if (S.lastOwn == null) { try { S.lastOwn = sessionStorage.getItem('wts-a-draft') || ''; } catch { S.lastOwn = ''; } }
+  S.ask = { e, m, tone, own: S.lastOwn };
   $('#askbody').innerHTML = askHTML();
   updateLock();
   const d = $('#ask');
   if (d.showModal) d.showModal(); else d.setAttribute('open', '');
-  $('#askbody').scrollTop = 0;
+  d.scrollTop = 0;
+  fitSheet();
+}
+// Keep the sheet inside the visible area when the on-screen keyboard opens.
+function fitSheet() {
+  const d = $('#ask');
+  const vv = window.visualViewport;
+  // Phones only: on wider screens the sheet is a centered dialog.
+  if (!d.open || !vv || window.innerWidth >= 700) return;
+  d.style.maxHeight = Math.round(vv.height * 0.92) + 'px';
+  d.style.marginBottom = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + 'px';
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', fitSheet); visualViewport.addEventListener('scroll', fitSheet); }
+function messageText(a) {
+  // Their words exactly as typed, then the official record of the vote.
+  const v = a.tone === 'ballot' ? null : voteById(a.e);
+  return openerFor(a) + '\n\n' + a.own + (v ? '\n\nThe vote: ' + voteviewUrl(v) : '');
 }
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {
@@ -1261,11 +1352,13 @@ async function redraw() {
   const open = [...document.querySelectorAll('#app details[data-key][open]')].map((d) => d.dataset.key);
   const y = window.scrollY;
   await renderResults();
-  for (const d of document.querySelectorAll('#app details[data-key]')) if (open.includes(d.dataset.key)) { d.open = true; fillDetails(d); }
+  // Folded rows live inside folded sections, so reopen in passes: outer sections fill, then their rows.
+  for (let pass = 0; pass < 3; pass++) for (const d of document.querySelectorAll('#app details[data-key]')) if (!d.open && open.includes(d.dataset.key)) { d.open = true; fillDetails(d); }
   window.scrollTo(0, y);
 }
 function fillDetails(t) {
   if (t.matches('details.more')) fillMore(t);
+  if (t.matches('details.before')) fillBefore(t);
   if (t.matches('details.names')) fillNames(t);
 }
 
@@ -1300,6 +1393,8 @@ document.addEventListener('input', (e) => {
     $('#irows').innerHTML = issueRows();
   } else if (id === 'own' && S.ask) {
     S.ask.own = e.target.value;
+    S.lastOwn = e.target.value;
+    try { sessionStorage.setItem('wts-a-draft', e.target.value); } catch { /* the draft just won't carry over */ }
     S.ask.status = '';
     updateLock();
   }
@@ -1307,6 +1402,8 @@ document.addEventListener('input', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.id === 'zip') lookupZip(e.target.value.replace(/\D/g, ''));
 });
+// While typing, keep the box clear of the sticky button below it.
+document.addEventListener('focusin', (e) => { if (e.target.id === 'own') setTimeout(() => e.target.scrollIntoView({ block: 'nearest' }), 50); });
 document.addEventListener('toggle', (e) => { if (e.target.open && e.target.matches && e.target.matches('details')) fillDetails(e.target); }, true);
 
 document.addEventListener('click', async (e) => {
@@ -1347,6 +1444,7 @@ document.addEventListener('click', async (e) => {
       if (det) { det.open = true; fillMore(det); }
       el = document.getElementById('vote-' + id);
     }
+    if (el && el.tagName === 'DETAILS') el.open = true;
     if (el) { scrollTo(el); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
   }
   else if (act === 'react') {
@@ -1355,6 +1453,7 @@ document.addEventListener('click', async (e) => {
     redraw();
   }
   else if (act === 'ask') openAsk(b.dataset.e, b.dataset.m, b.dataset.tone);
+  else if (act === 'claim-loc') { saveLoc(S.view.s, S.view.d); go({ t: null }); }
   else if (act === 'tone' && S.ask) {
     S.ask.tone = b.dataset.tone;
     setTake(takeKey(S.ask.e, S.ask.m), S.ask.tone === 'agree' ? 'a' : 'd');
@@ -1366,11 +1465,11 @@ document.addEventListener('click', async (e) => {
   else if (act === 'close-ask') $('#ask').close();
   else if (act === 'send' && S.ask) {
     const m = S.byId.get(S.ask.m);
-    const text = openerFor(S.ask) + '\n\n' + S.ask.own.trim();
-    // Start the copy inside the tap, then open the form, so neither is blocked by the browser.
-    const copied = copyText(text);
+    // Start the copy inside the tap, then open the page, so neither is blocked by the browser.
+    const copied = copyText(messageText(S.ask));
     window.open(m.contactForm || m.url, '_blank', 'noopener');
-    S.ask.status = (await copied) ? 'Copied. Paste it into the form that just opened, then come back and tap "I sent it".' : 'Could not copy. Select your message above and copy it by hand.';
+    const where = m.contactForm ? 'Paste it into the contact form that just opened' : 'We opened their website. Look for Contact and paste it there';
+    S.ask.status = (await copied) ? `Copied. ${where}, then come back and tap "I sent it".` : 'Could not copy. Select your message above and copy it by hand.';
     $('#ask-note').textContent = S.ask.status;
   }
   else if (act === 'sent' && S.ask) {

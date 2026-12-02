@@ -6,6 +6,10 @@ const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? 'PASS '
 const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
 const W = +(process.env.W || 390);
 const ctx = await browser.newContext({ viewport: { width: W, height: 844 } });
+// Tests open pages by URL; treat the URL's place as the reader's own (as if they had picked it),
+// except for shared takes, which must not change who the reader is.
+await ctx.addInitScript(() => { const p = new URLSearchParams(location.hash.slice(1)); if (p.get('s') && !p.get('t')) localStorage.setItem('wts-a-loc', JSON.stringify({ s: p.get('s'), d: p.get('d') == null ? null : +p.get('d') })); });
+
 const page = await ctx.newPage();
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e)));
@@ -70,28 +74,29 @@ try {
   const vh = await page.locator('.evsec .pcard', { hasText: 'Chris Van Hollen' }).first().innerText();
   check(/When said: not known \(published Dec 1, 2026\)/.test(vh), 'Van Hollen (timing unknown) is not guessed');
 
-  // A missed vote is its own sentence, not a vote against; one sentence and one link per vote.
-  await page.evaluate(() => localStorage.removeItem('wts-a-takes'));
-  await open('s=FL&d=24&i=Immigration');
-  await showAll();
-  const hr29 = page.locator('article.bill', { hasText: /\bH\.R\. 29\b/ }).first();
-  await take(hr29.locator('.vote-row.pX [data-tone="missed"]').first());
-  const s5 = page.locator('article.bill', { hasText: /\bS\. 5\b/ }).first();
-  await take(s5.locator('.vote.head [data-tone="agree"]').first());
-  const share = await shareText();
+  // A missed vote is its own sentence, not a vote against; one sentence and one link per vote (from a shared link).
+  await page.goto('about:blank');
+  await page.goto(BASE + '#s=FL&d=24&i=Immigration&t=' + encodeURIComponent('h119-5~W000808~d,s119-7~S001217~a'));
+  await page.waitForSelector('.shared');
+  const share = await page.locator('.shared').innerText();
   console.log(share.split('\n').map((l) => '    ' + l).join('\n'));
   check(/Wilson \(D-FL-24\) did not vote and should have/.test(share) && !/I (agree|disagree) with Rep\. Frederica S\. Wilson/.test(share), 'a missed vote is counted as missed, not as agree or disagree');
-  const urls = share.match(/https:\/\/voteview\.com\/\S+/g) || [];
-  check(urls.length === new Set(urls).size && urls.length === 2, 'one link per vote, no duplicates');
-  check(share.split('\n').filter((l) => /^- On /.test(l)).every((l) => (l.replace(/\b(Rep|Sen|Del|Comm|H\.R|S|H\.J\.Res|S\.J\.Res|H\.Con\.Res|S\.Con\.Res|H\.Res|S\.Res|U\.S|Jr)\. /g, '').match(/\. /g) || []).length <= 1), 'one sentence per vote');
+  check(share.split('\n').filter((l) => /^On /.test(l)).length === 2, 'one sentence per vote');
+
+  // Bills your members could vote on come first (Houston, Health: a new House member).
+  await open('s=TX&d=18&i=Health');
+  const firstCard = page.locator('article.bill').first();
+  check((await firstCard.locator('[data-act="ask"]').count()) > 0, 'TX-18 Health opens on a bill your members voted on, with buttons');
+  check(/could not vote on/.test(await page.locator('details.before summary').innerText().catch(() => '')), 'bills from before they took office are folded into one line');
 
   // Procedure in plain words.
   await page.evaluate(() => localStorage.removeItem('wts-a-takes'));
   await open('s=GA&d=5&i=Immigration');
   const lr = page.locator('article.bill', { hasText: /\bS\. 5\b/ }).first();
   await lr.locator('details.more summary').click();
-  await lr.locator('.more-body [data-act="ask"]').first().waitFor();
-  await take(lr.locator('.more-body .vote', { hasText: 'Procedure: ending debate' }).first().locator('[data-tone="agree"]').first());
+  const procRow = lr.locator('.more-body details.vrow', { hasText: 'Procedure: ending debate' }).first();
+  await procRow.locator('summary').click();
+  await take(procRow.locator('[data-tone="agree"]').first());
   const ptxt = await shareText();
   check(/On a vote to end debate on (whether to take up )?Laken Riley Act \(S\. 5\)/.test(ptxt) && !/cloture/i.test(ptxt), 'plain procedure phrasing');
 

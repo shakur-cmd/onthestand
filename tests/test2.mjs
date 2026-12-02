@@ -10,6 +10,10 @@ const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? 'PASS '
 const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
 const W = +(process.env.W || 390);
 const ctx = await browser.newContext({ viewport: { width: W, height: 844 } });
+// Tests open pages by URL; treat the URL's place as the reader's own (as if they had picked it),
+// except for shared takes, which must not change who the reader is.
+await ctx.addInitScript(() => { const p = new URLSearchParams(location.hash.slice(1)); if (p.get('s') && !p.get('t')) localStorage.setItem('wts-a-loc', JSON.stringify({ s: p.get('s'), d: p.get('d') == null ? null : +p.get('d') })); });
+
 await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
 const page = await ctx.newPage();
 page.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) errors.push(m.text()); });
@@ -93,6 +97,7 @@ try {
   const lr2 = card(/\bS\. 5\b/);
   await take(lr2.locator('.vote.head .vote-row[data-m="O000174"] [data-tone="agree"]'));
   await lr2.locator('details.more summary').click();
+  await lr2.locator('.more-body details.vrow summary').first().click();
   await lr2.locator('.more-body [data-act="ask"]').first().waitFor();
   check((await lr2.locator('.more-body [data-act="ask"]').count()) > 0, 'agree and disagree on folded votes too');
   await take(lr2.locator('.more-body [data-act="ask"][data-tone="disagree"]').first());
@@ -117,7 +122,7 @@ try {
 
   // Leader vote.
   await open('s=GA&d=5&i=x%3Asenate-democratic-leader-election-secret-ballot', '.sidetally');
-  check(/Abstained \((his|their) office said so publicly\)/.test(await app()), 'Ossoff: abstained, office said so publicly');
+  check(/Abstained \((his|their) office said so publicly\)/.test(await page.locator('.evmine').evaluate((e) => e.textContent)), 'Ossoff: abstained, office said so publicly');
   await open('s=MA&d=7&i=x%3Asenate-democratic-leader-election-secret-ballot&v=all', '.evsec');
   const lall = await app();
   check(/before the vote/.test(lall) && /after the vote/.test(lall), 'statements say before or after the vote');

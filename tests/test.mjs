@@ -40,7 +40,7 @@ try {
 
   // State 2: plain rows, search, the leader election under "In the news", all 33.
   const rows = await page.locator('#irows li').count();
-  check(rows === 9 && /In the news/.test(await page.locator('#irows li').first().innerText()), 'news row then the 8 biggest issues (' + rows + ' rows)');
+  check(rows === 10 && /In the news/.test(await page.locator('#irows li').first().innerText()) && (await page.locator('#irows [data-i="Health"]').count()) === 1, 'news row, the 8 biggest issues, and Health (' + rows + ' rows)');
   await page.fill('#isearch', 'immig');
   check((await page.locator('#irows li').count()) === 1, 'search narrows the list');
   await page.fill('#isearch', '');
@@ -69,8 +69,11 @@ try {
 
   // Procedure votes are folded and explained.
   await laken.locator('details.more summary').click();
-  await laken.locator('.more-body .vote').first().waitFor();
-  check(/ending debate|starting debate|Amendment/i.test(await laken.locator('.more-body').innerText()), 'procedural votes explained in plain words');
+  await laken.locator('.more-body details.vrow').first().waitFor();
+  check(/ending debate|starting debate|Amendment/i.test(await laken.locator('.more-body').innerText()), 'folded votes listed in plain words');
+  check((await laken.locator('.more-body [data-act="ask"]:visible').count()) === 0, 'folded votes are plain rows: no buttons until a row is opened');
+  await laken.locator('.more-body details.vrow summary').first().click();
+  check(/A vote|A proposed|change/i.test(await laken.locator('.more-body details.vrow').first().innerText()) && (await laken.locator('.more-body details.vrow').first().locator('[data-act="ask"]:visible').count()) > 0, 'opening a row explains it and shows its buttons');
 
   // A take on two members, then share.
   for (const [m, tone] of [['O000174', 'agree'], ['W000788', 'disagree']]) {
@@ -118,7 +121,7 @@ try {
   check(/House members do not vote in this/.test(ev), 'House member explained as not voting');
   await page.goto(BASE + '#s=MA&d=7&i=x%3Asenate-democratic-leader-election-secret-ballot');
   await page.waitForSelector('.sidetally');
-  const ma = await app();
+  const ma = await page.locator('#app').evaluate((e) => e.textContent);
   check(/Declined to say/.test(ma) && /Warren/.test(ma) && /Gazette/.test(ma), 'Warren declined shown with source for MA');
   check((await page.locator('.stmt .src a').count()) >= 2, 'each statement shows a source link');
   await page.click('[data-act="mode"][data-m="all"]');
