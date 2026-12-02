@@ -23,6 +23,39 @@ function dec(s) {
   return s;
 }
 
+// A one-line note at the bottom of the screen ("Link copied"), read out by screen readers.
+function toast(msg) {
+  const t = $('#toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(S.toastT);
+  S.toastT = setTimeout(() => t.classList.remove('on'), 2800);
+}
+// One tap: the phone's share sheet where there is one, otherwise the text and link are copied.
+async function quickShare({ title, text, url }) {
+  if (navigator.share) {
+    try { await navigator.share({ title, text, url }); return; } catch (err) { if (err && err.name === 'AbortError') return; }
+  }
+  const ok = await copyText(text + ' ' + url);
+  toast(ok ? 'Copied. Paste it anywhere.' : 'Could not copy here. Try the share buttons on a vote instead.');
+}
+const SHARE_ICON = '<path d="M8 10V2.5M5 5.2L8 2.2l3 3M4 7.5H3v6h10v-6h-1"/>';
+const themeNow = () => document.documentElement.dataset.theme || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+function themeLabel() { const b = $('#themebtn'); if (b) b.setAttribute('aria-label', themeNow() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); }
+function toggleTheme(btn) {
+  const next = themeNow() === 'dark' ? 'light' : 'dark';
+  const apply = () => { document.documentElement.dataset.theme = next; try { localStorage.setItem('wts-a-theme', next); } catch { /* the choice lasts this visit only */ } themeLabel(); };
+  if (!document.startViewTransition || reduceMotion()) { apply(); return; }
+  // The new theme wipes in as a circle from the switch itself.
+  const r = btn.getBoundingClientRect();
+  const root = document.documentElement;
+  root.style.setProperty('--tx', r.left + r.width / 2 + 'px');
+  root.style.setProperty('--ty', r.top + r.height / 2 + 'px');
+  root.classList.add('themeswap');
+  document.startViewTransition(apply).finished.finally(() => root.classList.remove('themeswap'));
+}
+
 const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming', DC: 'District of Columbia', PR: 'Puerto Rico', GU: 'Guam', VI: 'U.S. Virgin Islands', AS: 'American Samoa', MP: 'Northern Mariana Islands' };
 const DELEGATE = new Set(['DC', 'PR', 'GU', 'VI', 'AS', 'MP']);
 const PARTY = { D: 'Democrat', R: 'Republican', I: 'Independent' };
@@ -488,7 +521,15 @@ function askedLine(k, m) {
   const a = S.asked[k];
   if (!a) return '';
   // Only what the person told us they did. Whether the office answered is not known here, so it is never claimed.
-  return `<p class="asked">${a.tone === 'agree' ? 'You thanked' : 'You asked'} ${esc(fullName(m))} on ${esc(fmtDate(a.date))}. Saved on this device.</p>`;
+  return `<div class="askedrow"><p class="asked">${a.tone === 'agree' ? 'You thanked' : 'You asked'} ${esc(fullName(m))} on ${esc(fmtDate(a.date))}. Saved on this device.</p>
+    <button type="button" class="link" data-act="share-asked" data-k="${esc(k)}">${svg(SHARE_ICON, 15)}${a.tone === 'agree' ? 'Share that you thanked them' : 'Share that you asked'}</button></div>`;
+}
+// The ask button, the open message, or the line saying you already asked: one place decides which.
+function askAction(e, m, tone, label, cls = 'btn') {
+  const k = takeKey(e, m.id);
+  if (S.asked[k]) return askedLine(k, m);
+  if (S.ask && S.ask.e === e && S.ask.m === m.id) return askPanelHTML();
+  return `<button type="button" class="${cls}" data-act="ask" data-tone="${tone}" data-e="${esc(e)}" data-m="${esc(m.id)}">${esc(label)}</button>`;
 }
 
 const measureName = (v) => {
@@ -518,9 +559,43 @@ function phraseFor(v, article) {
   return 'a procedural vote on ' + name;
 }
 // One sentence and one link per vote (or per statement).
+// A shared ask is "q", the kind of question, and the date asked: "qw20261202". Only the question we wrote goes in the
+// link, rebuilt here from the public record, never the asker's own words.
+const TONE_CODE = { agree: 'a', disagree: 'd', missed: 'm', why: 'w', ballot: 'b', confirm: 'c', abstain: 'n', stand: 's' };
+const CODE_TONE = Object.fromEntries(Object.entries(TONE_CODE).map(([t, c]) => [c, t]));
+const Q_RE = /^q[admwbcns]\d{8}$/;
+const isVoteId = (id) => /^[sh]\d/.test(id);
+const issueBySlug = (sl) => (S.issues.find((x) => slug(x.name) === sl) || {}).name || null;
+// Could this question have been asked of this member? Anything else in a link is dropped.
+function askable(e, id, tone) {
+  const m = S.byId.get(id);
+  if (!m || !tone) return false;
+  if (e.startsWith('i:')) return tone === 'stand' && !!issueBySlug(e.slice(2));
+  if (e.startsWith('x:')) {
+    const ev = S.events.find((x) => x.key === e);
+    if (!ev) return false;
+    if (tone === 'stand') return !!(EVENT_FACTS[ev.key.slice(2)] || {}).stand;
+    const p = eventPeople(ev).get(id);
+    return !!p && eventTone(p, m) === tone;
+  }
+  const v = voteById(e);
+  if (!v || isChoice(v) || v.chamber !== m.chamber) return false;
+  const p = posOf(v, id);
+  return tone === 'missed' ? p === '-' : ['Y', 'N', 'P'].includes(p) && ['agree', 'disagree', 'why'].includes(tone);
+}
+function askSentence(id, who, val) {
+  const tone = CODE_TONE[val[1]];
+  if (!askable(id, who, tone)) return null;
+  const m = S.byId.get(who);
+  const date = val.slice(2, 6) + '-' + val.slice(6, 8) + '-' + val.slice(8, 10);
+  const v = isVoteId(id) ? voteById(id) : null;
+  return { id, vote: !!v, ask: true, text: `Someone says they ${tone === 'agree' ? 'thanked' : 'asked'} ${fullName(m)} (${tag(m)}) on ${fmtDate(date)}: "${openerFor({ e: id, m: who, tone })}"`, url: v ? recordUrl(v) : null };
+}
 function takeSentences(entries) {
   const byEvent = new Map();
+  const asks = [];
   for (const [k, val] of entries) {
+    if (val[0] === 'q') { const [id, who] = k.split('~'); const x = askSentence(id, who, val); if (x) asks.push(x); continue; }
     const [id, who] = k.split('~');
     if (!byEvent.has(id)) byEvent.set(id, []);
     byEvent.get(id).push([who, val]);
@@ -570,7 +645,7 @@ function takeSentences(entries) {
       out.push({ id, vote: false, text, url: st.source.url });
     }
   }
-  return out;
+  return [...asks, ...out];
 }
 
 // ---------- routing ----------
@@ -591,6 +666,7 @@ function readHash() {
   S.view.mode = p.get('v') === 'all' ? 'all' : 'mine';
   S.view.t = p.get('t');
   S.view.p = ['members', 'issues', 'news', 'how'].includes(p.get('p')) ? p.get('p') : null;
+  S.view.at = p.get('at');
 }
 function hashFor(over = {}) {
   const v = { ...S.view, ...over };
@@ -601,10 +677,12 @@ function hashFor(over = {}) {
   if (v.mode === 'all') p.set('v', 'all');
   if (v.t) p.set('t', v.t);
   if (v.p && !v.i) p.set('p', v.p);
+  if (v.at && v.i) p.set('at', v.at);
   return '#' + p.toString();
 }
 function go(over) {
-  const h = hashFor(over);
+  // A link to one vote (at=) opens it once; moving anywhere else drops it.
+  const h = hashFor({ at: null, ...over });
   if (h === location.hash) render(); else location.hash = h;
 }
 function saveLoc(s, d, zip) { S.loc = { s, d, ...(zip ? { zip } : {}) }; store.set('wts-a-loc', S.loc); }
@@ -668,24 +746,45 @@ function rollsHTML() {
   const r = S.summary && S.summary.rolls;
   if (!r) return '<span class="rolls wait" aria-hidden="true">Congress has held 000 Senate and 000 House roll call votes since January 2025.</span>';
   const since = new Date((r.senate.since < r.house.since ? r.senate.since : r.house.since) + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  return `<span class="rolls">Congress has held ${r.senate.n.toLocaleString('en-US')} Senate and ${r.house.n.toLocaleString('en-US')} House roll call votes since ${esc(since)}.</span>`;
+  const num = (n) => `<span class="num" data-n="${n}" style="min-width:${String(n.toLocaleString('en-US')).length}ch">${n.toLocaleString('en-US')}</span>`;
+  return `<span class="rolls">Congress has held ${num(r.senate.n)} Senate and ${num(r.house.n)} House roll call votes since ${esc(since)}.</span>`;
 }
+// The roll call counts run up from zero once, the first time the home page shows them.
+function countUp() {
+  if (S.counted) return;
+  const els = [...document.querySelectorAll('.rolls .num[data-n]')];
+  if (!els.length) return;
+  S.counted = true;
+  if (reduceMotion()) return;
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / 1200);
+    const e = 1 - Math.pow(1 - k, 3);
+    for (const el of els) el.textContent = Math.round(+el.dataset.n * e).toLocaleString('en-US');
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const teaserHTML = () => (S.events[0] ? `<p class="teaser"><a href="#i=${encodeURIComponent(S.events[0].key)}" data-act="pick-issue" data-i="${esc(S.events[0].key)}"><span class="livedot" aria-hidden="true"></span>In the news: ${esc((EVENT_FACTS[S.events[0].key.slice(2)] || {}).teaser || S.events[0].title)}</a></p>` : '');
 function homeHTML() {
   if (S.view.s && S.districtStep) return districtPicker();
   const located = S.view.s && !S.editingWhere;
   if (!located) {
-    const intro = S.view.i ? `<p>Pick where you live to see how your members voted on <b>${esc(issueName(S.view.i))}</b>. <button type="button" class="link" data-act="mode" data-m="all">Or see everyone</button></p>` : '';
+    const ev = S.view.i && S.view.i.startsWith('x:');
+    const intro = S.view.i ? `<p>Pick where you live to ${ev ? 'see what your senators said about' : 'see how your members voted on'} <b>${esc(issueName(S.view.i))}</b>${ev ? ', and to ask them' : ''}. <button type="button" class="link" data-act="mode" data-m="all">Or see everyone</button></p>` : '';
     return `<section class="hero"><h1 class="h1"><span>They work for you.</span> <span>Hold them to it.</span></h1>
       <p class="lede">${rollsHTML()} See how your members voted on the issues you care about, then tell them what you want next, with their vote attached.</p>${intro}
       ${zipFormHTML()}
-      ${S.loc && S.editingWhere ? `<p><button type="button" class="link" data-act="done-where">Keep ${esc(placeName(S.loc.s, S.loc.d))}</button></p>` : ''}</section>
+      ${S.loc && S.editingWhere ? `<p><button type="button" class="link" data-act="done-where">Keep ${esc(placeName(S.loc.s, S.loc.d))}</button></p>` : ''}
+      ${S.view.i || S.editingWhere ? '' : teaserHTML()}</section>
       <section class="mapsec" id="mapsec" data-title="Or pick your state">${mapHTML('Or pick your state')}</section>
-      ${S.view.i ? '' : `<section class="issec">${issuesBlock(true, false)}</section>`}`;
+      ${S.view.i ? '' : `${featureHTML()}<section class="issec">${issuesBlock(true, false)}</section>`}`;
   }
   const s = S.view.s;
   return `${locLine()}
     ${needsDistrict() ? `<p class="t14">Showing your senators. <button type="button" class="link" data-act="add-district">Add your district</button> to include your House member.</p>` : ''}
     ${DELEGATE.has(s) ? `<p class="t14">${esc(STATES[s])} has no senators, and its delegate can vote only on some House votes.</p>` : ''}
+    ${featureHTML()}
     <h1 class="h1">Issues Congress voted on</h1>
     ${issuesBlock(false, false)}
     <section class="mapsec" id="mapsec" data-title="Other states">${mapHTML('Other states')}</section>`;
@@ -759,7 +858,8 @@ const MAP_C = {"AL":[672,432],"AK":[102,523],"AZ":[208,382],"CO":[332,290],"FL":
 function shapesHTML(cls) {
   const U = S.usmap;
   if (!U) return '';
-  return Object.keys(U.states).map((s) => `<path class="st ${cls(s)}" d="${U.states[s].d}" data-act="tile" data-s="${s}"/>`).join('')
+  // --d is how far east the state sits, so the first drawing sweeps across the country.
+  return Object.keys(U.states).map((s) => `<path class="st ${cls(s)}" d="${U.states[s].d}" data-act="tile" data-s="${s}" style="--d:${(U.states[s].c[0] / 975).toFixed(2)}"/>`).join('')
     + `<path class="borders" d="${U.borders}"/>`
     + NE_OVALS.map((s, i) => `<line class="leader" x1="${U.states[s].c[0]}" y1="${U.states[s].c[1]}" x2="${NE_X - 26}" y2="${NE_Y0 + NE_STEP * i}"/>`).join('');
 }
@@ -775,6 +875,8 @@ function ensureMap() {
       const search = !!S.interest && S.mapMode === 'search';
       if (search) redrawMapKeepingFocus();
       else svgEl.innerHTML = shapesHTML((s) => [s === own ? 'on' : '', S.preview === s ? 'sel' : ''].filter(Boolean).join(' '));
+      const drawn = $('.map .shapes');
+      if (drawn && !reduceMotion()) { drawn.classList.add('intro'); setTimeout(() => drawn.classList.remove('intro'), 1600); }
     }
   }).catch(() => {
     // No shapes: the labels still work where they are, and the list opens as the plain way in.
@@ -818,7 +920,7 @@ function mapHTML(title) {
   // keyboards and screen readers: one sits unseen at each state's center, and small states get an oval of their own.
   // The label buttons and ovals work on their own, placed from MAP_C; the shapes are drawn under them when
   // us-map.json arrives, without touching the buttons, so focus stays where it was.
-  const tiles = `<div class="usa"><div class="land"><svg class="shapes" viewBox="0 0 975 610" aria-hidden="true">${shapesHTML(cls)}</svg>
+  const tiles = `<div class="usa"><div class="maptip" id="maptip" aria-hidden="true"></div><div class="land"><svg class="shapes" viewBox="0 0 975 610" aria-hidden="true">${shapesHTML(cls)}</svg>
       ${land.map((s) => btn(s, 'lbl', `left:${pct(MAP_C[s][0], 975)};top:${pct(MAP_C[s][1], 610)}`)).join('')}</div>
       <div class="ne">${NE_OVALS.map((s, i) => btn(s, 'so', `--x:${pct(NE_X, 975)};--y:${pct(NE_Y0 + NE_STEP * i, 610)}`)).join('')}</div></div>
     <div class="terr">${TERR_OVALS.map((s) => btn(s, 'so', '')).join('')}</div>`;
@@ -854,6 +956,13 @@ function mapHTML(title) {
     ${S.preview ? previewHTML(S.preview, search ? info(S.preview) : null, sub) : ''}
     ${extra}
     ${list}`;
+}
+// The card that follows the pointer over the map: the state, its senators and its House seats.
+function tipHTML(s) {
+  const sens = senatorsOf(s);
+  const hs = houseOf(s);
+  const own = S.loc && S.loc.s === s;
+  return `<b>${esc(STATES[s])}</b>${sens.length ? `<span>${esc(sens.map((m) => m.last + ' (' + m.party + ')').join(', '))}</span>` : ''}<span>${DELEGATE.has(s) ? 'A House delegate' : plural(hs.length, 'House seat', 'House seats')}${own ? '. Where you live' : ''}</span>`;
 }
 function previewHTML(s, x, mapSub) {
   const sub = mapSub === 'standout' ? 'Stands out' : 'Most searched';
@@ -1175,6 +1284,7 @@ async function renderResults() {
     const ev = S.events.find((e) => e.key === i);
     el.innerHTML = ev ? renderEvent(ev) : `<p>That topic is not in our data. <button type="button" class="link" data-act="edit-issue">Pick another issue</button></p>`;
     updateLock();
+    toAnchor();
     return;
   }
   if (!S.issues.some((x) => x.name === i)) { el.innerHTML = `<p>"${esc(i)}" is not an issue in our data. <button type="button" class="link" data-act="edit-issue">Pick another issue</button></p>`; return; }
@@ -1196,6 +1306,8 @@ async function renderResults() {
   updateLock();
   fillCards();
   if (S.pendingJump) { const id = S.pendingJump; S.pendingJump = null; jumpTo(id); }
+  else if (S.view.at && S.atDone !== location.hash) { S.atDone = location.hash; jumpTo(S.view.at); }
+  toAnchor();
   if (S.openBetween) { S.openBetween = false; const d = $('details.between'); if (d) { d.open = true; scrollToEl(d); } }
 }
 
@@ -1247,6 +1359,7 @@ function renderIssue(issue, chambers) {
       <p class="t14">${groups.length} ${groups.length === 1 ? kind.replace(/s$/, '') : kind}, ${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}. Newest ${esc(fmtDate(newest))}.${mode === 'mine' ? esc(place) : ''}${alias(issue) !== issue ? ` Congress.gov policy area: ${esc(issue)}.` : ''}</p>
       ${shared && mode === 'mine' ? `<p class="t14">Members in this take: ${esc(mine.map(fullName).join(', '))}.${mineSaved ? ` <button type="button" class="link" data-act="use-mine">Show my own members</button>` : ''}</p>` : ''}
       ${mode === 'mine' ? askGate(mine) : ''}
+      ${mode === 'mine' && standable(issue, mine) ? `<p><button type="button" class="link jumplink" data-act="to-anchor" data-a="onrecord">Ask ${mine.filter((m) => canAsk(m.id)).length > 1 ? 'them' : esc(shortName(mine.find((m) => canAsk(m.id))))} where they stand on ${esc(issueWords(issue))}</button></p>` : ''}
       ${mode === 'mine' && needsDistrict() ? `<p class="t14">Showing your senators. <button type="button" class="link" data-act="add-district">Add your district</button> to include your House member.</p>` : ''}
       ${mode === 'mine' && mine.length ? `${missedLine(mine, votes)}<details class="fold" data-key="totals"><summary>Totals</summary>${memberTable(mine, votes)}</details>` : ''}
       <p class="t14">Statements found for ${withStmt} of ${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}. <button type="button" class="link" data-act="how">How this works</button></p>
@@ -1258,9 +1371,24 @@ function renderIssue(issue, chambers) {
     ${dead.length ? `<details class="fold before rule" data-key="before"><summary>${dead.length} ${dead.length === 1 ? kind.replace(/s$/, '') : kind} your members could not vote on</summary>
       <p class="t14">They were not in office yet, or the vote was not open to them.</p><div class="before-body" data-g="${esc(dead.map((g) => g.key).join('|'))}"></div></details>` : ''}
     ${mode === 'mine' ? betweenHTML(between, mine) : ''}
+    ${mode === 'mine' ? standHTML(issue, mine) : ''}
     <p class="after rule">${mode === 'mine'
       ? `<button type="button" class="link" data-act="mode" data-m="all">See how everyone voted on ${esc(alias(issue))}</button>`
       : (S.view.s ? `<button type="button" class="link" data-act="mode" data-m="mine">Back to ${shared ? 'the members in this take' : 'your members'}</button>` : `<button type="button" class="link" data-act="edit-where">See your own members</button>`)}</p>`;
+}
+
+// An issue in everyday words, inside a sentence: "where do you stand on budget, taxes and spending?"
+const issueWords = (i) => { const a = alias(i); return /^(Congress|Native)/.test(a) ? a : a[0].toLowerCase() + a.slice(1); };
+const standable = (issue, mine) => !LATER_ISSUES.has(issue) && mine.some((m) => canAsk(m.id));
+// Not about one vote: ask your own members where they stand on the whole issue, so it is on the record.
+function standHTML(issue, mine) {
+  if (!standable(issue, mine)) return '';
+  const own = mine.filter((m) => canAsk(m.id));
+  const e = 'i:' + slug(issue);
+  return `<section class="onrecord" id="onrecord" tabindex="-1"><h2 class="t20">Get them on the record</h2>
+    <p>Not about one vote? Ask ${own.length > 1 ? 'your members' : esc(shortName(own[0]))} where they stand on ${esc(issueWords(issue))}. You add a line in your own words and send it yourself.</p>
+    ${own.map((m) => `<div class="askrow"><p class="who">${esc(fullName(m))} <span class="t14">${esc(tag(m))}</span></p>${askAction(e, m, 'stand', 'Ask ' + shortName(m) + ' where they stand')}</div>`).join('')}
+  </section>`;
 }
 
 // "Said between votes": what members said on this issue when no vote was happening. Closed by default,
@@ -1315,6 +1443,8 @@ function voteRow(v, m, compact) {
     </div>`;
     if (S.asked[k]) act += askedLine(k, m);
     if (cur && !open) act += `<p class="t14"><button type="button" class="link" data-act="take" data-tone="${cur === 'a' ? 'agree' : 'disagree'}" ${ids}>${canAsk(m.id) && !S.asked[k] ? 'Your message and share card' : 'Your share card'}</button></p>`;
+    // Not sure yet, or just want it on the record: a question with no take attached.
+    else if (!cur && !open && !S.asked[k] && canAsk(m.id)) act += `<p><button type="button" class="link askwhy" data-act="ask" data-tone="why" ${ids}>Just ask why, no take</button></p>`;
   }
   return `<div class="vote-row p${p === '-' ? 'X' : p === '.' ? 'O' : p}${compact ? ' compact' : ''}" data-m="${esc(m.id)}" data-v="${esc(v.id)}">
     <p class="who">${esc(fullName(m))} <span class="t14">${esc(tag(m))}</span></p>
@@ -1349,7 +1479,7 @@ function statementsFor(v, mine) {
 
 function resultLine(v) {
   const ch = v.chamber === 'senate' ? 'Senate' : 'House';
-  return `<p class="t14 result">${ch}: ${esc(outcome(v))} on ${esc(fmtDate(v.date))}. <a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a></p>`;
+  return `<p class="t14 result"><span>${ch}: ${esc(outcome(v))} on ${esc(fmtDate(v.date))}.</span> <a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a><button type="button" class="link sharelink" data-act="share-vote" data-v="${esc(v.id)}" aria-label="Share this vote">${svg(SHARE_ICON, 15)}Share</button></p>`;
 }
 // One vote inside a card. The head vote of each chamber shows big; folded votes are compact.
 function voteBlock(v, mine, mode, isHead, seen) {
@@ -1525,6 +1655,52 @@ function fillNames(det) {
   body.dataset.filled = '1';
 }
 
+// ---------- the story we lead with ----------
+// Hand-checked facts for an event off the record, each from a source we opened (data/statements-notes.md).
+const EVENT_FACTS = {
+  'senate-democratic-leader-election-secret-ballot': {
+    teaser: 'did your senators back Schumer?',
+    head: 'Schumer won the secret vote for Senate Democratic leader, <em>38 to 12</em>. Where did your senators stand?',
+    url: 'https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/',
+    outlet: 'The Washington Post',
+    standLead: 'Senate Democrats chose Chuck Schumer as their leader on December 1, 2026.',
+    stand: 'Senator Schumer leading Senate Democrats',
+  },
+};
+// The newest vote off the record, with where the caucus stood and, once we know where you live, your own senators.
+function featureHTML() {
+  const ev = S.events[0];
+  if (!ev) return '';
+  const f = EVENT_FACTS[ev.key.slice(2)] || {};
+  const people = eventPeople(ev);
+  const counts = {};
+  for (const p of people.values()) counts[p.cat] = (counts[p.cat] || 0) + 1;
+  // Three groups, not the page's ten: the two sides people named, and everyone who did not say (or we have not found).
+  const sides = CATS.filter(([k]) => k === 'Schumer' || k === 'Van Hollen').filter(([k]) => counts[k]);
+  const named = sides.reduce((a, [k]) => a + counts[k], 0);
+  const rest = people.size - named;
+  const located = S.view.s && !S.editingWhere;
+  const sens = located ? myMembers().filter((m) => m.chamber === 'senate') : [];
+  const rows = sens.map((m) => {
+    const p = people.get(m.id);
+    const c = p ? CAT[p.cat] : null;
+    const label = c ? c.label : isOutgoing(ev, m) ? 'Outgoing, could not vote' : 'Not part of this vote';
+    const cls = p && DODGE_CATS.has(p.cat) ? ' dodge' : p && p.cat === 'none' ? ' none' : '';
+    return `<li><span class="who">${esc(fullName(m))} <span class="t14">${esc(tag(m))}</span></span><span class="badge${cls}">${c ? `<span class="sw ${c.cls}" aria-hidden="true"></span>` : ''}${esc(label)}</span></li>`;
+  }).join('');
+  const askable = sens.some((m) => canAsk(m.id));
+  return `<section class="feature" aria-labelledby="feat-h">
+    <p class="kicker"><span class="livedot" aria-hidden="true"></span>In the news, ${esc(fmtDate(ev.date))}</p>
+    <h2 class="fh" id="feat-h">${f.head || esc(ev.title)}</h2>
+    <div class="bar" aria-hidden="true">${sides.map(([k, , cls]) => `<span class="${cls}" style="flex:${counts[k]}"></span>`).join('')}${rest ? `<span class="s4" style="flex:${rest}"></span>` : ''}</div>
+    <ul class="fsides">${sides.map(([k, label, cls]) => `<li><span class="sw ${cls}"></span><b>${counts[k]}</b> ${esc(label.toLowerCase())}</li>`).join('')}${rest ? `<li><span class="sw s4"></span><b>${rest}</b> everyone else</li>` : ''}</ul>
+    <p class="fnote">Of the ${people.size} who could vote, ${named} were on record backing a side, in their own words or in news reports. The other ${rest} were undecided, would not say, backed neither, did not vote, or we have not found what they said. Their voters can ask.</p>
+    ${rows ? `<ul class="fmine" aria-label="Your senators">${rows}</ul>` : ''}
+    <div class="two"><button type="button" class="btn fill" data-act="pick-issue" data-i="${esc(ev.key)}">${rows ? 'See what they said' : 'What each senator said'}</button><button type="button" class="btn" data-act="feature-ask" data-i="${esc(ev.key)}">${askable ? 'Ask your senators' : 'Ask yours'}</button></div>
+    <p class="t14 src">Each senator's public statements, with sources. It was a secret ballot, so a pledge before the vote is not proof of how anyone voted.${f.url ? ` Result: <a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.outlet)}</a>.` : ''}</p>
+  </section>`;
+}
+
 // ---------- the leader vote and other unrecorded events ----------
 // Display order of the categories. Each person lands in exactly one.
 const CATS = [
@@ -1604,14 +1780,22 @@ function personCard(p, opts = {}) {
   const head = `<div class="mhead"><p class="who">${esc(who.name)} <span class="t14">${esc(who.tag)}</span></p><span class="badge ${cls}"><span class="sw ${c.cls}" aria-hidden="true"></span>${esc(c.label)}</span></div>
     ${n > 1 ? `<p class="t14">${n} reports${sameDay ? ', same day' : ''}</p>` : ''}`;
   let ask = '';
-  if (opts.mine && who.m && canAsk(who.m.id) && ['declined', 'wouldnt', 'none'].includes(p.cat)) {
-    const k = takeKey(opts.ev.key, who.m.id);
-    const open = S.ask && S.ask.e === opts.ev.key && S.ask.m === who.m.id;
-    ask = S.asked[k] ? askedLine(k, who.m) : open ? askPanelHTML() : `<button type="button" class="btn fill" data-act="ask" data-tone="ballot" data-e="${esc(opts.ev.key)}" data-m="${esc(who.m.id)}">Ask ${esc(shortName(who.m))} about this vote</button>`;
+  const tone = who.m && eventTone(p, who.m);
+  if (opts.mine && tone && canAsk(who.m.id)) {
+    const short = shortName(who.m);
+    ask = askAction(opts.ev.key, who.m, tone, { ballot: `Ask ${short} about this vote`, confirm: `Ask ${short} to confirm their vote`, abstain: `Ask ${short} why they abstained` }[tone], 'btn fill');
   }
   const react = opts.mine && who.m && p.list.length ? stmtReact(p.list[0], who.m) : '';
   // The action sits under the name so it stays on the first screen; what they said follows.
   return `<div class="mcard pcard ${cls}">${head}${ask}${body}${react}</div>`;
+}
+// The question that fits what a person said: confirm a reported side, explain an abstention, or say how they voted.
+// Candidates and people a source says did not take part are not asked.
+function eventTone(p, m) {
+  if (p.cat === 'notpart' || (m && p.backed && m.last === p.backed)) return null;
+  if (p.cat === 'abstained') return 'abstain';
+  if (p.backed && p.cat === p.backed) return 'confirm';
+  return 'ballot';
 }
 function sideTally(ev, people) {
   const counts = {};
@@ -1632,7 +1816,9 @@ function renderEvent(ev) {
   const mine = myMembers();
   const eligible = eligibleFor(ev);
   const people = eventPeople(ev);
-  const plain = (m, text) => `<div class="evm"><p class="who">${esc(fullName(m))} <span class="t14">${esc(tag(m))}</span></p><p class="t14">${text}</p></div>`;
+  // Members who had no vote in it can still be asked where they stand, when we have a plain question for that.
+  const stand = (m) => ((EVENT_FACTS[ev.key.slice(2)] || {}).stand && canAsk(m.id) ? askAction(ev.key, m, 'stand', `Ask ${shortName(m)} where they stand`) : '');
+  const plain = (m, text) => `<div class="evm"><p class="who">${esc(fullName(m))} <span class="t14">${esc(tag(m))}</span></p><p class="t14">${text}</p>${stand(m)}</div>`;
 
   // Everyone whose full card is already on the page above the full list, so the list does not repeat it.
   const above = new Set();
@@ -1676,7 +1862,7 @@ function renderEvent(ev) {
       <h1 class="h1" id="res-h">${esc(ev.title)}</h1>
       <p class="t14">${esc(fmtDate(ev.date))}. Secret ballot, so there is no official record of who voted how. What each senator said publicly, with sources.</p>
     </div>
-    ${mine.length ? `<p class="subh">${viewingShared() ? 'Members in this take' : 'Your members'}</p>${askGate(mine)}<div class="evmine">${mineHTML}${incomingHTML}</div>` : ''}
+    ${mine.length ? `<p class="subh">${viewingShared() ? 'Members in this take' : 'Your members'}</p>${askGate(mine)}<div class="evmine" id="evmine" tabindex="-1">${mineHTML}${incomingHTML}</div>` : ''}
     ${sideTally(ev, people)}
     <p class="after rule">${mode === 'mine' ? '<button type="button" class="link" data-act="mode" data-m="all">See every senator in the caucus, with sources</button>' : `<button type="button" class="link" data-act="mode" data-m="mine">Back to ${viewingShared() ? 'the members in this take' : 'your members'}</button>`}</p>
     ${all}`;
@@ -1685,13 +1871,36 @@ function renderEvent(ev) {
 // ---------- shared takes ----------
 function parseTakes(t) {
   if (!t) return [];
-  return t.split(',').map((x) => { const [e, b, v] = x.split('~'); return e && b && ['a', 'd', 'Y', 'N'].includes(v) ? [e + '~' + b, v] : null; }).filter(Boolean);
+  return t.split(',').map((x) => { const [e, b, v] = x.split('~'); return e && b && (['a', 'd', 'Y', 'N'].includes(v) || Q_RE.test(v)) ? [e + '~' + b, v] : null; }).filter(Boolean);
 }
 function sharedTakeHTML() {
   const list = takeSentences(parseTakes(S.view.t));
   if (!list.length) return '';
-  return `<aside class="shared"><p class="subh">A take someone shared with you</p><ul>${list.map((x) => `<li>${esc(x.text)} ${x.vote ? `<button type="button" class="link" data-act="jump" data-v="${esc(x.id)}">See this vote</button>` : `<a href="${esc(x.url)}" target="_blank" rel="noopener">Source</a>`}</li>`).join('')}</ul>
-    <p class="t14">Every vote is from the public record. <button type="button" class="link" data-act="clear-shared">Hide this</button></p></aside>`;
+  const asks = list.filter((x) => x.ask);
+  const head = asks.length === list.length ? 'Someone asked their member to go on the record' : 'A take someone shared with you';
+  const link = (x) => (x.vote ? `<button type="button" class="link" data-act="jump" data-v="${esc(x.id)}">See this vote</button>` : x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">Source</a>` : '');
+  return `<aside class="shared"><p class="subh">${head}</p><ul>${list.map((x) => `<li>${esc(x.text)} ${link(x)}</li>`).join('')}</ul>
+    ${asks.length ? `<button type="button" class="btn fill sm" data-act="ask-yours" data-v="${esc(asks[0].id)}">Ask your own members</button>` : ''}
+    <p class="t14">${asks.length ? 'Shared from their device: we do not know whether the office answered. ' : ''}Every vote is from the public record. <button type="button" class="link" data-act="clear-shared">Hide this</button></p></aside>`;
+}
+// What sharing an ask sends: the question as written here, who it went to and when, and a link that opens the same
+// vote, issue or event for the person who gets it, so they can ask their own members.
+function askShare(e, m, a) {
+  const op = openerFor({ e, m: m.id, tone: a.tone });
+  const i = e.startsWith('x:') ? e : e.startsWith('i:') ? issueBySlug(e.slice(2)) : (voteById(e) || {}).issue;
+  const t = e + '~' + m.id + '~q' + TONE_CODE[a.tone] + a.date.replace(/-/g, '');
+  const url = location.origin + location.pathname + hashFor({ i, s: m.state, d: m.chamber === 'house' ? m.district : null, t, mode: 'mine', p: null, at: null });
+  const after = a.tone === 'agree' ? 'Tell yours what you think too:' : 'Ask yours too:';
+  return { title: 'On the Stand', text: `I ${a.tone === 'agree' ? 'thanked' : 'asked'} ${fullName(m)} (${tag(m)}) on ${fmtDate(a.date)}: "${op}" ${after}`, url };
+}
+// Share one vote: what it was, the result, and how the members on screen voted, with a link that opens that vote.
+function voteShare(v) {
+  const ch = v.chamber === 'senate' ? 'Senate' : 'House';
+  const url = location.origin + location.pathname + hashFor({ i: S.view.i && !S.view.i.startsWith('x:') ? S.view.i : v.issue, at: v.id, t: null, p: null });
+  if (isChoice(v)) return { title: 'On the Stand', text: `${groupTitle([v])}, ${ch}, ${fmtDate(v.date)}. ${outcome(v)}.`, url };
+  const who = S.view.mode === 'all' ? [] : myMembers().filter((m) => m.chamber === v.chamber && posPast[posOf(v, m.id)]);
+  const how = who.map((m) => `${fullName(m)} (${tag(m)}) ${posPast[posOf(v, m.id)]}`).join('; ');
+  return { title: 'On the Stand', text: `On ${phraseFor(v, true)}, which ${outcomeOf(v).verb} ${v.yea} to ${v.nay} in the ${ch} on ${fmtDate(v.date)}${how ? ': ' + how : ''}. How did your members vote?`, url };
 }
 function currentTakes() {
   const i = S.view.i;
@@ -1753,9 +1962,20 @@ function askGate(mine) {
   return `<p class="t14">You can ask only your own members (${esc(placeName(S.loc.s, S.loc.d))}). ${viewingShared() ? '' : '<button type="button" class="link" data-act="use-mine">Show my members</button> or '}${claim}</p>`;
 }
 function openerFor(a, tone = a.tone) {
-  if (tone === 'ballot') {
+  if (a.e.startsWith('i:')) return `Where do you stand on ${issueWords(issueBySlug(a.e.slice(2)))}? I am your constituent, and I would like your answer on the record.`;
+  if (a.e.startsWith('x:')) {
     const ev = S.events.find((e) => e.key === a.e);
-    return `How did you vote in the ${ev.title.replace(/\s*\([^)]*\)\s*$/, '')} on ${longDate(ev.date)}? It was a secret ballot, so I am asking you directly.`;
+    const name = ev.title.replace(/\s*\([^)]*\)\s*$/, '');
+    const when = longDate(ev.date);
+    const f = EVENT_FACTS[ev.key.slice(2)] || {};
+    if (tone === 'stand') return `${f.standLead ? f.standLead + ' ' : ''}Where do you stand on ${f.stand}? I would like your answer on the record.`;
+    if (tone === 'abstain') return `Why did you abstain in the ${name} on ${when}? Please explain it on the record.`;
+    if (tone === 'confirm') {
+      const b = (eventPeople(ev).get(a.m) || {}).backed;
+      if (b === 'Neither') return `You were reported as backing neither candidate in the ${name} on ${when}. Who did you vote for, and why? Please say so on the record.`;
+      return `Before the ${name} on ${when}, you were reported as backing ${b}. Did you vote for ${b} in the secret ballot? Please confirm it on the record.`;
+    }
+    return `How did you vote in the ${name} on ${when}? It was a secret ballot, so I am asking you directly.`;
   }
   const v = voteById(a.e);
   const what = phraseFor(v, true);
@@ -1763,6 +1983,7 @@ function openerFor(a, tone = a.tone) {
   if (tone === 'missed') return `Why did you miss the vote on ${what} on ${when}?`;
   const w = { Y: 'yes', N: 'no', P: 'present' }[posOf(v, a.m)];
   if (tone === 'agree') return `Thank you for voting ${w} on ${what} on ${when}.`;
+  if (tone === 'why') return `Why did you vote ${w} on ${what} on ${when}? Please explain your vote on the record.`;
   return `Why did you vote ${w} on ${what} on ${when}? I disagree with that vote.`;
 }
 // Their own words: at least 8 different words, and at least 4 that are not in any opening line, so a trimmed or
@@ -1773,7 +1994,7 @@ const SCRIPTS = ['Latin', 'Cyrillic', 'Greek', 'Arabic', 'Hebrew', 'Han', 'Hirag
 const wordsOf = (s) => (s.normalize('NFKC').replace(/[\p{Cf}\p{Mn}\p{Me}]/gu, '').toLowerCase().match(/\p{L}+/gu) || [])
   .filter((w) => w.length >= 2 && SCRIPTS.some((r) => r.test(w)));
 function ownOK(a) {
-  const tones = a.tone === 'ballot' ? ['ballot'] : ['agree', 'disagree', 'missed'];
+  const tones = isVoteId(a.e) ? ['agree', 'disagree', 'missed', 'why'] : [a.tone];
   const opener = new Set(tones.flatMap((t) => wordsOf(openerFor(a, t))));
   const words = new Set(wordsOf(a.own));
   return words.size >= 8 && [...words].filter((w) => !opener.has(w)).length >= 4;
@@ -2004,13 +2225,25 @@ async function fillCards() {
 
 function messageText(a) {
   // Their words exactly as typed, then the official record of the vote.
-  const v = a.tone === 'ballot' ? null : voteById(a.e);
+  const v = isVoteId(a.e) ? voteById(a.e) : null;
   return openerFor(a) + '\n\n' + a.own + (v ? '\n\nThe vote: ' + recordUrl(v) : '');
 }
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {
     try { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } catch { return false; }
   }
+}
+
+// What the share button in the header sends: the page you are on, in a sentence.
+function pageShare() {
+  const page = pageNow();
+  const url = location.href.split('#')[0] + hashFor({ t: S.view.t, at: null });
+  if (page === 'record' && S.view.i.startsWith('x:')) {
+    const f = EVENT_FACTS[S.view.i.slice(2)];
+    return { title: 'On the Stand', text: `${f && f.teaser ? f.teaser[0].toUpperCase() + f.teaser.slice(1) : issueName(S.view.i)} What each senator said publicly, with sources.`, url };
+  }
+  if (page === 'record') return { title: 'On the Stand', text: `How ${S.view.mode === 'all' || !S.view.s ? 'Congress' : STATES[S.view.s] + "'s members"} voted on ${alias(S.view.i).toLowerCase()}, from the public record.`, url };
+  return { title: 'On the Stand', text: 'See how your members of Congress voted on the issues you care about, and get them on the record.', url: location.href.split('#')[0] };
 }
 
 // ---------- ZIP ----------
@@ -2082,6 +2315,8 @@ function titleFor(page) {
   return { issues: 'Issues Congress voted on | On the Stand', news: 'In the news | On the Stand', how: 'How this works | On the Stand' }[page] || 'On the Stand';
 }
 async function render() {
+  // A link tapped before the data arrives is drawn once the data is in, not before.
+  if (!S.ready) return;
   readHash();
   const page = pageNow();
   // A new screen, issue or view starts at the top; a redraw of the same one keeps its place.
@@ -2090,7 +2325,8 @@ async function render() {
   S.lastPlace = place;
   if (was !== place) { S.ask = null; S.preview = null; }
   // The ovals are marked once when a record opens, not again on every redraw.
-  if (was !== place) { document.body.classList.add('enter'); clearTimeout(S.enterT); S.enterT = setTimeout(() => document.body.classList.remove('enter'), 1400); }
+  // A new page rises in (not the first one, which is already on screen), and its bars fill.
+  if (was !== place) { document.body.classList.add('enter', 'pagein'); if (was) document.body.classList.add('swap'); clearTimeout(S.enterT); S.enterT = setTimeout(() => document.body.classList.remove('enter', 'pagein', 'swap'), 1400); }
   document.body.dataset.page = page;
   document.title = titleFor(page);
   chrome(page);
@@ -2100,6 +2336,23 @@ async function render() {
   if (page === 'record') await renderResults();
   else el.innerHTML = page === 'members' ? membersHTML() : page === 'issues' ? issuesPageHTML() : page === 'news' ? newsHTML() : page === 'how' ? howHTML() : homeHTML();
   if (page === 'how') $('#app .how-stmts').textContent = howStmts();
+  if (page === 'home') countUp();
+  // Focus asked for before the draw (the ZIP box after "Ask your own members") goes to the box that is now on screen.
+  if (S.zipFocus && page === 'home') { S.zipFocus = false; focusZip(); }
+  reveal();
+}
+// Sections below the fold rise in as they scroll into view. Anything already on screen is left alone, so nothing
+// visible ever blinks out; redraws after a tap skip this, so an open message never fades.
+let revealIO = null;
+function reveal() {
+  if (reduceMotion() || !('IntersectionObserver' in window)) return;
+  if (!revealIO) revealIO = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); revealIO.unobserve(e.target); } }, { rootMargin: '0px 0px -6% 0px' });
+  revealIO.disconnect();
+  const h = window.innerHeight;
+  for (const el of document.querySelectorAll('#app .bill, #app .feature, #app .onrecord, #app .sidetally, #app .evsec, #app .evmine > .mcard, #app .between, #app .rows > li')) {
+    if (!el.classList.contains('rv') && el.getBoundingClientRect().top > h) el.classList.add('rv');
+  }
+  for (const el of document.querySelectorAll('#app .rv:not(.in)')) revealIO.observe(el);
 }
 // Redraw the record after a take or an ask, keeping folded sections open and the scroll where it was.
 // Which summaries run past two lines: only those get the ellipsis and the More button.
@@ -2127,6 +2380,15 @@ function fillDetails(t) {
 function redrawMap() {
   const sec = $('#mapsec');
   if (sec) sec.innerHTML = mapHTML(sec.dataset.title);
+}
+// Scroll to a section asked for before the page was drawn ("Ask your senators" lands on them), and move focus there.
+function toAnchor() {
+  if (!S.pendingAnchor) return;
+  const a = document.getElementById(S.pendingAnchor);
+  S.pendingAnchor = null;
+  if (!a) return;
+  scrollToEl(a);
+  a.focus({ preventScroll: true });
 }
 // Open a vote by id: its bill may sit further down or in a folded list.
 async function jumpTo(id) {
@@ -2175,6 +2437,22 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.id === 'zip') lookupZip(e.target.value.replace(/\D/g, ''));
+  // Escape closes an open message; "/" jumps to the search box, as on most sites with one.
+  else if (e.key === 'Escape' && S.ask && !$('#sharebox[open]')) { S.ask = null; redraw(); }
+  else if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && $('#isearch')) { e.preventDefault(); $('#isearch').focus(); }
+});
+// The map's hover card follows a mouse; touch taps open the preview card instead.
+document.addEventListener('pointermove', (e) => {
+  const tip = $('#maptip');
+  if (!tip) return;
+  const t = e.pointerType === 'mouse' && e.target.closest && e.target.closest('.map [data-s]');
+  if (!t || t.classList.contains('pick')) { tip.classList.remove('on'); S.tipS = null; return; }
+  if (S.tipS !== t.dataset.s) { S.tipS = t.dataset.s; tip.innerHTML = tipHTML(t.dataset.s); }
+  const box = tip.parentElement.getBoundingClientRect();
+  const half = tip.offsetWidth / 2;
+  tip.style.left = Math.min(Math.max(e.clientX - box.left, half), box.width - half) + 'px';
+  tip.style.top = e.clientY - box.top + 'px';
+  tip.classList.add('on');
 });
 document.addEventListener('toggle', (e) => { if (e.target.classList && e.target.classList.contains('picklist')) S.pickOpen = e.target.open; if (e.target.open) setTimeout(markCuts, 0); if (e.target.open && e.target.matches && e.target.matches('details')) fillDetails(e.target); }, true);
 
@@ -2186,6 +2464,23 @@ document.addEventListener('click', async (e) => {
   // Links with an action keep their href for new tabs and screen readers; a plain tap runs the action.
   if (b.tagName === 'A') e.preventDefault();
   if (act === 'zip-go') lookupZip((($('#zip') || {}).value || '').replace(/\D/g, ''));
+  else if (act === 'theme') toggleTheme(b);
+  else if (act === 'share-page') quickShare(pageShare());
+  else if (act === 'share-vote') { const v = voteById(b.dataset.v); if (v) quickShare(voteShare(v)); }
+  else if (act === 'share-asked') {
+    const k = b.dataset.k;
+    const [e2, id] = k.split('~');
+    const m = S.byId.get(id);
+    if (m && S.asked[k]) quickShare(askShare(e2, m, S.asked[k]));
+  }
+  else if (act === 'to-anchor') { S.pendingAnchor = b.dataset.a; toAnchor(); }
+  else if (act === 'feature-ask' || act === 'ask-yours') {
+    // Land on the question with your own members. Without a saved place, the ZIP box comes first and the page follows.
+    const id = act === 'feature-ask' ? b.dataset.i : b.dataset.v;
+    if (isVoteId(id)) S.pendingJump = id; else S.pendingAnchor = id.startsWith('x:') ? 'evmine' : 'onrecord';
+    if (S.loc) go({ s: S.loc.s, d: S.loc.d, t: null, p: null, mode: 'mine', ...(act === 'feature-ask' ? { i: id } : {}) });
+    else { S.zipMsg = 'Type your ZIP code to find your own members.'; S.editingWhere = true; S.zipFocus = true; go({ s: null, d: null, t: null, p: null, mode: 'mine', ...(act === 'feature-ask' ? { i: id } : {}) }); }
+  }
   else if (act === 'tab') {
     S.editingWhere = false; S.districtStep = false;
     go({ p: b.dataset.p || null, i: null, t: null, mode: 'mine' });
@@ -2343,7 +2638,9 @@ function prefetch(s) {
       $('#app').innerHTML = shellHTML(page);
       if (page === 'how') $('#app .how-stmts').textContent = '';
     }
-    getJSON('summary.json').catch(() => null).then((d) => { S.summary = d && d.record ? d : null; S.summaryTried = true; const w = $('.rolls.wait'); if (w && S.summary) w.outerHTML = rollsHTML(); if (S.members && pageNow() === 'members') render(); });
+    themeLabel();
+    // The counts run up only on the page that is staying: before the data is in, the first full draw shows them.
+    getJSON('summary.json').catch(() => null).then((d) => { S.summary = d && d.record ? d : null; S.summaryTried = true; const w = $('.rolls.wait'); if (w && S.summary && S.ready) { w.outerHTML = rollsHTML(); countUp(); } if (S.ready && pageNow() === 'members') render(); });
     const zipProbe = fetch('../data/zip-districts.json', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
     const interestProbe = getJSON('search-interest.json').then((d) => (d && d.states && Array.isArray(d.topics) && d.window ? d : null)).catch(() => null);
     const [members, issues, meta, statements, overrides] = await Promise.all([...['members.json', 'issues.json', 'meta.json', 'statements.json'].map(getJSON), getJSON('overrides.json').catch(() => ({}))]);
@@ -2357,6 +2654,7 @@ function prefetch(s) {
     const typing = z0 && document.activeElement === z0;
     if (z0 && z0.value) S.zip = z0.value.replace(/\D/g, '');
     document.documentElement.classList.remove('deep');
+    S.ready = true;
     render();
     if (typing) focusZip();
     if (S.view.s) prefetch(S.view.s);

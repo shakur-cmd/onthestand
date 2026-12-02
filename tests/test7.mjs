@@ -182,7 +182,9 @@ try {
   await page.waitForSelector('.sidetally', T);
   const warren = page.locator('.pcard', { hasText: 'Elizabeth Warren' }).first();
   check((await warren.locator('[data-act="ask"][data-tone="ballot"]').innerText()).trim() === 'Ask Sen. Warren about this vote', 'Warren (declined) gets "Ask Sen. Warren about this vote", no "they"');
-  const wtop = await warren.locator('[data-tone="ballot"]').evaluate((e) => e.getBoundingClientRect().top);
+  // Every senator of yours can be asked now (Markey, first, to confirm a reported side), so the first ask on the page
+  // is the one that has to be on the first screen.
+  const wtop = await page.locator('.evmine [data-act="ask"]').first().evaluate((e) => e.getBoundingClientRect().top);
   check(wtop < 844, 'the first leader-page action is on the first screen (top ' + Math.round(wtop) + ')');
   check(((await warren.evaluate((e) => e.textContent)).match(/Declined to say/g) || []).length === 1, 'Warren shows "Declined to say" once');
   await warren.locator('[data-act="ask"][data-tone="ballot"]').click();

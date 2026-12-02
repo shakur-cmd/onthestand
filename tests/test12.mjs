@@ -1,0 +1,200 @@
+// Getting members on the record and sharing it (Dec 2026): Ask why with no take, Ask where they stand on an issue,
+// asks on the secret-ballot leader vote for every senator of yours, sharing that you asked (and what a stranger sees
+// when they open that link), one-tap share on every vote, the Schumer story on the home page, the light and dark switch,
+// and sections that rise in only below the fold.
+import { chromium } from 'playwright';
+const BASE = process.env.BASE || 'http://localhost:8731/a/';
+const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+let fails = 0; const check = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fails++; };
+const errors = [];
+const T = { timeout: 8000 };
+const LEADER = 'x%3Asenate-democratic-leader-election-secret-ballot';
+const OWN = 'I live in Chelsea and I want to understand how this affects families like mine here.';
+const today = new Date().toLocaleDateString('en-CA').replace(/-/g, '');
+
+async function context({ loc = null, dark = false, reduce = false } = {}) {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: dark ? 'dark' : 'light', reducedMotion: reduce ? 'reduce' : 'no-preference' });
+  await c.grantPermissions(['clipboard-read', 'clipboard-write']);
+  // No share sheet here, so every share takes the copy path and can be read back.
+  await c.addInitScript(() => { try { Object.defineProperty(navigator, 'share', { value: undefined }); } catch { /* fine */ } });
+  if (loc) await c.addInitScript((l) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('wts-a-loc', JSON.stringify(l)); sessionStorage.setItem('seeded', '1'); } } catch { /* about:blank */ } }, loc);
+  const p = await c.newPage();
+  p.on('pageerror', (e) => errors.push(String(e)));
+  p.on('console', (m) => { if (m.type() === 'error' && !/search-interest\.json$/.test(m.location().url || '')) errors.push(m.text()); });
+  return { c, p };
+}
+const run = async (name, fn) => { try { await fn(); } catch (e) { check(false, name + ': ' + String(e).split('\n')[0]); } };
+const clip = (p) => p.evaluate(() => navigator.clipboard.readText());
+const opener = (p) => p.locator('#askpanel .opener').innerText();
+
+let sharedAsk = '';
+await run('ask why', async () => {
+  const { c, p } = await context({ loc: { s: 'NY', d: 12 } });
+  await p.goto(BASE + '#s=NY&d=12&i=Immigration');
+  await p.waitForSelector('article.bill', T);
+  const row = p.locator('.vote-row', { has: p.locator('.askwhy') }).first();
+  const vid = await row.getAttribute('data-v');
+  const mid = await row.getAttribute('data-m');
+  await row.locator('.askwhy').click();
+  await p.waitForSelector('#askpanel', T);
+  check(/^Why did you vote (yes|no|present) on .+ on [A-Z][a-z]+ \d{1,2}, \d{4}\? Please explain your vote on the record\.$/.test(await opener(p)), 'Ask why opens a neutral question: ' + await opener(p));
+  const takes = await p.evaluate(() => JSON.parse(localStorage.getItem('wts-a-takes') || '{}'));
+  check(!Object.keys(takes).some((k) => k.startsWith(vid + '~')), 'Ask why records no take');
+  check((await p.locator('#askpanel .sharewrap').count()) === 0, 'Ask why shows no take share card');
+  check(await p.locator('#askpanel [data-act="sent"]').isDisabled(), 'the message stays locked until there are words of your own');
+  await p.fill('#own', OWN);
+  await p.click('#askpanel [data-act="sent"]');
+  const asked = p.locator('.vote-row[data-v="' + vid + '"][data-m="' + mid + '"] .askedrow');
+  await asked.waitFor(T);
+  check(/You asked .+ on /.test(await asked.innerText()), 'after sending, the row says you asked');
+  await asked.locator('[data-act="share-asked"]').click();
+  await p.waitForFunction(() => document.querySelector('#toast').classList.contains('on'), null, T);
+  const text = await clip(p);
+  check(text.includes('Please explain your vote on the record.') && decodeURIComponent(text).includes('t=' + vid + '~' + mid + '~qw' + today) && !text.includes(OWN), 'share that you asked: our question, the date and a link, never your own words');
+  sharedAsk = text.slice(text.indexOf('http'));
+  // One-tap share on a vote: the result, how the members on screen voted, and a link that opens that vote.
+  await p.locator('.sharelink').first().click();
+  await p.waitForTimeout(300);
+  const vtext = await clip(p);
+  const at = /[#&]at=([sh]\d+-\d+)/.exec(vtext);
+  check(/^On .+, which .+ \d+ to \d+ in the (Senate|House) on .+: (Sen|Rep)\. .+ voted (yes|no|present|did not vote).*\. How did your members vote\?/.test(vtext) && !!at, 'one-tap vote share: ' + vtext.slice(0, 140));
+  if (at) {
+    await p.goto('about:blank');
+    await p.goto(vtext.slice(vtext.indexOf('http')));
+    await p.waitForSelector('#vote-' + at[1], T);
+    await p.waitForTimeout(900);
+    const top = await p.locator('#vote-' + at[1]).evaluate((e) => e.getBoundingClientRect().top);
+    check(top >= -2 && top < 300, 'a shared vote link opens at that vote (top ' + Math.round(top) + ')');
+  }
+  await c.close();
+});
+
+await run('a stranger opens a shared ask', async () => {
+  const { c, p } = await context({ dark: true });
+  await p.goto(sharedAsk);
+  await p.waitForSelector('aside.shared', T);
+  const box = await p.locator('aside.shared').innerText();
+  check(/Someone says they asked Sen\. .+ \(D-NY\) on .+: "Why did you vote/.test(box), 'the shared ask says who was asked, when, and our question');
+  check(/we do not know whether the office answered/.test(box), 'the shared ask does not claim an answer');
+  check((await p.evaluate(() => localStorage.getItem('wts-a-takes'))) === null, 'opening a shared ask saves nothing on the stranger\'s device');
+  const bg = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  check(bg === 'rgb(21, 12, 28)', 'dark device, no choice made: dark page (' + bg + ')');
+  await p.click('[data-act="ask-yours"]');
+  await p.waitForSelector('#zip', T);
+  check(await p.evaluate(() => document.activeElement && document.activeElement.id === 'zip'), 'Ask your own members, with no saved place, goes to the ZIP box');
+  await p.fill('#zip', '30303');
+  await p.waitForSelector('article.bill', T);
+  await p.waitForTimeout(900);
+  const vid = /t=([sh]\d+-\d+)/.exec(sharedAsk)[1];
+  check(/GA/.test(await p.locator('#topact').innerText()) && (await p.locator('#vote-' + vid).count()) === 1, 'after the ZIP, the same vote opens with their own members');
+  // A link whose question does not fit the record is dropped: asking someone who voted why they missed it.
+  const bad = sharedAsk.replace(/(~|%7E)qw/, '$1qm');
+  check(bad !== sharedAsk, 'the tampered link differs from the real one');
+  await p.goto('about:blank');
+  await p.goto(bad);
+  await p.waitForSelector('article.bill', T);
+  check((await p.locator('aside.shared').count()) === 0, 'a shared ask that does not fit the vote record is not shown');
+  await c.close();
+});
+
+await run('ask where they stand', async () => {
+  const { c, p } = await context({ loc: { s: 'NY', d: 12 } });
+  await p.goto(BASE + '#s=NY&d=12&i=Immigration');
+  await p.waitForSelector('#onrecord', T);
+  check((await p.locator('#onrecord [data-tone="stand"]').count()) === 3, 'every one of your three members can be asked where they stand');
+  await p.click('[data-act="to-anchor"][data-a="onrecord"]');
+  await p.waitForTimeout(800);
+  const top = await p.locator('#onrecord').evaluate((e) => e.getBoundingClientRect().top);
+  check(top >= -2 && top < 200, 'the link under the heading scrolls to it (top ' + Math.round(top) + ')');
+  await p.locator('#onrecord [data-tone="stand"]').first().click();
+  await p.waitForSelector('#askpanel', T);
+  check((await opener(p)) === 'Where do you stand on immigration? I am your constituent, and I would like your answer on the record.', 'stand opener: ' + await opener(p));
+  await p.goto(BASE + '#s=NY&d=12&i=Nominations');
+  await p.waitForSelector('article.bill', T);
+  check((await p.locator('#onrecord').count()) === 0, 'no "where do you stand" for nominations or procedure');
+  // Someone else's state: no asking.
+  await p.goto(BASE + '#s=TX&d=7&i=Immigration');
+  await p.waitForSelector('article.bill', T);
+  check((await p.locator('#onrecord, .askwhy').count()) === 0, 'members who are not yours cannot be asked');
+  await c.close();
+});
+
+await run('the leader vote', async () => {
+  const { c, p } = await context({ loc: { s: 'NY', d: 12 } });
+  await p.goto(BASE);
+  await p.waitForSelector('.feature', T);
+  const f = await p.locator('.feature').innerText();
+  check(/38 to 12/.test(f) && /Where did your senators stand\?/.test(f), 'the home page leads with the Schumer vote');
+  const nums = await p.locator('.fsides b').allInnerTexts();
+  const total = +/Of the (\d+) who could vote/.exec(f)[1];
+  check(nums.map(Number).reduce((a, b) => a + b, 0) === total, 'the three groups add up to everyone who could vote (' + nums.join('+') + ' = ' + total + ')');
+  check((await p.locator('.fmine li').count()) === 2, 'your two senators are listed with where they stood');
+  await p.click('[data-act="feature-ask"]');
+  await p.waitForSelector('#evmine', T);
+  const sch = p.locator('.evmine .pcard', { hasText: 'Charles E. Schumer' });
+  check((await sch.locator('[data-act="ask"]').count()) === 0, 'Schumer, a candidate, gets no ask');
+  const gil = p.locator('.evmine .pcard', { hasText: 'Kirsten E. Gillibrand' });
+  check((await gil.locator('[data-tone="confirm"]').innerText()).trim() === 'Ask Sen. Gillibrand to confirm their vote', 'a reported backer is asked to confirm');
+  await gil.locator('[data-tone="confirm"]').click();
+  await p.waitForSelector('#askpanel', T);
+  check((await opener(p)) === 'Before the Senate Democratic leader election on December 1, 2026, you were reported as backing Schumer. Did you vote for Schumer in the secret ballot? Please confirm it on the record.', 'confirm opener: ' + await opener(p));
+  await c.close();
+
+  const t = await context({ loc: { s: 'TX', d: 7 } });
+  await t.p.goto(BASE);
+  await t.p.waitForSelector('.feature', T);
+  await t.p.click('[data-act="feature-ask"]');
+  await t.p.waitForSelector('#evmine', T);
+  const btns = await t.p.locator('#evmine [data-tone="stand"]').allInnerTexts();
+  check(btns.includes('Ask Sen. Cornyn where they stand') && btns.includes('Ask Sen. Cruz where they stand'), 'Republican senators, who had no vote in it, can be asked where they stand');
+  await t.p.locator('#evmine [data-tone="stand"]').first().click();
+  await t.p.waitForSelector('#askpanel', T);
+  check(/^Senate Democrats chose Chuck Schumer as their leader on December 1, 2026\. Where do you stand on Senator Schumer leading Senate Democrats\?/.test(await opener(t.p)), 'stand opener on the leader vote');
+  await t.c.close();
+});
+
+await run('light and dark', async () => {
+  const { c, p } = await context();
+  await p.goto(BASE);
+  await p.waitForSelector('#themebtn', T);
+  const bg0 = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  check((await p.locator('#themebtn').getAttribute('aria-label')) === 'Switch to dark mode', 'the switch says what it does');
+  await p.click('#themebtn');
+  await p.waitForTimeout(800);
+  const bg1 = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  check(bg0 === 'rgb(251, 250, 252)' && bg1 === 'rgb(21, 12, 28)', 'the switch turns the page dark (' + bg0 + ' to ' + bg1 + ')');
+  await p.reload();
+  await p.waitForSelector('#themebtn', T);
+  check((await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(21, 12, 28)' && (await p.locator('#themebtn').getAttribute('aria-label')) === 'Switch to light mode', 'the choice is kept after a reload');
+  await c.close();
+  const d = await context({ dark: true });
+  await d.p.goto(BASE);
+  await d.p.click('#themebtn');
+  await d.p.waitForTimeout(800);
+  check((await d.p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(251, 250, 252)', 'on a dark device, the switch turns the page light');
+  await d.c.close();
+});
+
+await run('motion', async () => {
+  const { c, p } = await context({ loc: { s: 'NY', d: 12 } });
+  await p.goto(BASE + '#s=NY&d=12&i=Immigration');
+  await p.waitForSelector('article.bill', T);
+  await p.waitForTimeout(300);
+  const first = await p.locator('article.bill').first().evaluate((e) => e.classList.contains('rv'));
+  const later = p.locator('article.bill.rv').first();
+  check(!first && (await later.count()) === 1, 'only sections below the fold wait to rise in');
+  await later.scrollIntoViewIfNeeded();
+  await p.waitForTimeout(700);
+  check(await later.evaluate((e) => e.classList.contains('in') && getComputedStyle(e).opacity === '1'), 'a section that scrolls into view is shown');
+  await c.close();
+  const r = await context({ loc: { s: 'NY', d: 12 }, reduce: true });
+  await r.p.goto(BASE + '#s=NY&d=12&i=Immigration');
+  await r.p.waitForSelector('article.bill', T);
+  check((await r.p.locator('.rv').count()) === 0, 'with reduced motion nothing waits to appear');
+  await r.c.close();
+});
+
+check(errors.length === 0, 'no page or console errors: ' + JSON.stringify(errors.slice(0, 3)));
+await browser.close();
+console.log(fails ? `\n${fails} FAILED` : '\nALL PASS');
+process.exit(fails ? 1 : 0);
