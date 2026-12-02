@@ -77,7 +77,7 @@ await section('wording', async (p, search) => {
 
   // 4. A partial match gives the real count, not "most".
   const part = await search('zzqx tax');
-  check(/Only "tax" matched, in 24 bills\. The largest group, 11 of 24, is filed under Tax law, an issue with 15 votes in all\./.test(part.all) && !/Most of/.test(part.all), 'zzqx tax: "the largest group, 11 of 24" (one result per bill), not "most"');
+  check(/Only "tax" matched, in 21 bills\. The largest group, 11 of 21, is filed under Tax law, an issue with 15 votes in all\./.test(part.all) && !/Most of/.test(part.all), 'zzqx tax: "the largest group, 11 of 21" (exact word matches, one result per bill), not "most"');
 
   // 5. Words that are names of built-in object properties look up nothing.
   for (const q of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
@@ -108,7 +108,7 @@ await section('why and once', async (p, search) => {
   const titles = await p.locator('#iresults .found > li.hit > b').allTextContents();
   check(titles.length > 0 && new Set(titles).size === titles.length, 'abortion: each bill listed once (' + titles.length + ' results)');
   const born = p.locator('#iresults .found > li.hit', { has: p.locator('b', { hasText: 'Born-Alive Abortion Survivors Protection Act' }) });
-  const links = await born.locator('[data-act="open-bill"]').evaluateAll((bs) => bs.map((b) => b.dataset.v + ' ' + b.textContent.split(':')[0]));
+  const links = await born.locator('[data-act="open-bill"]').evaluateAll((bs) => bs.map((b) => b.dataset.v + ' ' + b.textContent.split(':')[0].split(',')[0]));
   check(links.length === 2 && links.some((x) => /^h\d+-\d+ House$/.test(x)) && links.some((x) => /^s\d+-\d+ Senate$/.test(x)), 'Born-Alive: one result with a House link and a Senate link: ' + links.join(', '));
   const sid = links.find((x) => / Senate$/.test(x)).split(' ')[0];
   await born.locator(`[data-act="open-bill"][data-v="${sid}"]`).click();
@@ -126,6 +126,32 @@ await run('stands out', async () => {
   const sec = await p.locator('#mapsec').innerText();
   check(/Where several do, the one whose share is the largest multiple of its national share\./.test(sec) && !/furthest ahead/.test(sec), 'Stands out: ties go to the largest multiple of the national share');
   await c.close();
+});
+
+// Third review (after 339a254): no loose prefix matches, subject-tag-only bills are not counted as mentions,
+// related rows say why they are there, and companion bills grouped by title name their own bill numbers.
+await section('honest matching', async (p, search) => {
+  const rows = () => p.evaluate(() => {
+    const box = document.querySelector('#iresults').cloneNode(true);
+    box.querySelectorAll('section.related, details').forEach((x) => x.remove());
+    return [...box.querySelectorAll('li.hit')].map((li) => li.innerText);
+  });
+  await search('cars');
+  const cars = await rows();
+  check(cars.every((t) => /\bcars?\b/i.test(t)), 'cars: every direct result really says car or cars (no cargo, care): ' + cars.filter((t) => !/\bcars?\b/i.test(t)).slice(0, 2).map((t) => t.split('\n')[0]).join(' | '));
+  await search('news');
+  const news = await rows();
+  check(news.every((t) => /\bnews\b/i.test(t)), 'news: no "New Ventures" style matches: ' + news.filter((t) => !/\bnews\b/i.test(t)).slice(0, 2).map((t) => t.split('\n')[0]).join(' | '));
+  const ab = await search('abortion');
+  const head = Number((/^(\d+) bills? with recorded votes mentions? "abortion"/m.exec(ab.all) || [])[1]);
+  const abRows = await rows();
+  const said = abRows.filter((t) => !/Official subject:/.test(t)).length;
+  check(head === said && abRows.length > said && /as an official subject term/.test(ab.all), `abortion: headline counts only bills that say it (${head} vs ${said}), tag-only bills counted apart`);
+  const born = await p.evaluate(() => { const li = [...document.querySelectorAll('#iresults li.hit')].find((x) => /Born-Alive/.test(x.innerText)); return li ? li.innerText : ''; });
+  check(/House, H\.R\. 21:/.test(born) && /Senate, S\. 6:/.test(born), 'Born-Alive row names each bill: ' + born.replace(/\n/g, ' / ').slice(0, 160));
+  await search('insulin');
+  const why = await p.evaluate(() => { const s = document.querySelector('#iresults section.related'); return s ? [...s.querySelectorAll(':scope > ul.found > li.hit')].map((li) => !!li.querySelector('.snip') || /prescription drug/i.test(li.querySelector('b').textContent)) : []; });
+  check(why.length > 0 && why.every(Boolean), 'insulin: every related row shows why it is there (' + why.filter(Boolean).length + ' of ' + why.length + ')');
 });
 
 check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));

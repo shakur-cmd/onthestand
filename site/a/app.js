@@ -804,7 +804,8 @@ function previewHTML(s, x, mapSub) {
 const STOP = new Set('a an and are about any as at be by can did do does for from how i in is it me my of on or our the their this to was what when who why with you your'.split(' '));
 const tokensOf = (s) => (String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().match(/[a-z0-9]+/g) || []);
 // Short plurals too ("guns" finds "gun"), but not words like "bus" or "less".
-const stem = (w) => (w.length > 4 ? w.replace(/ies$/, 'y').replace(/(ing|ers|er|es|ed|s)$/, '') : w.length === 4 && /[^su]s$/.test(w) ? w.slice(0, -1) : w);
+const NOT_PLURAL = new Set(['news', 'lens', 'bias', 'axis', 'gas', 'yes']);
+const stem = (w) => (NOT_PLURAL.has(w) ? w : w.length > 4 ? w.replace(/ies$/, 'y').replace(/(ing|ers|er|es|ed|s)$/, '') : w.length === 4 && /[^su]s$/.test(w) ? w.slice(0, -1) : w);
 // Plain words people use that the official records say differently. Kept short and explicit on purpose.
 // A synonym never counts as a match for what was typed: its bills only add a separate "Related subject" block.
 // A Map, so typing "constructor" or "__proto__" looks up nothing.
@@ -814,6 +815,8 @@ const SYNONYMS = new Map([
   ['vet', 'veterans'], ['vets', 'veterans'],
   ['insulin', 'prescription drugs'], ['drug prices', 'prescription drugs'],
   ['homeschool', 'home schooling'], ['homeschooling', 'home schooling'],
+  // Short words match exactly (so "cars" never finds "cargo"); this brings back the official "Taxation" bills.
+  ['tax', 'taxation'], ['taxes', 'taxation'],
 ]);
 // What was typed, minus filler words, plus any related subject for the whole phrase or for one of its words.
 function queryParts(q) {
@@ -824,7 +827,9 @@ function queryParts(q) {
   for (const [said, as] of pairs) { const r = related.find((x) => x.as === as); if (r) r.said.push(said); else related.push({ as, said: [said], stems: tokensOf(as).map(stem) }); }
   return { words, stems: words.map(stem), related };
 }
-const wordHit = (stems, q) => { for (const w of stems) if (w.startsWith(q) || (q.length - w.length <= 2 && w.length >= 4 && q.startsWith(w))) return true; return false; };
+// Same word after stemming. Only longer words also match a slightly longer form ("immigra" never; "firearm" finds
+// "firearms"), so "cars" cannot find "cargo" or "care".
+const wordHit = (stems, q) => { for (const w of stems) if (w === q || (q.length >= 5 && w.startsWith(q) && w.length - q.length <= 3) || (w.length >= 5 && q.startsWith(w) && q.length - w.length <= 2)) return true; return false; };
 const fieldOf = (t) => { const seq = tokensOf(t).map(stem); return { stems: new Set(seq), seq: ' ' + seq.join(' ') + ' ' }; };
 // One word can sit anywhere in a field; several words count as a phrase only in that order.
 const phraseIn = (f, st) => (st.length === 1 ? wordHit(f.stems, st[0]) : f.seq.includes(' ' + st.join(' ') + ' '));
@@ -912,7 +917,7 @@ function foundList(docs, rank, what, apart = () => false, why = () => '') {
   const row = (d, withWhy) => {
     const link = (v) => {
       const label = v._c.label === 'Final vote' || v._c.label === d.title ? '' : esc(v._c.label) + ', ';
-      return `<li><button type="button" data-act="open-bill" data-v="${esc(v.id)}" data-i="${esc(v.issue)}"><span>${v.chamber === 'senate' ? 'Senate' : 'House'}: ${label}${esc(outcome(v))}, ${esc(fmtDate(v.date))}</span></button></li>`;
+      return `<li><button type="button" data-act="open-bill" data-v="${esc(v.id)}" data-i="${esc(v.issue)}"><span>${v.chamber === 'senate' ? 'Senate' : 'House'}${v.bill ? ', ' + esc(billLabel(v.bill)) : ''}: ${label}${esc(outcome(v))}, ${esc(fmtDate(v.date))}</span></button></li>`;
     };
     return `<li class="hit"><b>${esc(d.title)}</b>${withWhy ? why(d) : ''}<span class="t14 blk">${esc(alias(d.issue))}</span>
       <ul class="cv">${['house', 'senate'].filter((ch) => d.heads[ch]).map((ch) => link(d.heads[ch])).join('')}</ul></li>`;
@@ -943,17 +948,19 @@ function searchResultsHTML() {
   }).filter((r) => r.docs.length);
   const relHTML = rel.map((r) => `<section class="related"><p class="t20">Related subject: ${esc(r.as[0].toUpperCase() + r.as.slice(1))} (${plural(r.docs.length, 'bill', 'bills')})</p>
       <p class="t14">The official records use "${esc(r.as)}". These bills are about that, and may not mention ${esc(quoted(r.said))}.</p>
-      ${foundList(r.docs, r.rank, 'bills named for it')}</section>`).join('');
+      ${foundList(r.docs, r.rank, 'bills named for it', undefined, (d) => whyHTML(d, r.stems))}</section>`).join('');
   const searched = 'we searched vote questions, bill titles, summaries and official subject terms';
   if (found.length) {
     const apart = (d) => stems.length > 1 && rankOwn(d) === 3;
-    const named = found.filter((d) => !apart(d));
+    const named = found.filter((d) => rankOwn(d) <= 1);
+    const tagged = found.filter((d) => rankOwn(d) === 2).length;
     const nb = named.filter((d) => d.bill).length;
     const noun = nb === named.length ? plural(named.length, 'bill with recorded votes mentions', 'bills with recorded votes mention')
       : nb === 0 ? plural(named.length, 'roll-call vote mentions', 'roll-call votes mention') : `${named.length} bills and roll-call votes mention`;
     const issues = [...new Set(named.map((d) => d.issue))];
     const one = issues.length === 1 && S.issues.find((x) => x.name === issues[0]);
-    return `<p class="t20">${named.length ? `${noun} "${esc(q)}".` : `No bill mentions "${esc(q)}" as written.`}</p>
+    const tagLine = !tagged ? '' : `<p class="t14">${named.length ? plural(tagged, 'more is', 'more are') + ' not worded that way but' : plural(tagged, 'bill', 'bills')} ${tagged === 1 ? 'carries' : 'carry'} "${esc(q)}" as an official subject term.</p>`;
+    return `<p class="t20">${named.length ? `${noun} "${esc(q)}".` : `No bill mentions "${esc(q)}" as written.`}</p>${tagLine}
       ${foundList(found, rankOwn, 'those that name it', apart, (d) => whyHTML(d, stems))}
       <p class="t14">${one ? `${named.length > 1 ? 'All filed' : 'Filed'} under <button type="button" class="link" data-act="pick-issue" data-i="${esc(one.name)}">${esc(alias(one.name))}</button>, an issue with ${one.count} votes in all. ` : ''}We searched vote questions, bill titles, summaries and official subject terms.</p>
       ${relHTML}`;
