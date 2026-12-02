@@ -42,13 +42,13 @@ try {
   const top = await page.locator('.vote-row').first().evaluate((e) => e.getBoundingClientRect().top);
   check(top < 844 - 60, 'first member vote starts on the first screen at 390px (top ' + Math.round(top) + ')');
 
-  // Measurable rules: type from the Harbor scale only, a ledger slot with no numbers, no em-dashes.
+  // Measurable rules: type from the ballot scale only, no em-dashes.
   const sizes = await page.evaluate(() => [...new Set([...document.querySelectorAll('body *')].filter((e) => e.offsetParent && e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => getComputedStyle(e).fontSize))].sort());
-  check(sizes.every((x) => ['12.5px', '14px', '15px', '16px', '17px', '18px', '19px', '21px', '23px', '30px', '31px'].includes(x)), 'only Harbor type sizes on the record page: ' + sizes.join(' '));
+  check(sizes.every((x) => ['12.5px', '14px', '15px', '16px', '17px', '18px', '25px', '44px', '46px'].includes(x)), 'only ballot type sizes on the record page: ' + sizes.join(' '));
   const fonts = await page.evaluate(() => [getComputedStyle(document.querySelector('h1')).fontFamily, getComputedStyle(document.body).fontFamily]);
-  check(/^"?Newsreader/.test(fonts[0]) && /^"?Atkinson Hyperlegible Next/.test(fonts[1]), 'Newsreader headings, Atkinson Hyperlegible Next text: ' + fonts.join(' | '));
-  const soon = await page.locator('.soon').first().innerText();
-  check((await page.locator('.soon').count()) === 1 && /Coming soon/.test(soon) && !/\d/.test(soon), 'ledger slot says Coming soon once per page, with no numbers');
+  check(/^"?Archivo/.test(fonts[0]) && /^"?Archivo/.test(fonts[1]), 'Archivo headings and text: ' + fonts.join(' | '));
+  // The coming public record of answers is said once, in How this works, not as a box on every record page.
+  check((await page.locator('.soon').count()) === 0, 'no Coming soon box on the record page');
   check(!/\u2014/.test(await page.locator('body').innerText()), 'no em-dash on the page');
   const small = await page.evaluate(() => [...document.querySelectorAll('#topact .loc-chip, .crumb .link, .result a, .tab')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect()).filter((r) => r.height < 44 || r.width < 44).length);
   check(small === 0, '"Change", "All issues", "Record" and the menu are at least 44px tap targets');

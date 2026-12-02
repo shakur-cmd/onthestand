@@ -67,7 +67,7 @@ try {
     const states = await tiles.evaluateAll((ts) => ts.map((t) => ({ s: t.dataset.s, cls: t.className, label: t.getAttribute('aria-label'), icon: !!t.querySelector('svg') })));
     check(states.every((t) => t.icon), 'every tile carries an icon, so color is never the only signal');
     const ma = states.find((t) => t.s === 'MA');
-    check(/ c\d/.test(ma.cls) && ma.label === 'Massachusetts, most searched: Health care', 'MA colored by its top topic: ' + ma.label);
+    check(/ c\d/.test(ma.cls) && ma.label === 'MA, Massachusetts, most searched: Health care', 'MA colored by its top topic: ' + ma.label);
     const vt = states.find((t) => t.s === 'VT');
     check(/\btie\b/.test(vt.cls) && !/ c\d/.test(vt.cls) && /tie between/.test(vt.label), 'a tie is a neutral tile that says tie: ' + vt.label);
     const wy = states.find((t) => t.s === 'WY');
@@ -83,7 +83,7 @@ try {
     // Standout: a sub-toggle with one line each.
     check((await p.locator('[data-act="map-sub"]').count()) === 2 && /most-searched topic of the 12/.test(await p.locator('#mapsec').innerText()), 'Most searched | Stands out toggle, with its one-line explanation');
     await p.click('[data-act="map-sub"][data-m="standout"]');
-    check((await p.locator('.tile[data-s="MA"]').getAttribute('aria-label')) === 'Massachusetts, stands out: Climate change' && /bigger share of the state's searches, among these 12, than it does nationally/.test(await p.locator('#mapsec').innerText()), 'Stands out recolors MA by its standout topic and explains it');
+    check((await p.locator('.tile[data-s="MA"]').getAttribute('aria-label')) === 'MA, Massachusetts, stands out: Climate change' && /bigger share of the state's searches, among these 12, than it does nationally/.test(await p.locator('#mapsec').innerText()), 'Stands out recolors MA by its standout topic and explains it');
     await p.click('[data-act="map-sub"][data-m="top"]');
     // The preview names the topic in words and offers its votes.
     await p.click('.tile[data-s="MA"]');
@@ -205,12 +205,12 @@ try {
     await p.waitForSelector('.map', T);
     await p.evaluate(() => document.fonts.ready);
     const loaded = await p.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')));
-    check(loaded.includes('Newsreader') && loaded.includes('Atkinson Hyperlegible Next'), 'both fonts load from site/a/fonts: ' + loaded.join(', '));
+    check(loaded.includes('Archivo'), 'Archivo loads from site/a/fonts on the home page: ' + loaded.join(', '));
     check(!requests.some((u) => /fonts\.(googleapis|gstatic)\.com|google/.test(new URL(u).host)), 'no runtime calls to Google');
     const dir = new URL('../site/a/fonts/', import.meta.url);
-    check(['newsreader.woff2', 'atkinson-hyperlegible-next.woff2', 'OFL-Newsreader.txt', 'OFL-Atkinson-Hyperlegible-Next.txt'].every((f) => fs.existsSync(new URL(f, dir))) && /SIL Open Font License/.test(fs.readFileSync(new URL('OFL-Newsreader.txt', dir), 'utf8')), 'woff2 files and their OFL licences are in site/a/fonts');
+    check(['archivo.woff2', 'libre-caslon-text.woff2', 'OFL-Archivo.txt', 'OFL-Libre-Caslon-Text.txt'].every((f) => fs.existsSync(new URL(f, dir))) && ['OFL-Archivo.txt', 'OFL-Libre-Caslon-Text.txt'].every((f) => /SIL Open Font License/.test(fs.readFileSync(new URL(f, dir), 'utf8'))), 'woff2 files and their OFL licences are in site/a/fonts');
     const bg = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    check(bg === 'rgb(12, 23, 25)', 'dark mode uses the Harbor dark background: ' + bg);
+    check(bg === 'rgb(21, 12, 28)', 'dark mode uses the ballot dark background: ' + bg);
     await c.close();
   }
 } catch (e) { fails++; console.log('EXCEPTION ' + e.message.split('\n')[0]); }

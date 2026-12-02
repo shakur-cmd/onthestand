@@ -20,7 +20,7 @@ try {
   await page.goto(BASE);
   await page.waitForSelector('#zip');
   check(!requested.some((u) => u.includes('votes-')), 'no vote files loaded on landing');
-  check(/Who represents you, and how did they vote\?/.test(await app()) && (await page.locator('[data-act="zip-go"]').innerText()) === 'Find my members', 'home: one question, ZIP field, one filled button');
+  check(/They work for you\.\s*Hold them to it\./.test(await app()) && (await page.locator('[data-act="zip-go"]').innerText()) === 'Find my members', 'home: the headline, ZIP field, one filled button');
   check((await page.title()) === 'On the Stand', 'site is named On the Stand');
   check((await page.locator('.map .tile').count()) === 56 && (await page.locator('#irows li').count()) === 10, 'home: tile map (50 states, DC, 5 territories) and the issue list below it');
   // The app's own helpers must not shadow the browser's globals: a top-level `scrollTo` once did, so any other

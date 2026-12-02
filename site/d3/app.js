@@ -94,7 +94,7 @@ const FILLS = 8;
 const S = {
   members: [], byId: new Map(), issues: [], meta: null,
   statements: [], byVote: new Map(), byIssue: new Map(), events: [],
-  votes: {}, loading: {}, bills: null, billsLoading: null, overrides: {},
+  sumOpen: new Set(), votes: {}, loading: {}, bills: null, billsLoading: null, overrides: {},
   zip: null, zipMsg: '', zipHits: null,
   loc: store.get('wts-a-loc', null),
   takes: store.get('wts-a-takes', {}),
@@ -663,12 +663,20 @@ function locLine() {
   </div>
   ${!own && !viewingShared() ? `<p class="t14">Not saved as where you live. <button type="button" class="link" data-act="claim-loc">I live here</button></p>` : ''}`;
 }
+// The count of roll calls comes from summary.json. Until it lands the sentence holds its space unseen, so nothing moves.
+function rollsHTML() {
+  const r = S.summary && S.summary.rolls;
+  if (!r) return '<span class="rolls wait" aria-hidden="true">Congress has held 000 Senate and 000 House roll call votes since January 2025.</span>';
+  const since = new Date((r.senate.since < r.house.since ? r.senate.since : r.house.since) + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  return `<span class="rolls">Congress has held ${r.senate.n.toLocaleString('en-US')} Senate and ${r.house.n.toLocaleString('en-US')} House roll call votes since ${esc(since)}.</span>`;
+}
 function homeHTML() {
   if (S.view.s && S.districtStep) return districtPicker();
   const located = S.view.s && !S.editingWhere;
   if (!located) {
     const intro = S.view.i ? `<p>Pick where you live to see how your members voted on <b>${esc(issueName(S.view.i))}</b>. <button type="button" class="link" data-act="mode" data-m="all">Or see everyone</button></p>` : '';
-    return `<section class="hero"><h1 class="h1">Who represents you, and how did they vote?</h1>${intro}
+    return `<section class="hero"><h1 class="h1"><span>They work for you.</span> <span>Hold them to it.</span></h1>
+      <p class="lede">${rollsHTML()} See how your members voted on the issues you care about, then tell them what you want next, with their vote attached.</p>${intro}
       ${zipFormHTML()}
       ${S.loc && S.editingWhere ? `<p><button type="button" class="link" data-act="done-where">Keep ${esc(placeName(S.loc.s, S.loc.d))}</button></p>` : ''}</section>
       <section class="mapsec" id="mapsec" data-title="Or pick your state">${mapHTML('Or pick your state')}</section>
@@ -685,7 +693,7 @@ function homeHTML() {
 const SEARCH_ICON = '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>';
 function issuesBlock(heading, page) {
   return `${heading ? '<h2 class="t20">Issues Congress voted on</h2>' : ''}
-    <label class="searchbox" for="isearch">${svg(SEARCH_ICON, 18)}<input id="isearch" type="search" placeholder="Your own words: ADHD, rent, my insulin" aria-label="Search the votes in your own words" autocomplete="off" enterkeyhint="search" value="${esc(S.issueQuery)}"></label>
+    <label class="searchbox" for="isearch">${svg(SEARCH_ICON, 18)}<input id="isearch" type="search" placeholder="Your own words: ADHD, rent, insulin" aria-label="Search the votes in your own words" autocomplete="off" enterkeyhint="search" value="${esc(S.issueQuery)}"></label>
     <div id="iresults">${searchResultsHTML()}</div>
     <ul class="rows" id="irows">${issueRows()}</ul>
     ${S.allIssues || page ? '' : `<p class="after"><button type="button" class="link" data-act="all-issues">All ${S.issues.length} issues</button></p>`}`;
@@ -693,10 +701,10 @@ function issuesBlock(heading, page) {
 function issueRows() {
   const q = S.issueQuery.trim().toLowerCase();
   const hit = (name, extra = '') => !q || (name + ' ' + extra).toLowerCase().includes(q);
-  const row = (x) => `<li><button type="button" data-act="pick-issue" data-i="${esc(x.name)}"><span>${esc(alias(x.name))}</span><span class="t14">${x.count} ${x.count === 1 ? 'vote' : 'votes'}</span></button></li>`;
+  const later = S.issues.filter((x) => LATER_ISSUES.has(x.name));
+  const row = (x) => `<li${x === later[0] ? ' class="later1"' : ''}><button type="button" data-act="pick-issue" data-i="${esc(x.name)}"><span>${esc(alias(x.name))}</span><span class="t14">${x.count} ${x.count === 1 ? 'vote' : 'votes'}</span></button></li>`;
   const news = S.events.filter((e) => hit(e.title)).map((e) => `<li class="news"><button type="button" data-act="pick-issue" data-i="${esc(e.key)}"><span><span class="t14">In the news</span><b>${esc(e.title)}</b></span></button></li>`).join('');
   const main = S.issues.filter((x) => !LATER_ISSUES.has(x.name)).sort((a, b) => b.count - a.count);
-  const later = S.issues.filter((x) => LATER_ISSUES.has(x.name));
   const all = S.allIssues || S.view.p === 'issues' || q;
   // The 8 biggest, plus Health, which people look for by name even though it has fewer votes.
   const top = main.slice(0, 8);
@@ -741,6 +749,14 @@ const NEUTRAL = {
   low: ['Not enough search data', LOW_ICON],
   none: ['Territories: not in the search data', LOW_ICON],
 };
+// States too small to tap on the map get a ballot oval beside it; territories, which the map does not draw, get a row.
+const NE_OVALS = ['VT', 'NH', 'MA', 'RI', 'CT', 'NJ', 'DE', 'MD', 'DC'];
+const TERR_OVALS = ['PR', 'VI', 'GU', 'MP', 'AS'];
+const NE_X = 948, NE_Y0 = 212, NE_STEP = 47;
+function ensureMap() {
+  if (S.usmap || S.usmapLoading) return;
+  S.usmapLoading = getJSON('us-map.json').then((d) => { if (d && d.states) { S.usmap = d; if (pageNow() === 'home') redrawMap(); } }).catch(() => {});
+}
 function mapHTML(title) {
   const I = S.interest;
   const search = !!I && S.mapMode === 'search';
@@ -748,12 +764,30 @@ function mapHTML(title) {
   const fills = search ? topicFills(I, sub) : null;
   const own = S.loc && S.loc.s;
   const info = (s) => (search ? stateTopic(I, s, sub, fills) : null);
-  const tiles = TILES.map((t) => {
-    const x = info(t.s);
-    const cls = ['tile', x ? x.cls : '', !search && t.s === own ? 'on' : '', S.preview === t.s ? 'sel' : ''].filter(Boolean).join(' ');
-    const label = t.s + ', ' + STATES[t.s] + (x ? ', ' + x.say : t.s === own ? ', where you live' : '');
-    return `<button type="button" class="${cls}" style="grid-column:${t.c};grid-row:${t.r}" data-act="tile" data-s="${t.s}" aria-label="${esc(label)}" aria-expanded="${S.preview === t.s}">${t.s}${x ? svg(x.topic ? TOPIC_ICON[x.topic.label] || '<circle cx="8" cy="8" r="3"/>' : x.icon, 12) : ''}</button>`;
-  }).join('');
+  const U = S.usmap;
+  ensureMap();
+  const cls = (s) => { const x = info(s); return [x ? x.cls : '', !search && s === own ? 'on' : '', S.preview === s ? 'sel' : ''].filter(Boolean).join(' '); };
+  const btn = (s, kind, style) => {
+    const x = info(s);
+    const label = s + ', ' + STATES[s] + (x ? ', ' + x.say : s === own ? ', where you live' : '');
+    return `<button type="button" class="tile ${kind} ${cls(s)}"${style ? ` style="${style}"` : ''} data-act="tile" data-s="${s}" aria-label="${esc(label)}" aria-expanded="${S.preview === s}">${s}${x ? svg(x.topic ? TOPIC_ICON[x.topic.label] || '<circle cx="8" cy="8" r="3"/>' : x.icon, 12) : ''}</button>`;
+  };
+  const pct = (n, of) => (n / of * 100).toFixed(2) + '%';
+  const land = TILES.map((t) => t.s).filter((s) => !NE_OVALS.includes(s) && !TERR_OVALS.includes(s));
+  // Each state is drawn as its own shape, and the whole shape is the target. The buttons are the same targets for
+  // keyboards and screen readers: one sits unseen at each state's center, and small states get an oval of their own.
+  let shapes = '';
+  if (U) {
+    const order = Object.keys(U.states);
+    shapes = order.map((s) => `<path class="st ${cls(s)}" d="${U.states[s].d}" data-act="tile" data-s="${s}"/>`).join('')
+      + `<path class="borders" d="${U.borders}"/>`
+      + NE_OVALS.map((s, i) => `<line class="leader" x1="${U.states[s].c[0]}" y1="${U.states[s].c[1]}" x2="${NE_X - 26}" y2="${NE_Y0 + NE_STEP * i}"/>`).join('')
+      + land.map((s) => { const [x, y] = U.states[s].c; const t = info(s); return `<text class="tl ${cls(s)}" x="${x}" y="${t ? y - 9 : y}">${s}</text>${t ? `<g class="ti ${cls(s)}" transform="translate(${x - 10},${y + 3}) scale(1.25)">${t.topic ? TOPIC_ICON[t.topic.label] || '<circle cx="8" cy="8" r="3"/>' : t.icon}</g>` : ''}`; }).join('');
+  }
+  const tiles = `<div class="usa"><div class="land"><svg class="shapes" viewBox="0 0 975 610" aria-hidden="true">${shapes}</svg>
+      ${land.map((s) => btn(s, 'lbl', U ? `left:${pct(U.states[s].c[0], 975)};top:${pct(U.states[s].c[1], 610)}` : '')).join('')}</div>
+      <div class="ne">${NE_OVALS.map((s, i) => btn(s, 'so', `--x:${pct(NE_X, 975)};--y:${pct(NE_Y0 + NE_STEP * i, 610)}`)).join('')}</div></div>
+    <div class="terr">${TERR_OVALS.map((s) => btn(s, 'so', '')).join('')}</div>`;
   const tabs = I ? `<div class="seg" role="group" aria-label="Map view">
       <button type="button" data-act="map-mode" data-m="plain" aria-pressed="${!search}">Plain map</button>
       <button type="button" data-act="map-mode" data-m="search" aria-pressed="${search}">Searches</button></div>` : '';
@@ -1016,11 +1050,10 @@ function recordHTML(m) {
   const pos = i > -1 ? L.vote.pos[i] : '.';
   if (pos !== '.') {
     const marks = pos === '-' ? '' : `<span class="compact p${pos}"><span class="ovals" aria-hidden="true"><i class="ov y"></i><i class="ov n"></i></span></span>`;
-    latest = `<p class="t14 latest">Newest ${ch} roll call, ${esc(fmtDate(L.vote.date))}: ${marks}<b>${esc(posPast[pos])}</b>. <a href="${recordUrl(L.vote)}" target="_blank" rel="noopener">Record</a></p>`;
+    latest = `<p class="t14 latest"><span>Newest ${ch} roll call, ${esc(fmtDate(L.vote.date))}:</span> <span class="lv">${marks}<b>${esc(posPast[pos])}</b>. <a href="${recordUrl(L.vote)}" target="_blank" rel="noopener">Record</a></span></p>`;
   }
   return `<div class="rec">
-      <div class="recbar" aria-hidden="true">${parts.map(([c, n]) => `<i class="${c}" style="flex:${n}"></i>`).join('')}</div>
-      <p class="recnums">${parts.map(([c, n, w]) => `<span class="${c}" style="flex:${n}"><b>${n}</b> ${w}</span>`).join('')}</p>
+      <p class="recbar">${parts.map(([c, n, w]) => `<span class="${c}" style="flex:${n}"><i aria-hidden="true"></i><span><b>${n}</b> ${w}</span></span>`).join('')}</p>
       <p class="t14">Of ${r.of} ${ch} roll calls this Congress that ${esc(m.last)} was in office for, through ${esc(fmtDate(R.through[m.chamber]))}.</p>
       ${latest}
     </div>`;
@@ -1041,15 +1074,26 @@ function membersHTML() {
   };
   return `<div class="pagehead"><h1 class="h1">${own ? 'My members' : 'Members for ' + esc(STATES[s])}</h1>
     <p>${esc(placeName(s, d))}${!own && !viewingShared() ? ` <button type="button" class="link" data-act="claim-loc">I live here</button>` : ''}</p>
-    <p class="t14">Each bar is every roll call a member was in office for this Congress. Yes is on the left and no on the right, in the same ink. Members miss votes for many reasons, including illness and family.</p></div>
+    <p class="t14">Each bar is every roll call a member was in office for this Congress. Yes is on the left and no on the right, in the same ink. Members miss votes for many reasons, including illness and family.</p>${railHTML().replace(/<p class="lbl">(Your members|Members shown)<\/p><ul>.*?<\/ul>/s, '')}</div>
     ${senatorsOf(s).length ? `<h2 class="t20">Senate</h2><ul class="rows">${senatorsOf(s).map(row).join('')}</ul>` : `<p class="t14">${esc(STATES[s])} has no senators.</p>`}
     <h2 class="t20">House</h2>
     ${!rep && house.length > 1 ? `<p class="t14">${house.length} districts. Tap one to see that member's votes with your senators'.</p>` : ''}
     <ul class="rows">${house.map(row).join('')}</ul>
     <button type="button" class="btn fill" data-act="tab" data-p="issues">See how they voted, by issue</button>`;
 }
+function railHTML() {
+  const mine = S.view.s ? myMembers() : [];
+  const vals = Object.values(S.takes);
+  const a = vals.filter((v) => v === 'a').length;
+  const d = vals.filter((v) => v === 'd').length;
+  return `<div class="rail">
+    ${mine.length ? `<p class="lbl">${isOwnView() ? 'Your members' : 'Members shown'}</p><ul>${mine.map((m) => `<li>${esc(fullName(m))} <span class="t14">${esc(tag(m))}</span></li>`).join('')}</ul>` : ''}
+    <p class="lbl">Your marks, saved on this device</p>
+    ${a + d ? `<p class="marks"><span><i class="k3"></i><b>${a}</b> agree</span><span><i class="k3"></i><b>${d}</b> disagree</span></p>` : '<p class="t14">None yet. Open an issue and fill in an oval under a vote.</p>'}
+  </div>`;
+}
 function issuesPageHTML() {
-  return `<h1 class="h1">What do you care about?</h1>
+  return `<div class="pagehead"><h1 class="h1">What do you care about?</h1>${railHTML()}</div>
     <p>Use your own words. We match them to what Congress voted on.</p>
     ${S.view.s ? `<p class="t14">Showing votes for ${esc(myMembers().map(fullName).join(', ') || STATES[S.view.s])}.</p>` : ''}
     ${issuesBlock(false, true)}`;
@@ -1065,7 +1109,7 @@ function newsHTML() {
     if (d > t.last) t.last = d;
   }
   const said = [...topics.values()].sort((a, b) => b.last.localeCompare(a.last));
-  return `<h1 class="h1">In the news</h1>
+  return `<div class="pagehead"><h1 class="h1">In the news</h1>${railHTML()}</div>
     <p>Votes with no public record by name, and what members said between votes.</p>
     <ul class="rows">${S.events.map((e) => `<li class="news"><button type="button" data-act="pick-issue" data-i="${esc(e.key)}"><span><b>${esc(e.title)}</b><span class="t14 blk">${esc(fmtDate(e.date))}. ${e.list.length} statements, each with a source.</span></span></button></li>`).join('')}</ul>
     ${said.length ? `<h2 class="t20">Said between votes</h2><ul class="rows">${said.map((t) => `<li><button type="button" data-act="pick-between" data-i="${esc(t.issue)}"><span><b>${esc(t.title)}</b><span class="t14 blk">${t.n} ${t.n === 1 ? 'statement' : 'statements'}, newest ${esc(fmtDate(t.last))}. Under ${esc(alias(t.issue))}.</span></span></button></li>`).join('')}</ul>` : ''}`;
@@ -1157,14 +1201,13 @@ function renderIssue(issue, chambers) {
       ${mode === 'mine' && needsDistrict() ? `<p class="t14">Showing your senators. <button type="button" class="link" data-act="add-district">Add your district</button> to include your House member.</p>` : ''}
       ${mode === 'mine' && mine.length ? `${missedLine(mine, votes)}<details class="fold" data-key="totals"><summary>Totals</summary>${memberTable(mine, votes)}</details>` : ''}
       <p class="t14">Statements found for ${withStmt} of ${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}. <button type="button" class="link" data-act="how">How this works</button></p>
-      ${mode === 'mine' && mine.length ? '<ul class="key"><li><i class="k1"></i>A filled oval is how they voted.</li><li><i class="k2"></i>Empty ovals ringed in amber: they missed the vote.</li><li><i class="k3"></i>A scribbled oval is your own take.</li></ul>' : ''}
+      ${mode === 'mine' && mine.length ? '<ul class="key"><li><i class="k1"></i><span class="kl">A filled oval is how they voted.</span><span class="ks">Their vote</span></li><li><i class="k2"></i><span class="kl">Empty ovals ringed in amber: they missed the vote.</span><span class="ks">Missed</span></li><li><i class="k3"></i><span class="kl">A scribbled oval is your own take.</span><span class="ks">Your take</span></li></ul>' : ''}
     </div>
     ${!votes.length ? '<p>No votes on this issue in the chambers shown.</p>' : ''}
     <div class="bills">${shown.map((g) => billCard(g, mine, mode)).join('')}</div>
     ${live.length > S.shown ? `<p class="after rule"><button type="button" class="link" data-act="more-bills">${live.length - S.shown} more ${live.length - S.shown === 1 ? kind.replace(/s$/, '') : kind}</button></p>` : ''}
     ${dead.length ? `<details class="fold before rule" data-key="before"><summary>${dead.length} ${dead.length === 1 ? kind.replace(/s$/, '') : kind} your members could not vote on</summary>
       <p class="t14">They were not in office yet, or the vote was not open to them.</p><div class="before-body" data-g="${esc(dead.map((g) => g.key).join('|'))}"></div></details>` : ''}
-    ${mode === 'mine' && votes.length ? '<p class="soon t14"><b>Coming soon:</b> the public record for each vote. How many constituents asked, and whether each member answered.</p>' : ''}
     ${mode === 'mine' ? betweenHTML(between, mine) : ''}
     <p class="after rule">${mode === 'mine'
       ? `<button type="button" class="link" data-act="mode" data-m="all">See how everyone voted on ${esc(alias(issue))}</button>`
@@ -1298,7 +1341,9 @@ function crsHTML(g) {
     sum = firstSentence(sum);
   }
   if (!sum) return label ? `<p class="t14">${b && b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(label)} on Congress.gov</a>` : esc(label)}</p>` : '';
-  return `<p class="sum">${esc(sum)}</p>
+  const open = S.sumOpen.has(g.key);
+  return `<p class="sum${open ? ' open' : ''}" id="sum-${esc(slug(g.key))}">${esc(sum)}</p>
+    <p class="summore"><button type="button" class="link" data-act="sum-more" data-g="${esc(g.key)}" aria-expanded="${open}" aria-controls="sum-${esc(slug(g.key))}">${open ? 'Less' : 'More'}</button></p>
     <p class="t14 crs">Congressional Research Service summary${b.summaryDate ? `, ${esc(fmtDate(b.summaryDate))}` : ''}. ${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(label)} on Congress.gov</a>` : esc(label)}</p>`;
 }
 // Shown when a vote appears under an issue other than its official policy area.
@@ -2036,6 +2081,11 @@ async function jumpTo(id) {
 
 // ---------- events ----------
 let searchTimer = null;
+for (const [on, off] of [['pointerover', 'pointerout'], ['focusin', 'focusout']]) {
+  const hot = (e, v) => { const t = e.target.closest && e.target.closest('.map [data-s]'); if (t) for (const x of document.querySelectorAll(`.map [data-s="${t.dataset.s}"]`)) x.classList.toggle('hot', v); };
+  document.addEventListener(on, (e) => hot(e, true));
+  document.addEventListener(off, (e) => hot(e, false));
+}
 document.addEventListener('input', (e) => {
   const id = e.target.id;
   if (id === 'dfilter') {
@@ -2090,6 +2140,16 @@ document.addEventListener('click', async (e) => {
     go({ d, t: null });
   }
   else if (act === 'view-district') go({ d: +b.dataset.d });
+  else if (act === 'sum-more') {
+    // Opened in place, without a redraw, so the page does not jump.
+    const k = b.dataset.g;
+    const open = !S.sumOpen.has(k);
+    if (open) S.sumOpen.add(k); else S.sumOpen.delete(k);
+    const sum = b.closest('.bill').querySelector('.sum');
+    sum.classList.toggle('open', open);
+    b.setAttribute('aria-expanded', open);
+    b.textContent = open ? 'Less' : 'More';
+  }
   else if (act === 'tile') {
     S.preview = S.preview === b.dataset.s ? null : b.dataset.s;
     redrawMap();
@@ -2219,7 +2279,7 @@ function prefetch(s) {
       $('#app').innerHTML = shellHTML(page);
       if (page === 'how') $('#app .how-stmts').textContent = '';
     }
-    getJSON('summary.json').catch(() => null).then((d) => { S.summary = d && d.record ? d : null; S.summaryTried = true; if (S.members && pageNow() === 'members') render(); });
+    getJSON('summary.json').catch(() => null).then((d) => { S.summary = d && d.record ? d : null; S.summaryTried = true; const w = $('.rolls.wait'); if (w && S.summary) w.outerHTML = rollsHTML(); if (S.members && pageNow() === 'members') render(); });
     const zipProbe = fetch('../data/zip-districts.json', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
     const interestProbe = getJSON('search-interest.json').then((d) => (d && d.states && Array.isArray(d.topics) && d.window ? d : null)).catch(() => null);
     const [members, issues, meta, statements, overrides] = await Promise.all([...['members.json', 'issues.json', 'meta.json', 'statements.json'].map(getJSON), getJSON('overrides.json').catch(() => ({}))]);
