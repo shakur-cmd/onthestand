@@ -44,7 +44,7 @@ await section('synonyms', async (p, search) => {
 
   // 1. Synonyms never pass as matches. They add a separate related-subject block.
   const ins = await search('insulin');
-  check(!/matched "insulin"/.test(ins.all) && /^No vote records use the word "insulin"\./.test(ins.all), 'insulin: no bill names it, and it says so plainly');
+  check(!/matched "insulin"/.test(ins.all) && /^No bill title or summary we searched uses the word "insulin"\./.test(ins.all), 'insulin: no bill names it, and it says so plainly');
   check(ins.rel.length === 1 && /^Related subject: Prescription drugs \(\d+ bills\)/.test(ins.rel0.text), 'insulin: prescription drug bills shown under "Related subject: Prescription drugs (N bills)"');
   check(ins.rel0.top.every((t) => !/appropriations|reconciliation|defense authorization/i.test(t)) && ins.rel0.big.some((t) => /appropriations|reconciliation/i.test(t)), 'insulin: spending and reconciliation bills sit in the "Big bills" fold, not the top list');
   const sl = await search('student loans');
@@ -73,16 +73,16 @@ await section('every roll call', async (p, search) => {
 await section('wording', async (p, search) => {
   // 3. Honest "no results" wording.
   const adhd = await search('ADHD');
-  check(adhd.all.includes('No vote records matched "ADHD" (we searched vote questions, bill titles, summaries and official subject terms).') && /may have voted on it under other words/.test(adhd.all), 'ADHD: says what was searched');
+  check(adhd.all.includes('Nothing we searched matched "ADHD" (we searched bill titles, summaries and official subject terms, and the questions of votes with no bill; amendment descriptions are not searched yet).') && /may have voted on it under other words/.test(adhd.all), 'ADHD: says what was searched');
 
   // 4. A partial match gives the real count, not "most".
   const part = await search('zzqx tax');
-  check(/Only "tax" matched, in 21 bills\. The largest group, 11 of 21, is filed under Tax law, an issue with 15 votes in all\./.test(part.all) && !/Most of/.test(part.all), 'zzqx tax: "the largest group, 11 of 21" (exact word matches, one result per bill), not "most"');
+  check(/Only "tax" matched, in 21 bills\. The largest group, 11 of 21 results, is filed under Tax law, an issue with 15 votes in all\./.test(part.all) && !/Most of/.test(part.all), 'zzqx tax: "the largest group, 11 of 21 results", not "most"');
 
   // 5. Words that are names of built-in object properties look up nothing.
   for (const q of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
     const r = await search(q);
-    check(!/native code|function|object Object/i.test(r.all) && /No vote records matched/.test(r.all), `"${q}": treated as a plain word`);
+    check(!/native code|function|object Object/i.test(r.all) && /Nothing we searched matched/.test(r.all), `"${q}": treated as a plain word`);
   }
 });
 
@@ -152,7 +152,21 @@ await section('honest matching', async (p, search) => {
   const born = await p.evaluate(() => { const li = [...document.querySelectorAll('#iresults li.hit')].find((x) => /Born-Alive/.test(x.innerText)); return li ? li.innerText : ''; });
   check(/House, H\.R\. 21:/.test(born) && /Senate, S\. 6:/.test(born), 'Born-Alive row names each bill: ' + born.replace(/\n/g, ' / ').slice(0, 160));
   const cr = await search('crypto');
-  check(/Related subject: Digital asset/.test(cr.all) && /GENIUS Act/.test(cr.all) && !/^No vote records matched/m.test(cr.all), 'crypto: the GENIUS Act shows up under Digital asset, never "no votes"');
+  check(/Related subject: Digital asset/.test(cr.all) && /GENIUS Act/.test(cr.all) && !/^Nothing we searched matched/m.test(cr.all), 'crypto: the GENIUS Act shows up under Digital asset, never "no votes"');
+  // Fourth review (after 009821f): every count names what it counts, and a miss says amendment descriptions are not searched.
+  await search('cryptocurrency');
+  const cl = await p.locator('#iresults li.hit').first().locator('[data-act="open-bill"]').evaluateAll((bs) => bs.map((x) => x.dataset.v));
+  const cc = await p.locator('#iresults').innerText();
+  check(/Related subject: Digital asset/.test(cc) && /amendment descriptions are not searched yet/i.test(cc) && !/No vote records/.test(cc), 'cryptocurrency: digital asset bills, and says amendment descriptions are not searched: ' + cl.length);
+  const za = (await search('zzqx abortion')).all;
+  const zm = /in (\d+) bills \((\d+) results\)\. The largest group, \d+ of \2 results,/.exec(za);
+  check(!!zm && +zm[1] > +zm[2], 'zzqx abortion: counts bills and results separately: ' + (/Only[^\n]*/.exec(za) || [''])[0]);
+  const zj = (await search('zzqx adjourn')).all;
+  check(/Only "adjourn" matched, in 4 roll-call votes\./.test(zj) && !/Only[^\n]*bills? (and|or) votes?/.test(zj), 'zzqx adjourn: four roll-call votes, not "bills and votes"');
+  const se = (await search('speaker election')).all;
+  check(/Votes that use these words, but not together/.test(se) && !/Bills that use these words/.test(se), 'speaker election: the fold says votes, not bills');
+  const zi = (await search('zzqx insulin')).all;
+  check(/No bill title or summary we searched uses "zzqx insulin"\./.test(zi) && !/the word "zzqx insulin"/.test(zi), 'zzqx insulin: two words are not called "the word"');
   await search('insulin');
   const why = await p.evaluate(() => { const s = document.querySelector('#iresults section.related'); return s ? [...s.querySelectorAll(':scope > ul.found > li.hit')].map((li) => !!li.querySelector('.snip') || /prescription drug/i.test(li.querySelector('b').textContent)) : []; });
   check(why.length > 0 && why.every(Boolean), 'insulin: every related row shows why it is there (' + why.filter(Boolean).length + ' of ' + why.length + ')');

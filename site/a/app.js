@@ -867,6 +867,8 @@ function ensureSearch() {
       for (const ch of ['house', 'senate']) { const cv = vs.filter((v) => v.chamber === ch); if (cv.length) heads[ch] = best(cv); }
       const subjects = [...new Set(bills.flatMap((b) => b.subjects || []))];
       // A roll call with no bill (the Speaker election, a motion to adjourn) is found by its own question and description.
+      // Amendment descriptions are left out on purpose: budget resolutions carry hundreds of amendment votes and
+      // would then match nearly every search. The wording says so ("amendment descriptions are not searched").
       const titles = head.bill ? [...bills.flatMap((b) => [b.title, b.shortTitle]), head.billTitle].filter(Boolean) : [head.question, head.desc].filter(Boolean);
       const summaries = bills.map((b) => b.summary).filter(Boolean);
       // A long legal title gives way to the bill's short title, when it has one.
@@ -883,6 +885,12 @@ function ensureSearch() {
   }).catch(() => { S.searchFailed = true; const box = $('#iresults'); if (box) box.innerHTML = searchResultsHTML(); });
 }
 const quoted = (l) => l.map((x) => `"${x}"`).join(' and ');
+// Distinct bills (a row can hold a House bill and its Senate companion) and roll calls with no bill, in words.
+function countOf(docs) {
+  const nb = new Set(docs.flatMap((d) => Object.values(d.heads).map((v) => v.bill && bkey(v)).filter(Boolean))).size;
+  const nv = docs.filter((d) => !d.bill).length;
+  return { nb, nv, text: !nv ? plural(nb, 'bill', 'bills') : !nb ? plural(nv, 'roll-call vote', 'roll-call votes') : `${plural(nb, 'bill', 'bills')} and ${plural(nv, 'roll-call vote', 'roll-call votes')}` };
+}
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 // Found items: named in the title or question first, then the official summary, then only a subject term;
 // within that, the most focused bills (fewest subject terms), then the newest. Big bills fold away unless named for it.
@@ -927,7 +935,7 @@ function foundList(docs, rank, what, apart = () => false, why = () => '') {
     ${main.length > 20 ? `<p class="t14">Showing 20: ${what} first, then the most focused. Add a word to narrow it.</p>` : ''}
     ${big.length ? `<details class="fold small bigbills"><summary>Big bills that also touch this (${big.length})</summary>
       <p class="t14">Spending, budget and defense bills cover hundreds of subjects, this among them.</p><ul class="rows found">${big.map((d) => row(d, true)).join('')}</ul></details>` : ''}
-    ${loose.length ? `<details class="fold small apart"><summary>Bills that use these words, but not together (${loose.length})</summary><ul class="rows found">${loose.map((d) => row(d, false)).join('')}</ul></details>` : ''}`;
+    ${loose.length ? `<details class="fold small apart"><summary>${loose.every((d) => d.bill) ? 'Bills' : loose.some((d) => d.bill) ? 'Bills and votes' : 'Votes'} that use these words, but not together (${loose.length})</summary><ul class="rows found">${loose.map((d) => row(d, false)).join('')}</ul></details>` : ''}`;
 }
 function searchResultsHTML() {
   const q = S.issueQuery.trim();
@@ -950,14 +958,13 @@ function searchResultsHTML() {
   const relHTML = rel.map((r) => `<section class="related"><p class="t20">Related subject: ${esc(r.as[0].toUpperCase() + r.as.slice(1))} (${plural(r.docs.length, 'bill', 'bills')})</p>
       <p class="t14">The official records use "${esc(r.as)}". These bills are about that, and may not mention ${esc(quoted(r.said))}.</p>
       ${foundList(r.docs, r.rank, 'bills named for it', undefined, (d) => whyHTML(d, r.stems))}</section>`).join('');
-  const searched = 'we searched vote questions, bill titles, summaries and official subject terms';
+  const searched = 'we searched bill titles, summaries and official subject terms, and the questions of votes with no bill; amendment descriptions are not searched yet';
   if (found.length) {
     const apart = (d) => stems.length > 1 && rankOwn(d) === 3;
     const named = found.filter((d) => rankOwn(d) <= 1);
     const tagged = found.filter((d) => rankOwn(d) === 2).length;
     // Count bills, not rows: a row can hold a House bill and its Senate companion.
-    const nb = new Set(named.flatMap((d) => Object.values(d.heads).map((v) => v.bill && bkey(v)).filter(Boolean))).size;
-    const nv = named.filter((d) => !d.bill).length;
+    const { nb, nv } = countOf(named);
     const noun = !nv ? plural(nb, 'bill with recorded votes matches', 'bills with recorded votes match')
       : !nb ? plural(nv, 'roll-call vote matches', 'roll-call votes match') : `${plural(nb, 'bill', 'bills')} and ${plural(nv, 'roll-call vote', 'roll-call votes')} match`;
     const issues = [...new Set(named.map((d) => d.issue))];
@@ -965,7 +972,7 @@ function searchResultsHTML() {
     const tagLine = !tagged ? '' : `<p class="t14">${plural(tagged, named.length ? 'more result matches' : 'result matches', named.length ? 'more results match' : 'results match')} "${esc(q)}" only through official subject terms.</p>`;
     return `<p class="t20">${named.length ? `${noun} "${esc(q)}" in a title, question or summary.` : `No title, question or summary matches "${esc(q)}".`}</p>${tagLine}
       ${foundList(found, rankOwn, 'those that name it', apart, (d) => whyHTML(d, stems))}
-      <p class="t14">${one ? `${named.length > 1 ? 'All filed' : 'Filed'} under <button type="button" class="link" data-act="pick-issue" data-i="${esc(one.name)}">${esc(alias(one.name))}</button>, an issue with ${one.count} votes in all. ` : ''}We searched vote questions, bill titles, summaries and official subject terms.</p>
+      <p class="t14">${one ? `${named.length > 1 ? 'All filed' : 'Filed'} under <button type="button" class="link" data-act="pick-issue" data-i="${esc(one.name)}">${esc(alias(one.name))}</button>, an issue with ${one.count} votes in all. ` : ''}We searched bill titles, summaries and official subject terms, and the questions of votes with no bill. Amendment descriptions are not searched yet.</p>
       ${relHTML}`;
   }
   if (!rel.length && S.issues.some((x) => (alias(x.name) + ' ' + x.name).toLowerCase().includes(q.toLowerCase()))) return '';
@@ -978,14 +985,16 @@ function searchResultsHTML() {
     for (const d of docs) by.set(d.issue, (by.get(d.issue) || 0) + 1);
     const [name, n] = [...by.entries()].sort((a, b) => b[1] - a[1])[0];
     const iss = S.issues.find((x) => x.name === name);
-    return `<div class="empty"><p class="t20">No bill matches all of "${esc(q)}".</p>
-        <p>Only ${esc(quoted(matched))} matched, in ${docs.every((d) => d.bill) ? plural(docs.length, 'bill', 'bills') : plural(docs.length, 'bill or vote', 'bills and votes')}. The largest group, ${n} of ${docs.length}, is filed under ${esc(alias(name))}, an issue with ${iss ? iss.count : n} votes in all.</p></div>
+    const c = countOf(docs);
+    // Grouped results are counted as results here; the headline count above is of bills and votes.
+    return `<div class="empty"><p class="t20">No bill or vote matches all of "${esc(q)}".</p>
+        <p>Only ${esc(quoted(matched))} matched, in ${c.text}${c.nb + c.nv !== docs.length ? ` (${plural(docs.length, 'result', 'results')})` : ''}. The largest group, ${n} of ${plural(docs.length, 'result', 'results')}, is filed under ${esc(alias(name))}, an issue with ${iss ? iss.count : n} votes in all.</p></div>
       <ul class="rows"><li><button type="button" data-act="pick-issue" data-i="${esc(name)}"><span>${esc(alias(name))}</span><span class="t14">${iss ? iss.count : n} votes</span></button></li></ul>
       ${relHTML}`;
   }
-  if (rel.length) return `<div class="empty"><p class="t20">No vote records use the word "${esc(q)}".</p><p class="t14">${searched[0].toUpperCase() + searched.slice(1)}.</p></div>${relHTML}`;
+  if (rel.length) return `<div class="empty"><p class="t20">No bill title or summary we searched uses ${words.length > 1 ? '' : 'the word '}"${esc(q)}".</p><p class="t14">${searched[0].toUpperCase() + searched.slice(1)}.</p></div>${relHTML}`;
   // A word miss is not proof Congress never voted on the topic, so say what was searched, not what happened.
-  return `<div class="empty"><p class="t20">No vote records matched "${esc(q)}" (${searched}).</p>
+  return `<div class="empty"><p class="t20">Nothing we searched matched "${esc(q)}" (${searched}).</p>
       <p>Congress may have voted on it under other words. Try a broader word, or pick an issue below.</p></div>
     <p>Try another word, or pick from the issues below.</p>`;
 }

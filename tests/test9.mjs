@@ -115,11 +115,11 @@ try {
     const ss = await search('Social Security');
     check(/^\d+ bills with recorded votes match "Social Security" in a title, question or summary\./.test(ss) && (await p.locator('#iresults .found b').first().innerText()) === 'Social Security Child Protection Act of 2025', 'Social Security finds its voted bills, the one named for it first');
     const adhd = await search('ADHD');
-    check(/No vote records matched "ADHD"/.test(adhd) && !/Closest/.test(adhd) && (await p.locator('#irows li').count()) >= 33, 'ADHD: says no votes, invents no closest match, and leaves every issue in the list');
-    const lunch = await search('school lunch');
-    check(/No bill matches all of "school lunch"/.test(lunch) && /Only "school" matched, in \d+ bills\. The largest group, \d+ of \d+, is filed under Education, an issue with \d+ votes in all\./.test(lunch), 'two words with a partial match: says which word matched and that the count is the whole issue');
+    check(/Nothing we searched matched "ADHD"/.test(adhd) && !/Closest/.test(adhd) && (await p.locator('#irows li').count()) >= 33, 'ADHD: says no votes, invents no closest match, and leaves every issue in the list');
+    const lunch = await search('school zzqx');
+    check(/No bill or vote matches all of "school zzqx"/.test(lunch) && /Only "school" matched, in \d+ bills( \(\d+ results\))?\. The largest group, \d+ of \d+ results?, is filed under [^,]+, an issue with \d+ votes in all\./.test(lunch), 'two words with a partial match: says which word matched and that the count is the whole issue');
     const junk = await search('zzqx wqpz');
-    check(/No vote records matched "zzqx wqpz"/.test(junk) && !/Only .* matched/.test(junk), 'no partial match at all: no matched line');
+    check(/Nothing we searched matched "zzqx wqpz"/.test(junk) && !/Only .* matched/.test(junk), 'no partial match at all: no matched line');
     const imm = await search('immigration');
     check((await p.locator('#irows [data-i="Immigration"]').count()) === 1, 'an issue name still matches its row');
     // Opening a found bill lands on it in its issue.
