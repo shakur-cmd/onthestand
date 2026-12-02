@@ -476,7 +476,8 @@ function takeSentences(entries) {
       const name = fullName(m) + ' (' + tag(m) + ')';
       const lead = val === 'a' ? 'I agree with ' : 'I disagree with ';
       let text;
-      if (st.type === 'declined') text = lead + name + ', who declined to say how they voted in the ' + st.event.title + '.';
+      if (st.type === 'declined' && (st.timing === 'after' || st.timing === 'day-of')) text = lead + name + ', who declined to say how they voted in the ' + st.event.title + '.';
+      else if (st.type === 'declined') text = lead + name + ', who declined to say before the ' + st.event.title + ' whom they would back.';
       else if (st.type === 'abstained') text = lead + name + ', who abstained in the ' + st.event.title + '.';
       else if (st.type === 'undecided') text = lead + name + ', who was publicly undecided before the ' + st.event.title + '.';
       else text = lead + name + ' on the ' + st.event.title + (st.quote ? ': "' + st.quote + '".' : ': ' + st.summary);
@@ -631,7 +632,7 @@ function renderIssues() {
   const chip = (x) => `<button type="button" class="chip${cur === x.name ? ' on' : ''}" data-act="pick-issue" data-i="${esc(x.name)}" aria-pressed="${cur === x.name}"><span class="cn">${esc(alias(x.name))} <span class="n">${x.count}</span></span>${alias(x.name) !== x.name ? `<span class="off">${esc(x.name)}</span>` : ''}</button>`;
   const events = S.events.map((e) => {
     const c = categoryCounts(e);
-    const parts = [c.Schumer ? `${c.Schumer} publicly backed Schumer` : '', c['Van Hollen'] ? `${c['Van Hollen']} Van Hollen` : '', c.declined ? `${c.declined} declined to say` : ''].filter(Boolean);
+    const parts = [c.Schumer ? `${c.Schumer} publicly backed Schumer` : '', c['Van Hollen'] ? `${c['Van Hollen']} Van Hollen` : '', c.declined ? `${c.declined} declined to say how they voted` : ''].filter(Boolean);
     return `<button type="button" class="eventcard${cur === e.key ? ' on' : ''}" data-act="pick-issue" data-i="${esc(e.key)}" aria-pressed="${cur === e.key}">
       <span class="ev-t">${esc(e.title)}</span>
       <span class="ev-s">${esc(fmtDate(e.date))}. Secret ballot, so there is no official record of who voted how. From public statements: ${esc(parts.join(', '))}.</span>
@@ -803,7 +804,7 @@ function vehicleNote(g) {
   const o = ov(g.bill);
   const v = g.vs[0];
   if (!o || v.issue === S.view.i) return '';
-  return `<p class="vehicle">${o.why ? esc(o.why) + ' ' : ''}Official policy area: ${esc(alias(v.issue))} (${esc(v.issue)}).${o.source ? ` <a href="${esc(o.source)}" target="_blank" rel="noopener">Source</a>` : ''}</p>`;
+  return `<p class="vehicle">${o.why ? esc(o.why) + ' ' : ''}Congress.gov files it under &ldquo;${esc(v.issue)}&rdquo;.${o.source ? ` <a href="${esc(o.source)}" target="_blank" rel="noopener">Source</a>` : ''}</p>`;
 }
 
 function groupHTML(g, mine, mode) {
@@ -904,14 +905,15 @@ const CATS = [
   ['Van Hollen', 'Backed Van Hollen', 's2'],
   ['Neither', 'Neither candidate', 's3'],
   ['undecided', 'Undecided before the vote', 's5'],
-  ['declined', 'Declined to say', 's6'],
+  ['declined', 'Declined to say how they voted', 's6'],
+  ['wouldnt', "Would not say whom they'd back", 's6'],
   ['abstained', 'Abstained', 's7'],
   ['notpart', 'Did not take part', 's8'],
   ['spoke', 'Spoke without naming a side', 's9'],
   ['none', 'No public statement found by us', 's4'],
 ];
 const CAT = Object.fromEntries(CATS.map(([k, label, cls]) => [k, { label, cls }]));
-const DODGE_CATS = new Set(['declined', 'abstained']);
+const DODGE_CATS = new Set(['declined', 'wouldnt', 'abstained']);
 // People a source says did not take part but who have no statement entry. Wording and link from
 // data/statements-notes.md (The Washington Post's list of who did not vote).
 const ROSTER_NOTES = {
@@ -926,7 +928,9 @@ function categorize(p) {
   if (l.some((st) => st.votedInEvent === false) || (p.note && p.note.notpart)) return 'notpart';
   if (l.some((st) => st.type === 'abstained')) return 'abstained';
   if (p.backed && CAT[p.backed]) return p.backed;
-  if (l.some((st) => st.type === 'declined')) return 'declined';
+  // Refusing after the ballot (how they voted) is different from refusing beforehand (whom they'd back).
+  if (l.some((st) => st.type === 'declined' && (st.timing === 'after' || st.timing === 'day-of'))) return 'declined';
+  if (l.some((st) => st.type === 'declined')) return 'wouldnt';
   if (l.some((st) => st.type === 'undecided')) return 'undecided';
   return l.length ? 'spoke' : 'none';
 }
@@ -980,7 +984,7 @@ function sideTally(ev, people) {
     <p class="lk">Everyone in the caucus, by what they said publicly</p>
     <div class="bar" aria-hidden="true">${shown.map(([k, , cls]) => `<span class="${cls}" style="flex:${counts[k]}"></span>`).join('')}</div>
     <ul class="sides">${shown.map(([k, label, cls]) => `<li><span class="sw ${cls}"></span>${esc(label)} <b>${counts[k]}</b></li>`).join('')}</ul>
-    <p class="hint">${total} people: every current Democratic and independent senator, plus senators-elect and others named in our sources. As of ${esc(fmtDate(asOf))}. There is no official record by name: it was a secret ballot. These are public statements and pledges, not counted ballots, and a pledge made before the vote does not prove how someone voted. Undecided before the vote is not a refusal.</p>
+    <p class="hint">${total} people: every current Democratic and independent senator, plus senators-elect and others named in our sources. As of ${esc(fmtDate(asOf))}. There is no official record by name: it was a secret ballot. A pledge made before the vote does not prove how someone voted. Undecided before the vote is not a refusal.</p>
   </div>`;
 }
 
@@ -1004,7 +1008,8 @@ function renderEvent(ev) {
       const notes = {
         Schumer: 'Most of these are pledges made before the vote. The ballot was secret, so a pledge is not proof of the actual vote. Each statement says when it was made.',
         undecided: 'Publicly uncommitted before the vote. That is not a refusal to say.',
-        declined: 'Asked how they voted, they would not say.',
+        declined: 'Asked after the vote how they voted, they would not say.',
+        wouldnt: 'Asked before the vote whom they would back, they would not say.',
         none: 'A gap in what we have collected, not a finding that they stayed silent.',
       };
       if (k === 'none') return `<section class="evsec"><h3>${esc(label)} (${list.length})</h3><p class="hint">${notes.none}</p><ul class="silent">${list.map((p) => { const w = personName(p); return `<li>${esc(w.name)} <span class="tagp">${esc(w.tag)}</span></li>`; }).join('')}</ul></section>`;

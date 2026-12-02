@@ -695,7 +695,7 @@
       "date": "2026-12-01"
     },
     "saidDate": "2026-12-01",
-    "timing": "after",
+    "timing": "day-of",
     "type": "declined",
     "backed": null,
     "summary": "Declined on the day of the vote to say whether she voted for Schumer or Van Hollen.",
@@ -714,7 +714,7 @@
       "date": "2026-12-01"
     },
     "saidDate": "2026-12-01",
-    "timing": "after",
+    "timing": "day-of",
     "type": "declined",
     "backed": null,
     "summary": "Repeatedly said \"no comment\" to reporters on the day of the vote when asked how she voted, and did not answer the paper's request for comment.",
