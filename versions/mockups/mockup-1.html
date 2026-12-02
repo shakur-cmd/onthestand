@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>On the Stand: mockup 1</title>
+<style>
+:root { --ink:#16202c; --grey:#56616e; --line:#d9dde2; --amber:#e0a100; --white:#fff; }
+* { box-sizing:border-box; margin:0; }
+body { font:17px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; color:var(--ink); background:#e9ebee; padding:24px; }
+.intro { max-width:1100px; margin:0 auto 20px; }
+.intro h1 { font-size:20px; }
+.intro p { font-size:14px; color:var(--grey); }
+.flow { display:flex; flex-wrap:wrap; gap:28px; justify-content:center; }
+.col > .cap { font-size:14px; font-weight:700; margin:0 0 8px 6px; }
+.phone { width:390px; height:844px; background:var(--white); border-radius:28px; position:relative; overflow:hidden; box-shadow:0 0 0 1px #c5cad1, 0 8px 24px rgba(22,32,44,.12); transition:box-shadow .3s; }
+.phone.pulse { box-shadow:0 0 0 4px var(--ink), 0 8px 24px rgba(22,32,44,.12); }
+.screen { height:100%; overflow-y:auto; padding:28px 20px 40px; }
+/* four sizes only: 28, 20, 17, 14 */
+.t28 { font-size:28px; font-weight:700; line-height:1.15; }
+.t20 { font-size:20px; font-weight:700; line-height:1.25; }
+.t14 { font-size:14px; color:var(--grey); }
+.mark { font:700 20px/1 Georgia, "Times New Roman", serif; letter-spacing:.2px; margin-bottom:36px; }
+a { color:inherit; }
+.btn { display:flex; align-items:center; justify-content:center; width:100%; min-height:52px; padding:10px 16px; border-radius:10px; border:2px solid var(--ink); background:var(--white); color:var(--ink); font-family:inherit; font-size:20px; font-weight:700; line-height:1.2; cursor:pointer; text-align:center; text-decoration:none; }
+.btn.fill { background:var(--ink); color:var(--white); }
+.btn[disabled] { opacity:.32; cursor:not-allowed; }
+.btn.half { font-size:17px; min-height:48px; }
+label { display:block; font-weight:700; margin-bottom:4px; }
+input[type=text], textarea { width:100%; font-family:inherit; font-size:17px; line-height:1.4; color:var(--ink); border:2px solid var(--ink); border-radius:10px; padding:12px; background:var(--white); }
+input.zip { font-size:28px; font-weight:700; letter-spacing:2px; min-height:60px; }
+.stack > * + * { margin-top:16px; }
+.rule { border-top:1px solid var(--line); }
+.loc { display:flex; justify-content:space-between; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:18px; }
+.rows { list-style:none; padding:0; }
+.rows li { border-bottom:1px solid var(--line); }
+.rows button { width:100%; min-height:52px; text-align:left; background:none; border:0; font-family:inherit; font-size:17px; line-height:1.3; color:var(--ink); padding:12px 0; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.rows button::after { content:"\203A"; color:var(--grey); font-size:20px; }
+.rows .news b { display:block; }
+.bill { padding:20px 0 22px; border-top:1px solid var(--line); }
+.bill:first-of-type { border-top:2px solid var(--ink); margin-top:16px; }
+.sum { margin:6px 0 4px; }
+.vote { padding:14px 0 0; }
+.who { display:flex; align-items:baseline; gap:6px; }
+.pos { display:flex; align-items:center; gap:10px; }
+.dot { width:16px; height:16px; border-radius:50%; border:3px solid var(--ink); flex:none; }
+.dot.Y { background:var(--ink); }
+.dot.wait { border-color:var(--amber); background:var(--amber); width:12px; height:12px; }
+.take { display:flex; gap:10px; margin-top:10px; }
+.status { display:flex; align-items:center; gap:8px; margin-top:8px; }
+.soon { border:1px dashed #9aa3ad; border-radius:10px; padding:10px 12px; margin-top:14px; }
+.soon b { color:var(--ink); }
+.ask { margin-top:18px; }
+/* sheet */
+.scrim { position:absolute; inset:0; background:rgba(22,32,44,.45); display:none; }
+.sheet { position:absolute; left:0; right:0; bottom:0; max-height:92%; overflow-y:auto; background:var(--white); border-radius:20px 20px 0 0; padding:20px 20px 24px; display:none; }
+.phone.open .scrim, .phone.open .sheet { display:block; }
+.sheet .top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.x { background:none; border:0; font-family:inherit; font-size:17px; text-decoration:underline; color:var(--ink); cursor:pointer; padding:4px 0; }
+.seg { display:flex; gap:8px; }
+.seg button { flex:1; min-height:48px; border:2px solid var(--ink); border-radius:10px; background:var(--white); color:var(--ink); font-family:inherit; font-size:17px; font-weight:700; cursor:pointer; }
+.seg button[aria-pressed=true] { background:var(--ink); color:var(--white); }
+.opener { border-left:4px solid var(--ink); padding:2px 0 2px 12px; }
+.script { border:1px solid var(--line); border-radius:10px; padding:12px; }
+.toast { position:absolute; left:16px; right:16px; bottom:16px; background:var(--ink); color:var(--white); border-radius:10px; padding:12px 14px; font-size:14px; display:none; }
+.toast.on { display:block; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1 id="ptitle"></h1>
+  <p id="pdesc"></p>
+  <p>Real data from site/data: ZIP 30303, Georgia District 5, Immigration. Votes through Nov 20, 2026 (Voteview). Frames 3 and 3b are live: type in the box, tap the buttons. Nothing is sent or stored by this mockup.</p>
+</div>
+<div class="flow">
+  <div class="col"><p class="cap">1. Where you live</p><div class="phone" id="f1"><div class="screen">
+    <p class="mark">On the Stand</p>
+    <div class="stack">
+      <h2 class="t28">See how your members of Congress voted. Then ask them why.</h2>
+      <div><label for="zip">Your ZIP code</label><p class="t14" style="margin-bottom:6px">For example 30303</p><input class="zip" id="zip" type="text" inputmode="numeric" maxlength="5" value="30303"></div>
+      <button class="btn fill" data-next="f2">Show my members</button>
+      <p><a href="#" onclick="return false">No ZIP? Pick your state</a></p>
+    </div>
+  </div></div></div>
+
+  <div class="col"><p class="cap">2. Pick an issue</p><div class="phone" id="f2"><div class="screen">
+    <p class="mark" style="margin-bottom:18px">On the Stand</p>
+    <div class="loc"><p><b>Ossoff, Warnock, Williams</b><br><span class="t14">Georgia, District 5</span></p><a href="#" onclick="return false">Change</a></div>
+    <h2 class="t28" style="margin-bottom:14px">Pick an issue</h2>
+    <input type="text" placeholder="Search issues" aria-label="Search issues">
+    <ul class="rows" style="margin-top:8px">
+      <li class="news"><button><span><span class="t14">In the news</span><b>Senate Democratic leader election (secret ballot)</b></span></button></li>
+      <li><button>Budget, taxes and spending</button></li>
+      <li><button>Military and national security</button></li>
+      <li><button>Foreign policy and war powers</button></li>
+      <li><button>Environment</button></li>
+      <li><button>Energy</button></li>
+      <li><button data-next="f3"><b>Immigration</b></button></li>
+      <li><button>Banking and finance</button></li>
+      <li><button>Public lands and natural resources</button></li>
+    </ul>
+    <p style="margin-top:16px"><a href="#" onclick="return false">All 33 issues</a></p>
+  </div></div></div>
+
+  <div class="col"><p class="cap" id="cap3">3. Your members' record</p><div class="phone" id="f3"></div></div>
+  <div class="col"><p class="cap" id="cap4"></p><div class="phone" id="f4"></div></div>
+</div>
+
+<script>
+const MODE = 1; // 1: "Ask is the action". 2: "Agree or disagree, then tell them".
+// Every name, vote and number below is from site/data (members.json, votes-*.json, bills.json) and
+// congress-legislators (contact_form). Nothing here is invented.
+const M = {
+  O: { name: 'Sen. Jon Ossoff', short: 'Sen. Ossoff', tag: 'D-GA', ch: 'senate', phone: '202-224-3521', form: 'https://www.ossoff.senate.gov/contact-us/', host: 'ossoff.senate.gov' },
+  W: { name: 'Sen. Raphael G. Warnock', short: 'Sen. Warnock', tag: 'D-GA', ch: 'senate', phone: '202-224-3643', form: 'https://www.warnock.senate.gov/contact/', host: 'warnock.senate.gov' },
+  N: { name: 'Rep. Nikema Williams', short: 'Rep. Williams', tag: 'D-GA-5', ch: 'house', phone: '202-225-3801' },
+};
+const BILLS = [
+  { id: 'S2', title: 'Secure America Act', no: 'S. 2',
+    sum: 'This act provides $70 billion in funding to the Department of Homeland Security (DHS), U.S. Customs and Border Protection (CBP), and U.S. Immigration and Customs Enforcement (ICE) through FY2029 for immigration enforcement, border security, and related activities.',
+    url: 'https://www.congress.gov/bill/119th-congress/senate-bill/2',
+    senate: { line: 'Senate passed it 52 to 47 on Jun 5, 2026', date: 'June 5, 2026', rec: 'https://voteview.com/rollcall/RS1190822' },
+    house: { line: 'House passed it 214 to 212 on Jun 9, 2026', date: 'June 9, 2026', rec: 'https://voteview.com/rollcall/RH1190574' },
+    pos: { O: 'N', W: 'N', N: 'N' }, more: 28 },
+  { id: 'S5', title: 'Laken Riley Act', no: 'S. 5',
+    sum: 'This act requires the Department of Homeland Security (DHS) to detain certain non-U.S. nationals (aliens under federal law) who have been arrested for burglary, theft, larceny, shoplifting, assault of a law enforcement officer, or any crime that results in death or serious bodily injury to another person.',
+    url: 'https://www.congress.gov/bill/119th-congress/senate-bill/5',
+    senate: { line: 'Senate passed it 64 to 35 on Jan 20, 2025', date: 'January 20, 2025', rec: 'https://voteview.com/rollcall/RS1190007' },
+    house: { line: 'House passed it 263 to 156 on Jan 22, 2025', date: 'January 22, 2025', rec: 'https://voteview.com/rollcall/RH1190022' },
+    pos: { O: 'Y', W: 'Y', N: 'N' } },
+];
+const word = (p) => (p === 'Y' ? 'yes' : 'no');
+const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const sent = {}; // frame id -> { "S2~O": 'ask' | 'agree' | 'disagree' }. In memory only: this is a mockup.
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function opener(b, k, tone) {
+  const v = b[M[k].ch];
+  const what = `voting ${word(b.pos[k])} on the ${b.title} (${b.no}) on ${v.date}`;
+  if (tone === 'agree') return `Thank you for ${what}.`;
+  if (tone === 'disagree') return `Why did you vote ${word(b.pos[k])} on the ${b.title} (${b.no}) on ${v.date}? I disagree with that vote.`;
+  return `You voted ${word(b.pos[k])} on the ${b.title} (${b.no}) on ${v.date}. Why?`;
+}
+function statusLine(f, b, k) {
+  const s = (sent[f] || {})[b.id + '~' + k];
+  if (!s) return '';
+  const did = s === 'agree' ? 'You thanked' : 'You asked';
+  return `<p class="status t14"><span class="dot wait"></span><span><b style="color:var(--ink)">${did} ${esc(M[k].short)} on ${today}.</b> Saved on this device. <a href="#" data-act="share" data-b="${b.id}" data-k="${k}" data-tone="${s}">Share</a></span></p>`;
+}
+function record(f) {
+  const cards = BILLS.map((b) => {
+    const rows = ['O', 'W', 'N'].map((k, i) => {
+      const m = M[k];
+      const head = i === 0 || k === 'N' ? `<p class="t14" style="margin-top:${i ? 14 : 12}px">${esc(b[m.ch].line)}. <a href="${b[m.ch].rec}" target="_blank" rel="noopener">Record</a></p>` : '';
+      const take = MODE === 2 && !(sent[f] || {})[b.id + '~' + k] ? `<div class="take"><button class="btn half" data-act="open" data-b="${b.id}" data-k="${k}" data-tone="agree">I agree</button><button class="btn half" data-act="open" data-b="${b.id}" data-k="${k}" data-tone="disagree">I disagree</button></div>` : '';
+      return `${head}<div class="vote"><p class="who"><span>${esc(m.name)}</span> <span class="t14">${m.tag}</span></p>
+        <p class="pos"><span class="dot ${b.pos[k]}"></span><span class="t28">Voted ${word(b.pos[k])}</span></p>${take}${statusLine(f, b, k)}</div>`;
+    }).join('');
+    const ask = MODE === 1 ? `<button class="btn fill ask" data-act="open" data-b="${b.id}" data-k="O" data-tone="ask">Ask them why</button>` : '';
+    return `<article class="bill"><h3 class="t20">${esc(b.title)}</h3>
+      <p class="sum">${esc(b.sum)}</p><p class="t14">Congressional Research Service summary. <a href="${b.url}" target="_blank" rel="noopener">${b.no} on Congress.gov</a></p>
+      ${rows}${ask}
+      <p class="soon t14"><b>Coming soon:</b> the public record for this vote. How many constituents asked, and whether each member answered.</p>
+      ${b.more ? `<p style="margin-top:14px"><a href="#" onclick="return false">${b.more} more votes on this bill</a></p>` : ''}</article>`;
+  }).join('');
+  return `<div class="screen"><div class="loc" style="margin-bottom:14px"><p class="mark" style="margin:0">On the Stand</p><a href="#" onclick="return false">Change issue</a></div>
+    <h2 class="t28">Immigration</h2><p class="t14">16 bills, 54 votes. Newest Jun 16, 2026. Georgia, District 5.</p>
+    ${cards}
+    <p class="rule" style="padding-top:16px"><a href="#" onclick="return false">14 more bills</a></p>
+    <p class="t14" style="margin-top:16px">Votes through Nov 20, 2026. Source: Voteview. <a href="#" onclick="return false">How this works</a></p>
+  </div><div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true"></div><p class="toast" role="status"></p>`;
+}
+const draft = {}; // frame id -> { b, k, tone, own }
+function sheet(f) {
+  const d = draft[f]; const b = BILLS.find((x) => x.id === d.b); const m = M[d.k];
+  const op = opener(b, d.k, d.tone);
+  const ok = d.own.trim().length >= 15;
+  const title = d.tone === 'agree' ? `Thank ${m.short}` : `Ask ${m.short} why`;
+  const pick = MODE === 1
+    ? `<div><p class="t14" style="margin-bottom:6px">Who are you asking? One member at a time.</p><div class="seg">${['O', 'W', 'N'].map((k) => `<button data-act="who" data-k="${k}" aria-pressed="${k === d.k}">${M[k].short.split(' ')[1]}</button>`).join('')}</div></div>`
+    : `<div class="seg"><button data-act="tone" data-tone="agree" aria-pressed="${d.tone === 'agree'}">I agree</button><button data-act="tone" data-tone="disagree" aria-pressed="${d.tone === 'disagree'}">I disagree</button></div>`;
+  const channel = m.ch === 'senate'
+    ? `<button class="btn fill" data-act="send" ${ok ? '' : 'disabled'}>Copy and open ${esc(m.short)}'s form</button>
+       <p class="t14">Opens ${m.host}, the senator's official contact form. Paste your message there. You send it yourself, so the office can see it is from a constituent.</p>`
+    : `<div class="script"><p class="t14" style="margin-bottom:4px">Your call script</p><p>Hi, I am a constituent in ZIP 30303. ${esc(op)} <span id="echo">${ok ? esc(d.own.trim()) : '<span class="t14">[your sentence]</span>'}</span></p></div>
+       <a class="btn fill" href="tel:${m.phone}" data-act="send" ${ok ? '' : 'aria-disabled="true" style="opacity:.32;pointer-events:none"'}>Call ${m.phone}</a>
+       <p class="t14">${esc(m.short)}'s Washington office. House members take messages by phone or through a form that checks your address.</p>`;
+  return `<div class="stack">
+    <div class="top"><h3 class="t20">${esc(title)}</h3><button class="x" data-act="close">Close</button></div>
+    ${pick}
+    <div><p class="t14" style="margin-bottom:6px">Your message starts with the vote</p><p class="opener">${esc(op).replace(/\((S|H)\. /, "($1.&nbsp;")}</p></div>
+    <div><label for="own-${f}">Now add your own sentence</label>
+      <p class="t14" style="margin-bottom:6px">Required. How does this affect you, your family or Atlanta? We never write or rewrite it for you.</p>
+      <textarea id="own-${f}" rows="3" data-act="own">${esc(d.own)}</textarea></div>
+    ${channel}
+    <button class="btn" data-act="sent" ${ok ? '' : 'disabled'}>I sent it</button>
+    <p class="t14">${ok ? 'Tapping "I sent it" saves this on your device only.' : 'The buttons unlock once you add your own words. Offices discount identical messages.'}</p>
+  </div>`;
+}
+function draw(f, keepFocus) {
+  const el = document.getElementById(f);
+  const open = !!draft[f];
+  const y = el.querySelector('.screen') ? el.querySelector('.screen').scrollTop : 0;
+  const sy = el.querySelector('.sheet') ? el.querySelector('.sheet').scrollTop : 0;
+  el.innerHTML = record(f);
+  el.classList.toggle('open', open);
+  el.querySelector('.screen').scrollTop = y;
+  if (open) { const s = el.querySelector('.sheet'); s.innerHTML = sheet(f); s.scrollTop = sy; if (keepFocus) { const t = s.querySelector('textarea'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
+}
+function toast(f, msg) { const t = document.querySelector('#' + f + ' .toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 5000); }
+function shareText(b, k, tone) {
+  const m = M[k];
+  return tone === 'agree'
+    ? `I thanked ${m.name} for the ${word(b.pos[k])} vote on the ${b.title}. See the record: onthestand.org`
+    : `I asked ${m.name} to explain the ${word(b.pos[k])} vote on the ${b.title}. See the record: onthestand.org`;
+}
+document.addEventListener('click', (e) => {
+  const nx = e.target.closest('[data-next]');
+  if (nx) { const p = document.getElementById(nx.dataset.next); p.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); p.classList.add('pulse'); setTimeout(() => p.classList.remove('pulse'), 1200); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const ph = a.closest('.phone'); const f = ph.id; const act = a.dataset.act; const d = draft[f];
+  if (act === 'open') { draft[f] = { b: a.dataset.b, k: a.dataset.k, tone: a.dataset.tone, own: '' }; draw(f); }
+  else if (act === 'close') { delete draft[f]; draw(f); }
+  else if (act === 'who') { d.k = a.dataset.k; draw(f); }
+  else if (act === 'tone') { d.tone = a.dataset.tone; draw(f); }
+  else if (act === 'send') {
+    const b = BILLS.find((x) => x.id === d.b); const m = M[d.k];
+    if (m.ch !== 'senate') return; // the tel: link does the work
+    const text = opener(b, d.k, d.tone) + '\n\n' + d.own.trim();
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(f, 'Copied. Paste it into the form that just opened.'), () => toast(f, 'Could not copy. Select your message and copy it by hand.'));
+    window.open(m.form, '_blank', 'noopener');
+  } else if (act === 'sent') { (sent[f] = sent[f] || {})[d.b + '~' + d.k] = d.tone; delete draft[f]; draw(f); toast(f, 'Saved on this device.'); }
+  else if (act === 'share') { e.preventDefault(); const b = BILLS.find((x) => x.id === a.dataset.b); const text = shareText(b, a.dataset.k, a.dataset.tone); if (navigator.share) navigator.share({ text }).catch(() => {}); else if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {}); toast(f, text); }
+});
+document.addEventListener('input', (e) => { const t = e.target.closest('[data-act="own"]'); if (!t) return; const f = t.closest('.phone').id; const was = draft[f].own.trim().length >= 15; draft[f].own = t.value; const now = t.value.trim().length >= 15; if (was !== now || M[draft[f].k].ch === 'house') draw(f, true); });
+
+document.getElementById('ptitle').textContent = MODE === 1 ? 'Mockup 1: Ask is the action' : 'Mockup 2: Agree or disagree, then tell them';
+document.getElementById('pdesc').textContent = MODE === 1
+  ? 'One filled button per bill: "Ask them why". No Agree or Disagree anywhere.'
+  : 'Two buttons on each of your members’ votes: "I agree" and "I disagree". Either one starts a message in the right tone, then you send it.';
+document.getElementById('cap4').textContent = MODE === 1 ? '3b. "Ask them why" tapped' : '3b. "I disagree" tapped';
+draw('f3');
+draft.f4 = { b: 'S2', k: 'O', tone: MODE === 1 ? 'ask' : 'disagree', own: '' };
+draw('f4');
+</script>
+</body>
+</html>
