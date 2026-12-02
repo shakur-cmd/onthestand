@@ -19,6 +19,8 @@ const app = () => page.locator('#app').innerText();
 try {
   await page.goto(BASE);
   await page.waitForSelector('#zip');
+  // The ZIP box paints before the data; the issue list fills in once it arrives.
+  await page.waitForSelector('#irows li');
   check(!requested.some((u) => u.includes('votes-')), 'no vote files loaded on landing');
   check(/They work for you\.\s*Hold them to it\./.test(await app()) && (await page.locator('[data-act="zip-go"]').innerText()) === 'Find my members', 'home: the headline, ZIP field, one filled button');
   check((await page.title()) === 'On the Stand', 'site is named On the Stand');
