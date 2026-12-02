@@ -1,23 +1,30 @@
 # What people searched for
 
-No measured snapshot yet. For 2025-12-01 through 2026-12-01, headless Chromium
-collected the first state batch, but the second comparison returned HTTP 429.
-Collection stopped without writing a partial map.
+## Refresh with manual exports
 
-## Refresh
+Automatic requests hit Google's unusual-traffic challenge and were stopped.
+The importer makes no network requests. No measured snapshot has been
+published yet.
 
-With the repo's Playwright dependencies installed (`cd tests && bun install`),
-run `bun scripts/trends.ts 2026-12-01` from the repo root. Use a new end date
-for a new snapshot. It uses the checked-in `data/search-interest-topics.json`
-mapping. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` if the Chromium executable isn't
-at the path used by the repo's browser tests.
+In US Google Trends Explore, use the exact date range (2025-12-01 through
+2026-12-01 for this snapshot), all categories, and Web Search. For each
+group below, download **Compared breakdown by subregion** (`geoMap*.csv`)
+and **Interest over time** (`multiTimeline*.csv`).
 
-The script starts an isolated headless Chromium context, opens Google Trends,
-waits three seconds, and navigates to Explore for each group. It uses only the
-comparedgeo response matching the full ordered batch and window, not
-the single-topic maps that follow. It waits at least 20 seconds between
-batches and stops without replacing output if a comparison returns non-200.
-Inspect the printed rankings, win counts, and flags before committing the output.
+1. Education, Health care, Immigration, Inflation, Social Security
+2. Education, Crime, Climate change, Abortion, Gun control
+3. Education, Affordable housing, Taxes, Military
+
+Use the entity IDs in `data/search-interest-topics.json` for the topics.
+Put only these six exports in one directory, leaving the files unedited.
+Run `bun scripts/trends.ts 2026-12-01 --from-csv /path/to/exports` from the
+repo root. File order and download suffixes do not matter. The importer
+validates topic headers and the stated date range. When a timeline header
+only says “United States,” the weekly or daily dates must cover the range
+at the export's cadence. A missing or duplicate batch, wrong range, or
+unexpected header stops the import before replacing the snapshot. The
+method records UTC CSV modification dates as the inferred export dates
+and separately records when the import ran.
 
 The mapping was checked against the live Google Trends autocomplete
 endpoint on 2026-12-02. Ten entries are entities marked **Topic** by Google.
@@ -41,14 +48,16 @@ state's batches on the same scale, with Education at 100. These scores are
 not search counts and should not be used to compare absolute popularity
 across states. Topics can overlap in what searches they capture.
 
-Missing/suppressed shares, zero shares, and an anchor share below five points
+Missing/suppressed shares (including `<1%`), zero shares, and an anchor share below five points
 leave a state unranked. The leading pair is tied if the second score is within
 5% of the first. Ties don't count as wins. If one topic wins at least 80% of
-rankable states, the script also requests the US country row from a worldwide
-map for each batch. It finds the topic whose share of summed fixed-set scores
-is highest relative to its share in the US row. It reports no standout if no
-topic is above its US share or the leading pair is within 5%. It does not
-substitute an average of state scores for the US row.
+rankable states, the national baseline comes from the US **Interest over time**
+CSVs. In each batch, divide each topic's arithmetic mean across time buckets
+by that batch's Education mean, then normalize the combined ratios to shares
+of their sum. Standout compares each state's fixed-set share to that US
+baseline. This is an estimate using the timeline, not a worldwide-map
+score or an average of states. It reports no standout if no topic is above
+its US share or the leading pair is within 5%.
 
 Use “Most searched among these topics,” not “what people care about.”
 Google Trends uses sampled, rounded search interest, and a later refresh of
