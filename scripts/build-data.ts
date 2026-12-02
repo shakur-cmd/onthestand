@@ -15,7 +15,7 @@ type Row = Record<string, string>;
 type Legislator = {
   id: { bioguide: string; icpsr?: number };
   name: { first: string; middle?: string; last: string; suffix?: string; official_full?: string };
-  terms: { type: "rep" | "sen"; state: string; party: string; district?: number; url?: string; phone?: string }[];
+  terms: { type: "rep" | "sen"; state: string; party: string; district?: number; url?: string; phone?: string; contact_form?: string }[];
 };
 
 async function download(url: string, cache: string, maxAge = Infinity): Promise<string>;
@@ -258,7 +258,7 @@ for (const chamber of chambers) {
     members.push({
       id: bioguide, icpsr: preferredMatch ? Number(preferredMatch.icpsr) : icpsr ?? null,
       name: displayName(name), first: name.first, last: name.last, party, state: term.state,
-      district: term.district ?? null, chamber, current: true, url: term.url, phone: term.phone,
+      district: term.district ?? null, chamber, current: true, url: term.url, phone: term.phone, contactForm: term.contact_form ?? null,
     });
   }
 
