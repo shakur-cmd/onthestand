@@ -1,0 +1,674 @@
+[
+  {
+    "id": "ldr26-schumer",
+    "member": "S000148",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Ran for leader. Said in November that he had the votes to win.",
+    "quote": "I have the votes.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-alsobrooks",
+    "member": "A000382",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Said in November that she had already committed to back Schumer before Van Hollen entered the race, and would keep her word.",
+    "quote": "And so I offered him my commitment, and I am a person of my word.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-andrews",
+    "member": null,
+    "name": "Annie Andrews",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Senator-elect from South Carolina. Listed by The Washington Post as supporting Schumer. In a statement to The Post and Courier she said neither candidate was the change she wanted, and that Schumer committed to putting a freshman on the leadership team.",
+    "quote": "he committed to putting one of us on the leadership team",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-baldwin",
+    "member": "B001230",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Said in a November statement that she backed Schumer, comparing it to keeping a winning baseball manager.",
+    "quote": "The Brewers just had a record season, and next year is not the time to change our management",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-blumenthal",
+    "member": "B001277",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Said in a November 12 statement that he continued to support Schumer for majority leader.",
+    "quote": "I continue to support Senator Schumer for Majority Leader.",
+    "source": {
+      "url": "https://www.blumenthal.senate.gov/newsroom/press/release/blumenthal-statement-on-senate-democratic-leadership",
+      "outlet": "Office of Sen. Richard Blumenthal",
+      "date": "2026-11-12"
+    }
+  },
+  {
+    "id": "ldr26-brown",
+    "member": null,
+    "name": "Sherrod Brown",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Senator-elect from Ohio. The Washington Post lists him as supporting Schumer, one of at least two incoming senators it says backed him. No quote given on the page.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-colom",
+    "member": null,
+    "name": "Scott Colom",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Senator-elect from Mississippi. Said after the vote that he decided Schumer was best positioned to help him deliver for Mississippi.",
+    "quote": "I decided Senator Schumer is best positioned to help me get results for Mississippi.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-cortezmasto",
+    "member": "C001113",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Posted on X in November that she would support Schumer as leader.",
+    "quote": "I will be supporting him as our Democratic leader.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-fetterman",
+    "member": "F000479",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Listed by The Washington Post as supporting Schumer. Told Fox News in November it would be troubling if colleagues elected Van Hollen, whom he described as hostile to Israel.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-gallego",
+    "member": "G000574",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Listed by The Washington Post as supporting Schumer. Told reporters he wanted continuity, and that ideas Van Hollen pushed would be folded in.",
+    "quote": "I think it’s important that we have continuity.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-gillibrand",
+    "member": "G000555",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Listed by The Washington Post as supporting Schumer. Said in November the caucus was grateful for his work winning seats.",
+    "quote": "You will see, despite all the grumblings, enormous gratitude for the hard work he has done to get us to this position",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-hirono",
+    "member": "H001042",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Told reporters in November she was supporting Schumer, while praising Van Hollen.",
+    "quote": "I am supporting Chuck.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-kaine",
+    "member": "K000384",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Said after the vote that Schumer earned his support, and that he expects a contested leadership race in 2028.",
+    "quote": "he’s earned my support to be Democratic Majority Leader for the 120th Congress",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-kelly",
+    "member": "K000377",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Listed by The Washington Post as supporting Schumer. Told reporters in November that Schumer worked hard to win back the majority.",
+    "quote": "He’s worked really hard to get the majority back",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-king",
+    "member": "K000383",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Said in a November statement that he saw no reason to change leaders after the election.",
+    "quote": "I see no reason to change the leadership that helped make that success possible",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-reed",
+    "member": "R000122",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Said in a November statement that he would support Schumer as leader.",
+    "quote": "I will support Senator Schumer as leader for the simple reason that Chuck is incredibly effective at the job.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-rosen",
+    "member": "R000608",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Posted on X in November backing Schumer to keep leading the caucus.",
+    "quote": "I know he has the experience and the fight to continue leading our diverse caucus at this crucial moment",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-schatz",
+    "member": "S001194",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Listed by The Washington Post as supporting Schumer. Credited him in a November statement with leading Democrats back to the majority.",
+    "quote": "And it was not the first time he has led this caucus back to the majority.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-warner",
+    "member": "W000805",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Said in a November statement that Schumer had earned his vote for another two years as leader.",
+    "quote": "he has earned my vote to serve another two years as leader",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-whitehouse",
+    "member": "W000802",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Said in a November statement that Schumer had earned another term as leader.",
+    "quote": "Schumer delivering a Democratic Senate certainly justifies another term as leader",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-wyden",
+    "member": "W000779",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Said after the vote that he decided Schumer was best prepared to help him deliver for Oregon.",
+    "quote": "I decided Chuck Schumer is the best prepared to help me deliver for Oregon.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-vanhollen",
+    "member": "V000128",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Ran for leader against Schumer and lost 38-12.",
+    "quote": "The voters called for big change, and this is a time that we have to deliver for people across the country",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-elsayed",
+    "member": null,
+    "name": "Abdul El-Sayed",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Senator-elect from Michigan. Said in November that he backed Van Hollen.",
+    "quote": "It’s more about being for Senator Van Hollen.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-flanagan",
+    "member": null,
+    "name": "Peggy Flanagan",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Senator-elect from Minnesota. Listed by The Washington Post as supporting Van Hollen. In a post on X she praised him and called for Democrats to unite behind Schumer.",
+    "quote": "Chris Van Hollen has always led with courage and heart, and I’m grateful he stepped up in this moment",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-hamilton",
+    "member": null,
+    "name": "Adam Hamilton",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Senator-elect from Kansas. Listed by The Washington Post as supporting Van Hollen. Posted on X after the vote that he voted for new leadership.",
+    "quote": "Today I voted to support new leadership in the Democratic caucus.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-jackson",
+    "member": null,
+    "name": "Troy Jackson",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Senator-elect from Maine. Listed by The Washington Post as supporting Van Hollen. Said the week before the vote that he wanted a leader who would push to end the filibuster and pass Medicare for All.",
+    "quote": "I want a leader who’ll bring those fights to the floor.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-markey",
+    "member": "M000133",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Posted on X that he voted for Van Hollen.",
+    "quote": "I cast my vote for Senator Van Hollen",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-merkley",
+    "member": "M001176",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Listed by The Washington Post as supporting Van Hollen. Posted on X in November calling for leadership that serves the people, not the privileged and powerful.",
+    "quote": "We need leadership that carries that responsibility in their heart and gut.",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-sanders",
+    "member": "S000033",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Posted on X after the vote that he strongly supported Van Hollen and was disappointed by the result.",
+    "quote": "I strongly supported Chris Van Hollen",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-slotkin",
+    "member": "S001208",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Said in a November video that she would support Van Hollen.",
+    "quote": "I will be supporting Chris Van Hollen",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-welch",
+    "member": "W000800",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Said after the vote that Van Hollen had earned his support.",
+    "quote": "he has earned my support for Senate Leader",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-ossoff",
+    "member": "O000174",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "abstained",
+    "summary": "His spokesperson said he voted for neither candidate and abstained, and congratulated Schumer on winning.",
+    "quote": "Sen. Ossoff voted for neither candidate, abstaining in today’s leadership election",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-turek",
+    "member": null,
+    "name": "Josh Turek",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Senator-elect from Iowa. Said after the vote that he wrote in Sen. Tammy Duckworth, who was not running, to push for leadership from the Midwest.",
+    "quote": "that’s why I voted for Senator Duckworth today",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-stratton",
+    "member": null,
+    "name": "Juliana Stratton",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "said",
+    "summary": "Senator-elect from Illinois. Said after the vote that she did not vote for Schumer. She did not say who she voted for.",
+    "quote": "While I did not support Senator Schumer in today’s election",
+    "source": {
+      "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
+      "outlet": "The Washington Post (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-warren-hill",
+    "member": "W000817",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "declined",
+    "summary": "Declined on the day of the vote to say whether she voted for Schumer or Van Hollen.",
+    "source": {
+      "url": "https://www.yahoo.com/news/politics/articles/warren-keeps-her-vote-schumer-231655256.html",
+      "outlet": "The Hill (via Yahoo News)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "ldr26-warren-gazette",
+    "member": "W000817",
+    "event": {
+      "kind": "other",
+      "title": "Senate Democratic leader election (secret ballot)",
+      "date": "2026-12-01"
+    },
+    "type": "declined",
+    "summary": "Repeatedly said \"no comment\" to reporters on the day of the vote when asked how she voted, and did not answer the paper's request for comment.",
+    "quote": "no comment",
+    "source": {
+      "url": "https://gazettenet.com/2026/12/01/western-mass-progressives-disappointed-as-schumer-wins-warren-stays-silent-on-her-vote/",
+      "outlet": "Daily Hampshire Gazette",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "s119-843-booker",
+    "member": "B001288",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-843",
+      "title": "Iran war powers resolution (H.Con.Res. 86), adopted 50-48",
+      "date": "2026-06-23"
+    },
+    "type": "said",
+    "summary": "Called the Senate's adoption of the nonbinding Iran war powers resolution another step in the right direction, while saying the approach has flaws.",
+    "quote": "Every week we've been chipping away and seeing the truth that most of America doesn't approve of this",
+    "source": {
+      "url": "https://rollcall.com/2026/06/23/senate-joins-house-in-calling-for-stop-to-us-war-on-iran/",
+      "outlet": "Roll Call",
+      "date": "2026-06-23"
+    }
+  },
+  {
+    "id": "s119-928-duckworth",
+    "member": "D000622",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-928",
+      "title": "Iran war powers resolution (H.Con.Res. 93), rejected 48-51",
+      "date": "2026-11-19"
+    },
+    "type": "said",
+    "summary": "Speaking as the Senate voted on the resolution, said Congress had already tried tool after tool and cutting off money for the war is now the only way to end it. Vowed to vote against any stopgap funding bill without her amendment to defund it.",
+    "quote": "Nine months in, defunding the war is the only way to force Trump to end it",
+    "source": {
+      "url": "https://www.rollcall.com/2026/11/19/iran-resolution-blocked-in-first-war-powers-vote-since-midterms",
+      "outlet": "Roll Call",
+      "date": "2026-11-19"
+    }
+  },
+  {
+    "id": "s119-928-bennet",
+    "member": "B001267",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-928",
+      "title": "Iran war powers resolution (H.Con.Res. 93), rejected 48-51",
+      "date": "2026-11-19"
+    },
+    "type": "said",
+    "summary": "On the day of the vote, proposed an amendment to bar money for U.S. combat in or over Iran unless Congress authorizes it.",
+    "quote": "When we vote on short-term spending in the near future, we can fund the government and end this war.",
+    "source": {
+      "url": "https://www.rollcall.com/2026/11/19/iran-resolution-blocked-in-first-war-powers-vote-since-midterms",
+      "outlet": "Roll Call",
+      "date": "2026-11-19"
+    }
+  }
+]
