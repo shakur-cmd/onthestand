@@ -8,7 +8,7 @@ const b = await chromium.launch({ executablePath: process.env.HOME + '/Library/C
 const ctx = await b.newContext({ viewport: { width: W, height: 900 } });
 const page = await ctx.newPage();
 let fails = 0; const check = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fails++; };
-const errs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+const errs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error' && !/search-interest\.json$/.test(m.location().url || '')) errs.push(m.text()); });
 
 const statements = await (await fetch(DATA + 'statements.json')).json();
 const members = await (await fetch(DATA + 'members.json')).json();

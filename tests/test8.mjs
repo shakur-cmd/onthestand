@@ -1,5 +1,5 @@
-// Review fixes for the ask flow: the own-words lock cannot be gamed, asking is tied to the reader's own
-// saved location, opening a sheet records nothing, and the copied message is complete and unaltered.
+// Review fixes for the message flow: the own-words lock cannot be gamed, messaging is tied to the reader's own
+// saved location, opening a message records nothing, and the copied message is complete and unaltered.
 import { chromium } from 'playwright';
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
 const DATA = BASE.replace('/a/', '/data/');
@@ -21,6 +21,7 @@ async function context(loc) {
   return { c, p };
 }
 const laken = (p) => p.locator('article.bill', { hasText: /\bS\. 5\b/ }).first();
+const pick = (p, m, tone) => laken(p).locator(`.vote.head .vote-row[data-m="${m}"] .take [data-tone="${tone}"]`).click().then(() => p.waitForSelector(`.vote-row[data-m="${m}"] #askpanel`, T));
 
 try {
   // 1. The lock: whitespace tricks, digits, the other tone's prefill, and part of a prefill do not count.
@@ -28,10 +29,9 @@ try {
     const { c, p } = await context({ s: 'GA', d: 5, zip: '30303' });
     await p.goto(BASE + '#s=GA&d=5&i=Immigration');
     await p.waitForSelector('article.bill', T);
-    await laken(p).locator('.vote.head .vote-row[data-m="O000174"] [data-act="ask"][data-tone="disagree"]').click();
-    await p.waitForSelector('#ask[open]', T);
-    const disagree = await p.locator('#ask .opener').innerText();
-    const send = p.locator('#ask [data-act="send"]');
+    await pick(p, 'O000174', 'disagree');
+    const disagree = await p.locator('#askpanel .opener').innerText();
+    const send = p.locator('#askpanel [data-act="send"]');
     const locked = async (text, what) => { await p.fill('#own', text); check(await send.isDisabled(), 'locked: ' + what); };
     await locked(disagree.replace(/ /g, '  '), 'prefill with double spaces');
     await locked(disagree.replace(/ /g, '\n'), 'prefill with newlines');
@@ -48,8 +48,8 @@ try {
     await p.fill('#own', '');
     check(/different words/.test(await p.locator('#ask-note').innerText()), 'the hint says the words must be different');
     await p.fill('#own', disagree);
-    await p.locator('#ask [data-act="tone"][data-tone="agree"]').click();
-    check(await send.isDisabled(), 'locked: disagree prefill pasted, then switched to agree');
+    await pick(p, 'O000174', 'agree');
+    check(/^Thank/.test(await p.locator('#askpanel .opener').innerText()) && await send.isDisabled(), 'locked: disagree prefill pasted, then switched to agree');
     await p.fill('#own', OWN);
     check(!(await send.isDisabled()), 'unlocked by a real sentence');
     await c.close();
@@ -61,27 +61,32 @@ try {
     const { c, p } = await context({ s: 'MA', d: 7, zip: '02139' });
     await p.goto(share);
     await p.waitForSelector('.shared', T);
-    check((await p.locator('[data-act="ask"]').count()) === 0, 'MA reader viewing a GA take gets no ask buttons for GA members');
+    await pick(p, 'O000174', 'disagree');
+    check((await p.locator('#own, [data-act="send"], #call').count()) === 0 && (await p.locator('#askpanel .sharewrap').count()) === 1, 'MA reader viewing a GA take can share a take but gets no message to GA members');
     check(!/I am a constituent/i.test(await p.locator('body').evaluate((e) => e.textContent)), 'no constituent claim on that page');
     await c.close();
     const fresh = await context(null);
     await fresh.p.goto(share);
     await fresh.p.waitForSelector('.shared', T);
-    check((await fresh.p.locator('[data-act="ask"]').count()) === 0, 'a reader with no saved location gets no ask buttons from a shared link');
+    await pick(fresh.p, 'O000174', 'agree');
+    check((await fresh.p.locator('#own, [data-act="send"]').count()) === 0, 'a reader with no saved location gets no message from a shared link');
     await fresh.p.goto('about:blank');
     await fresh.p.goto(BASE + '#s=GA&d=5&i=Immigration');
     await fresh.p.waitForSelector('article.bill', T);
-    check((await fresh.p.locator('[data-act="ask"]').count()) === 0, 'a plain link with no saved location: no ask buttons yet');
+    await pick(fresh.p, 'O000174', 'agree');
+    check((await fresh.p.locator('#own, [data-act="send"]').count()) === 0, 'a plain link with no saved location: no message yet');
     await fresh.p.click('[data-act="claim-loc"]');
-    await fresh.p.waitForSelector('[data-act="ask"]', T);
+    await fresh.p.waitForSelector('article.bill', T);
+    await pick(fresh.p, 'O000174', 'agree');
+    await fresh.p.waitForSelector('#askpanel #own', T);
     check(JSON.parse(await fresh.p.evaluate(() => localStorage.getItem('wts-a-loc'))).s === 'GA', '"I live here" saves the place and turns asking on');
     await fresh.c.close();
     // A GA-5 reader asking from a link made in their own district: the script uses their own ZIP.
     const own = await context({ s: 'GA', d: 5, zip: '30303' });
     await own.p.goto(share);
     await own.p.waitForSelector('.shared', T);
-    await laken(own.p).locator('.vote.head .vote-row[data-m="W000788"] [data-act="ask"][data-tone="disagree"]').click();
-    check(/constituent in ZIP 30303/.test(await own.p.locator('#ask .script').innerText()), 'own members from a shared link: script uses the reader\'s own ZIP');
+    await pick(own.p, 'W000788', 'disagree');
+    check(/constituent in ZIP 30303/.test(await own.p.locator('#askpanel .script').innerText()), 'own members from a shared link: script uses the reader\'s own ZIP');
     await own.c.close();
   }
 
@@ -92,10 +97,12 @@ try {
     await p.waitForSelector('article.bill', T);
     while (await p.locator('[data-act="more-bills"]').count()) await p.click('[data-act="more-bills"]');
     await p.locator('.vote-row.pX [data-act="ask"]').first().click();
-    await p.waitForSelector('#ask[open]', T);
-    await p.click('#ask [data-act="close-ask"]');
-    check(Object.keys(JSON.parse(await p.evaluate(() => localStorage.getItem('wts-a-takes') || '{}'))).length === 0, 'opening and closing a missed-vote sheet adds nothing to your take');
-    check((await p.locator('[data-act="open-share"]').count()) === 0, 'and offers no share of a take you never made');
+    await p.waitForSelector('#askpanel', T);
+    check((await p.locator('#askpanel .sharewrap').count()) === 0, 'a missed-vote message has no share card');
+    await p.click('#askpanel [data-act="close-ask"]');
+    await p.waitForSelector('#askpanel', { ...T, state: 'detached' });
+    check(Object.keys(JSON.parse(await p.evaluate(() => localStorage.getItem('wts-a-takes') || '{}'))).length === 0, 'opening and closing a missed-vote message adds nothing to your take');
+    check((await p.locator('[data-act="open-share"], .sharewrap').count()) === 0, 'and offers no share of a take you never made');
     await c.close();
   }
 
@@ -104,12 +111,12 @@ try {
     const { c, p } = await context({ s: 'GA', d: 5, zip: '30303' });
     await p.goto(BASE + '#s=GA&d=5&i=Immigration');
     await p.waitForSelector('article.bill', T);
-    await laken(p).locator('.vote.head .vote-row[data-m="O000174"] [data-act="ask"][data-tone="agree"]').click();
+    await pick(p, 'O000174', 'agree');
     const typed = '  ' + OWN + '\n\nSigned, a neighbor  ';
     await p.fill('#own', typed);
-    const opener = await p.locator('#ask .opener').innerText();
+    const opener = await p.locator('#askpanel .opener').innerText();
     const pop = c.waitForEvent('page', T).catch(() => null);
-    await p.click('#ask [data-act="send"]');
+    await p.click('#askpanel [data-act="send"]');
     await pop;
     const clip = await p.evaluate(() => navigator.clipboard.readText());
     check(clip.includes(typed), 'clipboard keeps their words exactly, spaces and all');
@@ -119,10 +126,10 @@ try {
     await nf.c.route('**/data/members.json', (r) => r.fulfill({ json: members.map((m) => (m.id === ossoff.id ? { ...m, contactForm: null } : m)) }));
     await nf.p.goto(BASE + '#s=GA&d=5&i=Immigration');
     await nf.p.waitForSelector('article.bill', T);
-    await laken(nf.p).locator('.vote.head .vote-row[data-m="O000174"] [data-act="ask"][data-tone="agree"]').click();
+    await pick(nf.p, 'O000174', 'agree');
     await nf.p.fill('#own', OWN);
     const pop2 = nf.c.waitForEvent('page', T).catch(() => null);
-    await nf.p.click('#ask [data-act="send"]');
+    await nf.p.click('#askpanel [data-act="send"]');
     await pop2;
     await nf.p.waitForTimeout(200);
     const note = await nf.p.locator('#ask-note').innerText();
@@ -135,26 +142,27 @@ try {
     const { c, p } = await context({ s: 'GA', d: 5, zip: '30303' });
     await p.goto(BASE + '#s=GA&d=5&i=Immigration');
     await p.waitForSelector('article.bill', T);
-    await laken(p).locator('.vote.head .vote-row[data-m="O000174"] [data-act="ask"][data-tone="disagree"]').click();
+    const close = async () => { await p.click('#askpanel [data-act="close-ask"]'); await p.waitForSelector('#askpanel', { ...T, state: 'detached' }); };
+    await pick(p, 'O000174', 'disagree');
     await p.fill('#own', OWN);
-    check(/called/.test(await p.locator('#ask [data-act="sent"]').innerText()), 'Senate done button covers calling too');
-    await p.click('#ask [data-act="close-ask"]');
-    await laken(p).locator('.vote.head .vote-row[data-m="W000790"] [data-act="ask"][data-tone="disagree"]').click();
+    check(/called/.test(await p.locator('#askpanel [data-act="sent"]').innerText()), 'Senate done button covers calling too');
+    await close();
+    await pick(p, 'W000790', 'disagree');
     check((await p.inputValue('#own')) === OWN, 'draft carries to the other senator on the same vote and take');
-    await p.click('#ask [data-act="close-ask"]');
-    // Flipping the take on an empty sheet must not relabel a saved draft for the other take.
-    await laken(p).locator('.vote.head .vote-row[data-m="W000790"] [data-act="ask"][data-tone="agree"]').click();
-    await p.click('#ask [data-act="tone"][data-tone="disagree"]');
+    await close();
+    // Flipping the take on an empty message must not relabel a saved draft for the other take.
+    await pick(p, 'W000790', 'agree');
+    await pick(p, 'W000790', 'disagree');
     await p.fill('#own', '');
-    await p.click('#ask [data-act="tone"][data-tone="agree"]');
-    await p.click('#ask [data-act="close-ask"]');
-    await laken(p).locator('.vote.head .vote-row[data-m="O000174"] [data-act="ask"][data-tone="agree"]').click();
-    check((await p.inputValue('#own')) === '' && await p.locator('#ask [data-act="send"]').isDisabled(), 'a disagree draft never shows up on an agree sheet');
-    await p.click('#ask [data-act="close-ask"]');
-    const other = p.locator('article.bill').filter({ hasNotText: /\bS\. 5\b/ }).locator('.vote-row[data-m="O000174"] [data-act="ask"]').first();
+    await pick(p, 'W000790', 'agree');
+    await close();
+    await pick(p, 'O000174', 'agree');
+    check((await p.inputValue('#own')) === '' && await p.locator('#askpanel [data-act="send"]').isDisabled(), 'a disagree draft never shows up on an agree message');
+    await close();
+    const other = p.locator('article.bill').filter({ hasNotText: /\bS\. 5\b/ }).locator('.vote-row[data-m="O000174"] .take [data-act="take"]').first();
     await other.click();
-    await p.waitForSelector('#ask[open]', T);
-    check((await p.inputValue('#own')) === '' && await p.locator('#ask [data-act="send"]').isDisabled(), 'a different vote starts empty and locked');
+    await p.waitForSelector('#askpanel #own', T);
+    check((await p.inputValue('#own')) === '' && await p.locator('#askpanel [data-act="send"]').isDisabled(), 'a different vote starts empty and locked');
     await c.close();
   }
 } catch (e) { fails++; console.log('EXCEPTION ' + e.message.split('\n')[0]); }

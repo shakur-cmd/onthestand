@@ -1,0 +1,593 @@
+{
+ "source": "Google Trends",
+ "url": "https://trends.google.com/trends/explore?date=2025-11-30%202026-11-30&geo=US&q=test",
+ "window": {
+  "from": "2025-11-30",
+  "to": "2026-11-30"
+ },
+ "fetched": "2026-12-01T12:00:00.000Z",
+ "method": "Test fixture. Education = 100 anchor.",
+ "topics": [
+  {
+   "id": "/m/test00",
+   "label": "Education",
+   "issue": "Education",
+   "type": "topic"
+  },
+  {
+   "id": "/m/test01",
+   "label": "Health care",
+   "issue": "Health",
+   "type": "topic"
+  },
+  {
+   "id": "/m/test02",
+   "label": "Immigration",
+   "issue": "Immigration",
+   "type": "topic"
+  },
+  {
+   "id": "/m/test03",
+   "label": "Inflation",
+   "issue": "Economics and Public Finance",
+   "type": "topic"
+  },
+  {
+   "id": "/m/test04",
+   "label": "Social Security",
+   "issue": "Social Welfare",
+   "type": "topic"
+  },
+  {
+   "id": "/m/test05",
+   "label": "Crime",
+   "issue": "Crime and Law Enforcement",
+   "type": "topic"
+  },
+  {
+   "id": "/m/test06",
+   "label": "Climate change",
+   "issue": "Environmental Protection",
+   "type": "topic"
+  },
+  {
+   "id": "/m/test07",
+   "label": "Abortion",
+   "issue": "Health",
+   "type": "topic"
+  },
+  {
+   "id": "/m/test08",
+   "label": "Gun control",
+   "issue": "Crime and Law Enforcement",
+   "type": "topic"
+  },
+  {
+   "id": "/m/test09",
+   "label": "Affordable housing",
+   "issue": "Housing and Community Development",
+   "type": "topic"
+  },
+  {
+   "id": "/m/test10",
+   "label": "Taxes",
+   "issue": "Taxation",
+   "type": "topic"
+  },
+  {
+   "id": "/m/test11",
+   "label": "Military",
+   "issue": "Armed Forces and National Security",
+   "type": "topic"
+  }
+ ],
+ "states": {
+  "AL": {
+   "top": "/m/test01",
+   "runnerUp": "/m/test03",
+   "scores": {
+    "/m/test01": 180.0,
+    "/m/test03": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "AK": {
+   "top": "/m/test03",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test03": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "AZ": {
+   "top": "/m/test09",
+   "runnerUp": "/m/test04",
+   "scores": {
+    "/m/test09": 180.0,
+    "/m/test04": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "AR": {
+   "top": "/m/test04",
+   "runnerUp": "/m/test09",
+   "scores": {
+    "/m/test04": 180.0,
+    "/m/test09": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "CA": {
+   "top": "/m/test02",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test02": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "CO": {
+   "top": "/m/test01",
+   "runnerUp": "/m/test03",
+   "scores": {
+    "/m/test01": 180.0,
+    "/m/test03": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "CT": {
+   "top": "/m/test03",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test03": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "DE": {
+   "top": "/m/test09",
+   "runnerUp": "/m/test04",
+   "scores": {
+    "/m/test09": 180.0,
+    "/m/test04": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "FL": {
+   "top": "/m/test04",
+   "runnerUp": "/m/test09",
+   "scores": {
+    "/m/test04": 180.0,
+    "/m/test09": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "GA": {
+   "top": "/m/test02",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test02": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "HI": {
+   "top": "/m/test01",
+   "runnerUp": "/m/test03",
+   "scores": {
+    "/m/test01": 180.0,
+    "/m/test03": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "ID": {
+   "top": "/m/test03",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test03": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "IL": {
+   "top": "/m/test09",
+   "runnerUp": "/m/test04",
+   "scores": {
+    "/m/test09": 180.0,
+    "/m/test04": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "IN": {
+   "top": "/m/test04",
+   "runnerUp": "/m/test09",
+   "scores": {
+    "/m/test04": 180.0,
+    "/m/test09": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "IA": {
+   "top": "/m/test02",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test02": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "KS": {
+   "top": "/m/test01",
+   "runnerUp": "/m/test03",
+   "scores": {
+    "/m/test01": 180.0,
+    "/m/test03": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "KY": {
+   "top": "/m/test03",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test03": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "LA": {
+   "top": "/m/test09",
+   "runnerUp": "/m/test04",
+   "scores": {
+    "/m/test09": 180.0,
+    "/m/test04": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "ME": {
+   "top": "/m/test04",
+   "runnerUp": "/m/test09",
+   "scores": {
+    "/m/test04": 180.0,
+    "/m/test09": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "MD": {
+   "top": "/m/test02",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test02": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "MA": {
+   "top": "/m/test01",
+   "runnerUp": "/m/test03",
+   "scores": {
+    "/m/test01": 180.0,
+    "/m/test03": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "MI": {
+   "top": "/m/test03",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test03": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "MN": {
+   "top": "/m/test09",
+   "runnerUp": "/m/test04",
+   "scores": {
+    "/m/test09": 180.0,
+    "/m/test04": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "MS": {
+   "top": "/m/test04",
+   "runnerUp": "/m/test09",
+   "scores": {
+    "/m/test04": 180.0,
+    "/m/test09": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "MO": {
+   "top": "/m/test02",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test02": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "MT": {
+   "top": "/m/test01",
+   "runnerUp": "/m/test03",
+   "scores": {
+    "/m/test01": 180.0,
+    "/m/test03": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "NE": {
+   "top": "/m/test03",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test03": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "NV": {
+   "top": "/m/test09",
+   "runnerUp": "/m/test04",
+   "scores": {
+    "/m/test09": 180.0,
+    "/m/test04": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "NH": {
+   "top": "/m/test04",
+   "runnerUp": "/m/test09",
+   "scores": {
+    "/m/test04": 180.0,
+    "/m/test09": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "NJ": {
+   "top": "/m/test02",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test02": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "NM": {
+   "top": "/m/test01",
+   "runnerUp": "/m/test03",
+   "scores": {
+    "/m/test01": 180.0,
+    "/m/test03": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "NY": {
+   "top": "/m/test03",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test03": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "NC": {
+   "top": "/m/test09",
+   "runnerUp": "/m/test04",
+   "scores": {
+    "/m/test09": 180.0,
+    "/m/test04": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "ND": {
+   "top": "/m/test04",
+   "runnerUp": "/m/test09",
+   "scores": {
+    "/m/test04": 180.0,
+    "/m/test09": 150.0
+   },
+   "tie": true,
+   "lowData": false
+  },
+  "OH": {
+   "top": "/m/test02",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test02": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "OK": {
+   "top": "/m/test01",
+   "runnerUp": "/m/test03",
+   "scores": {
+    "/m/test01": 180.0,
+    "/m/test03": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "OR": {
+   "top": "/m/test03",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test03": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "PA": {
+   "top": "/m/test09",
+   "runnerUp": "/m/test04",
+   "scores": {
+    "/m/test09": 180.0,
+    "/m/test04": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "RI": {
+   "top": "/m/test04",
+   "runnerUp": "/m/test09",
+   "scores": {
+    "/m/test04": 180.0,
+    "/m/test09": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "SC": {
+   "top": "/m/test02",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test02": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "SD": {
+   "top": "/m/test01",
+   "runnerUp": "/m/test03",
+   "scores": {
+    "/m/test01": 180.0,
+    "/m/test03": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "TN": {
+   "top": "/m/test03",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test03": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "TX": {
+   "top": "/m/test09",
+   "runnerUp": "/m/test04",
+   "scores": {
+    "/m/test09": 180.0,
+    "/m/test04": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "UT": {
+   "top": "/m/test04",
+   "runnerUp": "/m/test09",
+   "scores": {
+    "/m/test04": 180.0,
+    "/m/test09": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "VT": {
+   "top": "/m/test02",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test02": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": true,
+   "lowData": false
+  },
+  "VA": {
+   "top": "/m/test01",
+   "runnerUp": "/m/test03",
+   "scores": {
+    "/m/test01": 180.0,
+    "/m/test03": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "WA": {
+   "top": "/m/test03",
+   "runnerUp": "/m/test01",
+   "scores": {
+    "/m/test03": 180.0,
+    "/m/test01": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "WV": {
+   "top": "/m/test09",
+   "runnerUp": "/m/test04",
+   "scores": {
+    "/m/test09": 180.0,
+    "/m/test04": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "WI": {
+   "top": "/m/test04",
+   "runnerUp": "/m/test09",
+   "scores": {
+    "/m/test04": 180.0,
+    "/m/test09": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  },
+  "WY": {
+   "top": null,
+   "runnerUp": null,
+   "scores": {},
+   "tie": false,
+   "lowData": true
+  },
+  "DC": {
+   "top": "/m/test01",
+   "runnerUp": "/m/test03",
+   "scores": {
+    "/m/test01": 180.0,
+    "/m/test03": 150.0
+   },
+   "tie": false,
+   "lowData": false
+  }
+ }
+}

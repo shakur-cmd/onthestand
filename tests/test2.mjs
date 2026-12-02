@@ -24,7 +24,8 @@ const open = async (hash, sel = 'article.bill') => { await page.goto('about:blan
 const showAll = async () => { while (await page.locator('[data-act="more-bills"]').count()) { await page.click('[data-act="more-bills"]'); await page.waitForTimeout(60); } };
 const card = (re) => page.locator('article.bill', { hasText: re }).first();
 // Agree or disagree from a card, then close the sheet without sending anything.
-const take = async (loc, tone) => { await loc.click(); await page.waitForSelector('#ask[open]'); if (tone) await page.click(`#ask [data-act="tone"][data-tone="${tone}"]`); await page.click('#ask [data-act="close-ask"]'); await page.waitForSelector('#ask:not([open])', { state: 'attached' }); };
+// A take: tap I agree or I disagree (the message opens inline under that vote), optionally switch, then close it.
+const take = async (loc, tone) => { await loc.click(); await page.waitForSelector('#askpanel'); if (tone) await page.locator('.vote-row:has(#askpanel) .take [data-tone="' + tone + '"]').click(); await page.click('#askpanel [data-act="close-ask"]'); await page.waitForSelector('#askpanel', { state: 'detached' }); };
 const shareText = async () => { await page.locator('[data-act="open-share"]').first().click(); await page.waitForSelector('#sharebox[open]'); const t = await page.locator('#sharetext').textContent(); await page.keyboard.press('Escape'); return t; };
 const members = await (await fetch(DATA + 'members.json')).json();
 
@@ -35,7 +36,7 @@ try {
   const sj = card('S.J.Res. 71');
   const sjText = await sj.innerText();
   check(/Defeated 47 to 51/.test(sjText) && !/Passed 47 to 51/.test(sjText), 'S.J.Res. 71 says Defeated 47 to 51');
-  await take(sj.locator('[data-act="ask"][data-tone="agree"]').first());
+  await take(sj.locator('.take [data-act="take"][data-tone="agree"]').first());
   const sjShare = await shareText();
   check(/defeated 47 to 51/i.test(sjShare) && !/passed 47 to 51/i.test(sjShare), 'share text says defeated');
   await page.evaluate(() => localStorage.removeItem('wts-a-takes'));
@@ -86,7 +87,7 @@ try {
   // Plain issue names, official name on the record page.
   await page.click('[data-act="edit-issue"]');
   await page.waitForSelector('#irows');
-  check((await page.locator('[data-i="Economics and Public Finance"]').innerText()) === 'Budget, taxes and spending', 'issue row uses the plain name');
+  check(/^Budget, taxes and spending\s+\d+ votes$/.test(await page.locator('#irows [data-i="Economics and Public Finance"]').innerText()), 'issue row uses the plain name, with its vote count');
   await page.click('[data-i="Economics and Public Finance"]');
   await page.waitForSelector('article.bill');
   check(/Congress\.gov policy area: Economics and Public Finance/.test(await page.locator('.pagehead').innerText()), 'official policy area named on the record page');
@@ -95,12 +96,12 @@ try {
   await page.evaluate(() => localStorage.removeItem('wts-a-takes'));
   await open('s=GA&d=5&i=Immigration');
   const lr2 = card(/\bS\. 5\b/);
-  await take(lr2.locator('.vote.head .vote-row[data-m="O000174"] [data-tone="agree"]'));
+  await take(lr2.locator('.vote.head .vote-row[data-m="O000174"] .take [data-tone="agree"]'));
   await lr2.locator('details.more summary').click();
   await lr2.locator('.more-body details.vrow summary').first().click();
-  await lr2.locator('.more-body [data-act="ask"]').first().waitFor();
-  check((await lr2.locator('.more-body [data-act="ask"]').count()) > 0, 'agree and disagree on folded votes too');
-  await take(lr2.locator('.more-body [data-act="ask"][data-tone="disagree"]').first());
+  await lr2.locator('.more-body [data-act="take"]').first().waitFor();
+  check((await lr2.locator('.more-body [data-act="take"]').count()) > 0, 'agree and disagree on folded votes too');
+  await take(lr2.locator('.more-body .take [data-act="take"][data-tone="disagree"]').first());
   const share = await shareText();
   console.log(share.split('\n').map((l) => '    ' + l).join('\n'));
   check((share.match(/senate\.gov\/legislative\/LIS\/roll_call_votes\/vote119\d\/vote_119_\d_\d{5}\.htm/g) || []).length === 2, 'each take links to its roll call');
@@ -135,7 +136,7 @@ try {
   await page.evaluate(() => localStorage.clear());
   await page.goto('about:blank'); await page.goto(BASE);
   await page.fill('#zip', '30303');
-  await page.waitForSelector('#isearch');
+  await page.waitForSelector('.loc');
   check(/Ossoff, Warnock, Williams/.test(await page.locator('.loc').innerText()), 'ZIP 30303 finds GA-5 in one step');
   check(JSON.parse(await page.evaluate(() => localStorage.getItem('wts-a-loc'))).zip === '30303', 'ZIP kept on the device for the call script');
   await page.click('[data-act="edit-where"]');

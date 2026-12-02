@@ -9,7 +9,8 @@ const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? 'PASS '
 const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const page = await ctx.newPage();
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+// The search-interest file is optional until the Trends script has run; its 404 is expected.
+page.on('console', (m) => { if (m.type() === 'error' && !/search-interest\.json$/.test(m.location().url || '')) errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e)));
 const requested = [];
 page.on('request', (r) => requested.push(r.url()));
@@ -19,13 +20,16 @@ try {
   await page.goto(BASE);
   await page.waitForSelector('#zip');
   check(!requested.some((u) => u.includes('votes-')), 'no vote files loaded on landing');
-  check(/See how your members of Congress voted\. Then ask them why\./.test(await app()) && (await page.locator('[data-act="zip-go"]').innerText()) === 'Show my members', 'state 1: one promise, ZIP field, one filled button');
+  check(/Who represents you, and how did they vote\?/.test(await app()) && (await page.locator('[data-act="zip-go"]').innerText()) === 'Find my members', 'home: one question, ZIP field, one filled button');
   check((await page.title()) === 'On the Stand', 'site is named On the Stand');
+  check((await page.locator('.map .tile').count()) === 56 && (await page.locator('#irows li').count()) === 10, 'home: tile map (50 states, DC, 5 territories) and the issue list below it');
 
-  // No ZIP: pick a state, then a district by tapping the tile.
-  await page.click('[data-act="pick-state"]');
-  await page.selectOption('#state', 'GA');
-  await page.waitForSelector('#isearch');
+  // No ZIP: tap a state on the map, say you live there, then add a district.
+  await page.click('.tile[data-s="GA"]');
+  await page.waitForSelector('#preview');
+  check(/Georgia/.test(await page.locator('#preview').innerText()), 'tapping a tile opens a card naming the state');
+  await page.click('#preview [data-act="live-here"]');
+  await page.waitForSelector('.loc');
   check(/Ossoff, Warnock/.test(await page.locator('.loc').innerText()), 'state alone shows both senators');
   await page.click('[data-act="add-district"]');
   await page.waitForSelector('.dtile');
@@ -35,7 +39,7 @@ try {
   await page.click('.dtile');
   await page.waitForSelector('#isearch');
   const loc = await page.locator('.loc').innerText();
-  check(/Ossoff, Warnock, Williams/.test(loc) && /Georgia, District 5/.test(loc), 'state 2 names your three members: ' + loc.replace(/\s+/g, ' '));
+  check(/Ossoff, Warnock, Williams/.test(loc) && /Georgia, District 5/.test(loc), 'home names your three members: ' + loc.replace(/\s+/g, ' '));
   check((await page.evaluate(() => localStorage.getItem('wts-a-loc'))) === '{"s":"GA","d":5}', 'location remembered on device');
 
   // State 2: plain rows, search, the leader election under "In the news", all 33.
@@ -71,18 +75,18 @@ try {
   await laken.locator('details.more summary').click();
   await laken.locator('.more-body details.vrow').first().waitFor();
   check(/ending debate|starting debate|Amendment/i.test(await laken.locator('.more-body').innerText()), 'folded votes listed in plain words');
-  check((await laken.locator('.more-body [data-act="ask"]:visible').count()) === 0, 'folded votes are plain rows: no buttons until a row is opened');
+  check((await laken.locator('.more-body [data-act="take"]:visible').count()) === 0, 'folded votes are plain rows: no buttons until a row is opened');
   await laken.locator('.more-body details.vrow summary').first().click();
-  check(/A vote|A proposed|change/i.test(await laken.locator('.more-body details.vrow').first().innerText()) && (await laken.locator('.more-body details.vrow').first().locator('[data-act="ask"]:visible').count()) > 0, 'opening a row explains it and shows its buttons');
+  check(/A vote|A proposed|change/i.test(await laken.locator('.more-body details.vrow').first().innerText()) && (await laken.locator('.more-body details.vrow').first().locator('[data-act="take"]:visible, [data-act="ask"]:visible').count()) > 0, 'opening a row explains it and shows its buttons');
 
   // A take on two members, then share.
   for (const [m, tone] of [['O000174', 'agree'], ['W000788', 'disagree']]) {
-    await laken.locator(`.vote.head .vote-row[data-m="${m}"] [data-act="ask"][data-tone="${tone}"]`).click();
-    await page.waitForSelector('#ask[open]');
-    await page.click('#ask [data-act="close-ask"]');
-    await page.waitForSelector('#ask:not([open])', { state: 'attached' });
+    await laken.locator(`.vote.head .vote-row[data-m="${m}"] [data-act="take"][data-tone="${tone}"]`).click();
+    await page.waitForSelector(`.vote-row[data-m="${m}"] #askpanel`);
+    await page.click('#askpanel [data-act="close-ask"]');
+    await page.waitForSelector('#askpanel', { state: 'detached' });
   }
-  check((await laken.locator('.vote.head .vote-row[data-m="O000174"] [data-tone="agree"]').getAttribute('aria-pressed')) === 'true', 'agree stays marked after closing the sheet');
+  check((await laken.locator('.vote.head .vote-row[data-m="O000174"] .take [data-tone="agree"]').getAttribute('aria-pressed')) === 'true', 'agree stays marked after closing the message');
   await laken.locator('[data-act="open-share"]').first().click();
   await page.waitForSelector('#sharebox[open]');
   const shareText = await page.locator('#sharetext').textContent();
@@ -113,7 +117,7 @@ try {
   check((await page.locator('.names li').count()) > 50, 'all names list renders');
 
   // Leader vote, secret ballot, from "In the news".
-  await page.click('[data-act="edit-issue"]');
+  await page.click('[data-act="tab"][data-p="news"]');
   await page.click('.news button');
   await page.waitForSelector('.sidetally');
   const ev = await app();
@@ -132,7 +136,7 @@ try {
   await page.goto(BASE + '#s=NJ&d=10&i=International%20Affairs');
   await page.waitForSelector('article.bill');
   if (await page.locator('[data-act="more-bills"]').count()) { await page.click('[data-act="more-bills"]'); await page.click('[data-act="more-bills"]').catch(() => {}); }
-  const booker = page.locator('#vote-s119-843 > .stmt', { hasText: 'chipping away' });
+  const booker = page.locator('#vote-s119-843 > .stmtcard', { hasText: 'chipping away' });
   check((await booker.count()) === 1 && await booker.isVisible(), 'Booker quote open on International Affairs for NJ');
 
   // A Senate-only nominations view for an at-large state.

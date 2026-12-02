@@ -11,12 +11,12 @@ const ctx = await browser.newContext({ viewport: { width: W, height: 844 } });
 await ctx.addInitScript(() => { const p = new URLSearchParams(location.hash.slice(1)); if (p.get('s') && !p.get('t')) localStorage.setItem('wts-a-loc', JSON.stringify({ s: p.get('s'), d: p.get('d') == null ? null : +p.get('d') })); });
 
 const page = await ctx.newPage();
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('console', (m) => { if (m.type() === 'error' && !/search-interest\.json$/.test(m.location().url || '')) errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e)));
 const app = () => page.locator('#app').innerText();
 const open = async (hash, sel = 'article.bill') => { await page.goto('about:blank'); await page.goto(BASE + '#' + hash); await page.waitForSelector(sel, { timeout: 8000 }); await page.waitForTimeout(150); };
 const showAll = async () => { while (await page.locator('[data-act="more-bills"]').count()) { await page.click('[data-act="more-bills"]'); await page.waitForTimeout(60); } };
-const take = async (loc, tone) => { await loc.click(); await page.waitForSelector('#ask[open]'); if (tone) await page.click(`#ask [data-act="tone"][data-tone="${tone}"]`); await page.click('#ask [data-act="close-ask"]'); await page.waitForSelector('#ask:not([open])', { state: 'attached' }); };
+const take = async (loc, tone) => { await loc.click(); await page.waitForSelector('#askpanel'); if (tone) await page.locator('.vote-row:has(#askpanel) .take [data-tone="' + tone + '"]').click(); await page.click('#askpanel [data-act="close-ask"]'); await page.waitForSelector('#askpanel', { state: 'detached' }); };
 const shareText = async () => { await page.locator('[data-act="open-share"]').first().click(); await page.waitForSelector('#sharebox[open]'); const t = await page.locator('#sharetext').textContent(); await page.keyboard.press('Escape'); return t; };
 const statements = await (await fetch(BASE.replace('/a/', '/data/statements.json'))).json();
 const LEADER = 'x%3Asenate-democratic-leader-election-secret-ballot';
@@ -46,7 +46,7 @@ try {
   check(/discharge petition/.test(veh) && /Congress\.gov files it under .*Congress/.test(veh) && (await aca.locator('.vehicle a[href*="yahoo.com"]').count()) === 1, 'vehicle note with official policy area and source');
 
   // The ordering rule for other members' statements lives in "How this works".
-  check(/voted against most of their party listed first/.test(await page.locator('#how').evaluate((e) => e.textContent)), 'statement order explained in How this works');
+  check(/voted against most of their party listed first/.test(await page.locator('#how-tpl').evaluate((e) => e.innerHTML)), 'statement order explained in How this works');
 
   // Leader page.
   await open('s=GA&d=5&i=' + LEADER, '.sidetally');
@@ -56,7 +56,7 @@ try {
   for (const c of ['Backed Schumer', 'Backed Van Hollen', 'Undecided before the vote', 'Declined to say', 'Abstained', 'Did not take part', 'No public statement found by us']) check(legend.includes(c), 'tally has ' + c);
   const mine = await page.locator('.evmine').innerText();
   check(/Abstained/.test(mine) && /Warnock/.test(mine), 'your senators shown with their category');
-  check(!/Senate Democratic leader election.*\d+ publicly backed/.test(await (async () => { await page.click('[data-act="edit-issue"]'); return page.locator('#irows').innerText(); })()), 'the news row is the title only, no counts');
+  check(!/Senate Democratic leader election.*\d+ publicly backed/.test(await (async () => { await page.click('[data-act="tab"][data-p="issues"]'); await page.waitForSelector('#irows'); return page.locator('#irows').innerText(); })()), 'the news row is the title only, no counts');
   await open('s=MA&d=7&i=' + LEADER + '&v=all', '.evsec');
   const warren = page.locator('.evsec .pcard', { hasText: 'Elizabeth Warren' });
   check((await warren.count()) === 1 && (await warren.locator('.src a').count()) === 2, 'Warren is one card with two sources');
@@ -86,7 +86,7 @@ try {
   // Bills your members could vote on come first (Houston, Health: a new House member).
   await open('s=TX&d=18&i=Health');
   const firstCard = page.locator('article.bill').first();
-  check((await firstCard.locator('[data-act="ask"]').count()) > 0, 'TX-18 Health opens on a bill your members voted on, with buttons');
+  check((await firstCard.locator('[data-act="take"]').count()) > 0, 'TX-18 Health opens on a bill your members voted on, with buttons');
   check(/could not vote on/.test(await page.locator('details.before summary').innerText().catch(() => '')), 'bills from before they took office are folded into one line');
 
   // Procedure in plain words.
@@ -96,7 +96,7 @@ try {
   await lr.locator('details.more summary').click();
   const procRow = lr.locator('.more-body details.vrow', { hasText: 'Procedure: ending debate' }).first();
   await procRow.locator('summary').click();
-  await take(procRow.locator('[data-tone="agree"]').first());
+  await take(procRow.locator('.take [data-tone="agree"]').first());
   const ptxt = await shareText();
   check(/On a vote to end debate on (whether to take up )?Laken Riley Act \(S\. 5\)/.test(ptxt) && !/cloture/i.test(ptxt), 'plain procedure phrasing');
 
@@ -104,8 +104,8 @@ try {
   await page.goto(BASE);
   await page.evaluate(() => localStorage.clear());
   await page.goto('about:blank'); await page.goto(BASE);
-  await page.click('[data-act="pick-state"]');
-  await page.selectOption('#state', 'GA');
+  await page.click('.tile[data-s="GA"]');
+  await page.click('#preview [data-act="live-here"]');
   await page.waitForSelector('[data-act="add-district"]');
   check((await page.locator('.dtile').count()) === 0 && /Ossoff/.test(await app()), 'state only: senators shown, district list collapsed');
 } catch (e) { fails.push('exception: ' + e.message.split('\n')[0]); console.log('EXCEPTION ' + e.message.split('\n')[0]); }
