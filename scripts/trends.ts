@@ -10,7 +10,7 @@ const definitions = [
   ["Climate change", "Environmental Protection"],
   ["Abortion", "Health"],
   ["Gun control", "Crime and Law Enforcement"],
-  ["Housing", "Housing and Community Development"],
+  ["Affordable housing", "Housing and Community Development"],
   ["Taxes", "Taxation"],
   ["Military", "Armed Forces and National Security"],
 ] as const;
@@ -49,22 +49,50 @@ export function rank(batches: Batch[], geoCode: string) {
   return { scores, lowData: false, top: first[0], runnerUp: second[0], tie: second[1] >= first[1] * 0.95 };
 }
 
+const root = "https://trends.google.com";
+const userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const cookies = new Map<string, string>();
 let nextRequest = 0;
-async function trends(endpoint: string, params: Record<string, string> = {}) {
+let retried = false;
+async function request(url: URL) {
   await Bun.sleep(Math.max(0, nextRequest - Date.now()));
   nextRequest = Date.now() + delay;
-  const url = new URL(`https://trends.google.com/trends/api/${endpoint}`);
+  const res = await fetch(url, {
+    headers: { "User-Agent": userAgent, Cookie: [...cookies.values()].join("; ") },
+    signal: AbortSignal.timeout(20_000),
+  });
+  for (const cookie of res.headers.getSetCookie()) {
+    const pair = cookie.split(";")[0];
+    cookies.set(pair.split("=")[0], pair);
+  }
+  if (res.status === 429 && !retried) {
+    retried = true;
+    const retryAfter = res.headers.get("Retry-After");
+    const wait = retryAfter && /^\d+$/.test(retryAfter) ? Number(retryAfter) * 1000
+      : retryAfter ? Date.parse(retryAfter) - Date.now() : 0;
+    console.warn("Google Trends returned 429. Waiting at least 60 seconds before one retry.");
+    await Bun.sleep(Math.max(60_000, Number.isFinite(wait) ? wait : 0));
+    return request(url);
+  }
+  if (!res.ok) throw new Error(`Google Trends ${url.pathname}: HTTP ${res.status}. Stopping without publishing.`);
+  return res;
+}
+async function trends(endpoint: string, params: Record<string, string> = {}) {
+  const url = new URL(`/trends/api/${endpoint}`, root);
   url.search = new URLSearchParams({ hl: "en-US", tz: "0", ...params }).toString();
-  const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
-  if (!res.ok) throw new Error(`Google Trends ${endpoint}: HTTP ${res.status}. Stopping without publishing.`);
-  return JSON.parse((await res.text()).split("\n").slice(1).join("\n"));
+  const body = await (await request(url)).text();
+  return JSON.parse(body.slice(body.indexOf("{")));
+}
+async function openSession() {
+  await request(new URL("/trends/?geo=US", root));
+  if (!cookies.size) throw new Error("Google Trends did not set a session cookie.");
 }
 
 async function readBatch(ids: string[], geo: string, time: string): Promise<Batch> {
   const explore = await trends("explore", { req: JSON.stringify({
     comparisonItem: ids.map(keyword => ({ keyword, geo, time })), category: 0, property: "",
   }) });
-  const widget = explore.widgets?.find((w: { id: string }) => w.id === "comparedgeo");
+  const widget = explore.widgets?.find((w: { id: string }) => w.id === "GEO_MAP" || w.id === "comparedgeo");
   if (!widget?.token) throw new Error("Google Trends did not return the Compared breakdown by region widget.");
   const data = await trends("widgetdata/comparedgeo", {
     req: JSON.stringify({ ...widget.request, resolution: geo ? "REGION" : "COUNTRY", includeLowSearchVolumeGeos: false }),
@@ -76,10 +104,18 @@ async function readBatch(ids: string[], geo: string, time: string): Promise<Batc
 }
 
 async function main() {
-  const [to, idFile] = Bun.argv.slice(2);
+  const [to, idFile = path("../data/search-interest-topics.json")] = Bun.argv.slice(2);
+  if (to === "--suggest") {
+    await openSession();
+    for (const label of Bun.argv.slice(3).length ? Bun.argv.slice(3) : definitions.map(([label]) => label)) {
+      const data = await trends("autocomplete/" + encodeURIComponent(label));
+      console.log(JSON.stringify({ label, suggestions: data.default?.topics ?? [] }));
+    }
+    return;
+  }
   if (!to || !/^\d{4}-\d{2}-\d{2}$/.test(to) || !(new Date(to).toJSON()?.startsWith(to))
-    || to >= new Date().toISOString().slice(0, 10) || !idFile) {
-    throw new Error("Usage: bun scripts/trends.ts YYYY-MM-DD path/to/verified-topic-ids.json (end before today UTC)");
+    || to >= new Date().toISOString().slice(0, 10) ) {
+    throw new Error("Usage: bun scripts/trends.ts YYYY-MM-DD [path/to/verified-topic-ids.json] (end before today UTC)");
   }
   const fromDate = new Date(to);
   fromDate.setUTCFullYear(fromDate.getUTCFullYear() - 1);
@@ -89,15 +125,17 @@ async function main() {
   const idsByLabel = await Bun.file(idFile).json();
   const issues = await Bun.file(path("../site/data/issues.json")).json();
   const topics = definitions.map(([label, issue]) => {
-    const id = idsByLabel[label];
-    if (typeof id !== "string" || !/^\/(m|g)\/\w+$/.test(id)) throw new Error(`No verified topic ID for ${label}`);
+    const { id, type } = idsByLabel[label] ?? {};
+    if (!((type === "topic" && typeof id === "string" && /^\/(m|g)\/\w+$/.test(id))
+      || (type === "search term" && id === label))) throw new Error(`No verified topic or search term for ${label}`);
     if (!issues.some((entry: { name: string }) => entry.name === issue)) throw new Error(`Unknown policy area: ${issue}`);
-    return { id, label, issue };
+    return { id, label, issue, type };
   });
   if (new Set(topics.map(t => t.id)).size !== topics.length) throw new Error("Duplicate topic ID");
   const labels = Object.fromEntries(topics.map(t => [t.id, t.label]));
   const groups = [];
   for (let i = 1; i < topics.length; i += 4) groups.push([topics[0].id, ...topics.slice(i, i + 4).map(t => t.id)]);
+  await openSession();
   const batches = [];
   for (const group of groups) batches.push(await readBatch(group, "US", time));
   const regions = states.map(state => [state, rank(batches, `US-${state}`)] as const);

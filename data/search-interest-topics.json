@@ -1,0 +1,14 @@
+{
+  "Education": { "id": "Education", "type": "search term" },
+  "Health care": { "id": "Health care", "type": "search term" },
+  "Immigration": { "id": "/m/0cbx95", "type": "topic" },
+  "Inflation": { "id": "/m/09jx2", "type": "topic" },
+  "Social Security": { "id": "/g/120jfhdm", "type": "topic" },
+  "Crime": { "id": "/m/01rbb", "type": "topic" },
+  "Climate change": { "id": "/m/0d063v", "type": "topic" },
+  "Abortion": { "id": "/m/0g54wr7", "type": "topic" },
+  "Gun control": { "id": "/m/0gff137", "type": "topic" },
+  "Affordable housing": { "id": "/m/09jvc1", "type": "topic" },
+  "Taxes": { "id": "/m/07g82", "type": "topic" },
+  "Military": { "id": "/m/01h6rj", "type": "topic" }
+}

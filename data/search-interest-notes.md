@@ -1,27 +1,32 @@
 # What people searched for
 
-No measured snapshot yet. The first regional request returned HTTP 429, so
-collection stopped. The attempted window was 2025-12-01 through 2026-12-01.
-Do not show rankings or interpret missing data as no searches.
+No measured snapshot yet. For 2025-12-01 through 2026-12-01, Explore returned
+a regional widget, but its data endpoint returned HTTP 429 and the one delayed
+retry also returned 429. No rankings or output JSON were written.
 
 ## Refresh
 
-In [Google Trends Explore](https://trends.google.com/trends/explore?geo=US),
-select the **Topic** suggestion for each of the 12 exact display labels in
-`scripts/trends.ts`. Record its entity ID (the decoded `q` value in the
-Explore URL) in a JSON object keyed by display label. Check the suggestion
-description for ambiguous labels such as Housing, Taxes and Military. Do not
-use search terms or silently substitute a different entity. Keep the verified
-mapping for later refreshes and compare it with `topics` in the previous
-snapshot before refreshing.
+Run `bun scripts/trends.ts 2026-12-01` from the repo root. Use a new end date
+for a new snapshot. The script uses the checked-in
+`data/search-interest-topics.json` mapping by default, opens a Google Trends
+session, reuses its cookie and User-Agent, and spaces requests 2.5 seconds
+apart. On the first HTTP 429 it waits at least 60 seconds (or longer if
+requested by the server) and retries once. Any further HTTP error stops the
+run without replacing the data. Inspect the state table, win counts, and
+low-data flags before committing the output.
 
-Run `bun scripts/trends.ts 2026-12-01 /path/to/verified-topic-ids.json` from
-the repo root. Use a new date for a new snapshot. The script requests a fixed
-12-month window ending on the supplied date, paces calls 2.5 seconds apart,
-and stops without writing on any HTTP error. Inspect the printed state table,
-win counts, and low-data flags before committing the output. Do not retry
-immediately if rate limited. The JSON source URL opens the first batch in
-Explore. The complete topic list and exact dates are in the JSON itself.
+The mapping was checked against the live Google Trends autocomplete
+endpoint on 2026-12-02. Ten entries are entities marked **Topic** by Google.
+The Military label maps to Armed forces, Taxes maps to Tax, and the housing
+entry specifically measures Affordable Housing. Autocomplete did not return
+an equivalent Topic for Education or Health care, so those two are literal
+search terms and are marked as such in the output. To recheck the mapping,
+run `bun scripts/trends.ts --suggest` or pass specific labels after
+`--suggest`. Don't silently change the list between snapshots.
+
+The JSON source URL opens the first batch in
+[Google Trends Explore](https://trends.google.com/trends/explore?geo=US).
+The complete topic list and exact dates are in the JSON itself.
 
 ## What it measures
 
