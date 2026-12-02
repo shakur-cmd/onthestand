@@ -1,0 +1,75 @@
+import { join } from "node:path";
+
+const directory = process.argv[2] ?? "site/data";
+const states = new Set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" "));
+const delegates = new Set(["AS", "DC", "GU", "MP", "PR", "VI"]);
+const kinds = new Set(["passage", "amendment", "cloture", "procedural", "nomination", "other"]);
+const date = /^\d{4}-\d{2}-\d{2}$/;
+
+function check(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
+
+function read(file: string) {
+  return Bun.file(join(directory, file)).json();
+}
+
+try {
+  const [members, issues, meta] = await Promise.all([read("members.json"), read("issues.json"), read("meta.json")]);
+  check(Array.isArray(members) && Array.isArray(issues), "Expected members and issues arrays");
+  check(new Set(members.map((member) => member.id)).size === members.length, "Duplicate member IDs");
+  for (const { id, icpsr, name, first, last, state, chamber, district, party, url, phone } of members) {
+    check(/^[A-Z]\d{6}$/.test(id) && (icpsr === null || (Number.isInteger(icpsr) && icpsr > 0)), `Invalid member ID: ${id}`);
+    check([name, first, last].every((value) => typeof value === "string" && value.trim()), `Invalid name for ${id}`);
+    check(chamber === "senate" || chamber === "house", `Invalid chamber for ${id}`);
+    check(states.has(state) || (chamber === "house" && delegates.has(state)), `Invalid state or territory for ${id}: ${state}`);
+    check(chamber === "senate" ? district === null : Number.isInteger(district) && district >= 0, `Invalid district for ${id}`);
+    check(["D", "R", "I"].includes(party), `Invalid party for ${id}`);
+    check([url, phone].every((value) => value === undefined || typeof value === "string"), `Invalid contact for ${id}`);
+  }
+
+  const senators = members.filter((member) => member.chamber === "senate");
+  check(senators.length === 100 && [...states].every((state) => senators.filter((member) => member.state === state).length === 2),
+    `Expected two senators per state, found ${senators.length} senators`);
+  const house = members.filter((member) => member.chamber === "house");
+  const voting = house.filter((member) => states.has(member.state));
+  check(voting.length >= 425 && voting.length <= 435, `Expected approximately 435 voting House members, found ${voting.length}`);
+  check(new Set(house.map(({ state, district }) => `${state}-${district}`)).size === house.length, "Duplicate House districts");
+
+  check(Number.isFinite(Date.parse(meta.generated)) && Array.isArray(meta.sources) && meta.sources.length > 0, "Invalid meta.json");
+  const counts = new Map<string, number>();
+  for (const chamber of ["senate", "house"]) {
+    const { members: order, votes } = await read(`votes-${chamber}.json`);
+    const expected = new Set((chamber === "senate" ? senators : house).map((member) => member.id));
+    check(Array.isArray(order) && order.length === expected.size && order.every((id) => expected.delete(id)), `Invalid ${chamber} member order`);
+    check(Array.isArray(votes) && votes.length > 0, `No votes for ${chamber}`);
+    const seen = new Set<string>();
+    let latest = "";
+    for (const vote of votes) {
+      const { id, congress, roll, pos, yea, nay, issue, bill, billTitle } = vote;
+      check(congress === 119 && Number.isInteger(roll) && roll > 0 && id === `${chamber[0]}${congress}-${roll}` &&
+        !seen.has(id) && vote.chamber === chamber, `Invalid or duplicate roll: ${id}`);
+      seen.add(id);
+      check(typeof pos === "string" && pos.length === order.length, `${id} pos length must equal ${order.length}`);
+      check(/^[YNP.\-]+$/.test(pos), `${id} pos contains invalid characters`);
+      check(Number.isInteger(yea) && yea >= (pos.match(/Y/g)?.length ?? 0), `${id} has more Y casts than yea count`);
+      check(Number.isInteger(nay) && nay >= (pos.match(/N/g)?.length ?? 0), `${id} has more N casts than nay count`);
+      check(typeof issue === "string" && issue.trim(), `${id} is missing an issue`);
+      check(date.test(vote.date) && kinds.has(vote.kind) &&
+        [bill, billTitle].every((value) => value === null || typeof value === "string") &&
+        [vote.question, vote.result, vote.desc].every((value) => typeof value === "string"), `${id} has malformed vote metadata`);
+      counts.set(issue, (counts.get(issue) ?? 0) + 1);
+      if (vote.date > latest) latest = vote.date;
+    }
+    check(meta.votesThrough?.[chamber] === latest, `Incorrect ${chamber} votesThrough date`);
+    console.log(`${chamber}: ${order.length} members, ${votes.length} votes through ${latest}`);
+  }
+  check(issues.length === counts.size && issues.every(({ name, count }, i) =>
+    counts.get(name) === count && (!i || issues[i - 1].count >= count) && counts.delete(name)),
+    "Issue list does not match vote totals or is not sorted");
+  console.log(`Vacancies: Senate 0; House ${435 - voting.length} (${voting.length} voting members, ${house.length - voting.length} delegates)`);
+  console.log("Data checks passed.");
+} catch (error) {
+  console.error(`Data check failed: ${error instanceof Error ? error.message : error}`);
+  process.exitCode = 1;
+}

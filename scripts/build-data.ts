@@ -1,0 +1,195 @@
+import { mkdir } from "node:fs/promises";
+
+const congress = 119;
+const rosterUrl = "https://unitedstates.github.io/congress-legislators/legislators-current.json";
+const voteviewUrl = "https://voteview.com/static/data/out";
+const billStatusUrl = "https://www.govinfo.gov/bulkdata/BILLSTATUS";
+const chambers = ["senate", "house"] as const;
+type Chamber = typeof chambers[number];
+type Row = Record<string, string>;
+type Legislator = {
+  id: { bioguide: string; icpsr?: number };
+  name: { first: string; middle?: string; last: string; suffix?: string; official_full?: string };
+  terms: { type: "rep" | "sen"; state: string; party: string; district?: number; url?: string; phone?: string }[];
+};
+
+async function download(url: string, cache: string) {
+  const file = Bun.file(`.cache/${cache}`);
+  if (await file.exists()) return file.text();
+  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
+  const body = await response.text();
+  if (cache.endsWith(".xml") && !body.includes("<billStatus")) throw new Error(`Invalid BILLSTATUS XML for ${url}`);
+  await Bun.write(file, body);
+  return body;
+}
+
+function* csv(input: string): Generator<Row> {
+  const lines = input.matchAll(/(?:^|,|\r?\n)("(?:[^"]|"")*"|[^",\r\n]*)/g);
+  let headers: string[] | undefined;
+  let fields: string[] = [];
+  for (const { 0: token, 1: raw, index } of lines) {
+    if (token.startsWith("\n") || token.startsWith("\r\n")) {
+      if (!headers) headers = fields;
+      else {
+        if (fields.length !== headers.length) throw new Error("Malformed Voteview CSV row");
+        yield Object.fromEntries(headers.map((key, i) => [key, fields[i]]));
+      }
+      fields = [];
+      if (!raw && index + token.length === input.length) break;
+    }
+    fields.push(raw.startsWith('"') ? raw.slice(1, -1).replaceAll('""', '"') : raw);
+  }
+  if (headers && fields.length) {
+    if (fields.length !== headers.length) throw new Error("Malformed final Voteview CSV row");
+    yield Object.fromEntries(headers.map((key, i) => [key, fields[i]]));
+  }
+}
+
+function kind(question: string) {
+  if (/cloture/i.test(question)) return "cloture";
+  if (/nomination|confirmation/i.test(question)) return "nomination";
+  if (/^(on (the|agreeing to the) amendment|on retaining division)/i.test(question)) return "amendment";
+  if (/passage|^on the bill$|^on (the (joint |concurrent )?resolution|agreeing to the resolution)|^on (the )?motion to (suspend the rules and (pass|agree|concur)|concur)/i.test(question)) return "passage";
+  if (/motion|previous question|quorum|journal|adjourn|point of order|decision of the chair|consideration of the resolution|^on the rule$/i.test(question)) return "procedural";
+  return "other";
+}
+
+const aliases: Record<string, string> = {
+  HR: "hr", S: "s", HJRES: "hjres", HJ: "hjres", SJRES: "sjres", SJ: "sjres",
+  HCONRES: "hconres", HC: "hconres", SCONRES: "sconres", SC: "sconres", HRES: "hres", SRES: "sres",
+};
+
+const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+function xmlText(value?: string) {
+  return value?.trim().replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, entity: string) =>
+    entities[entity] ?? String.fromCodePoint(entity.startsWith("#x")
+      ? parseInt(entity.slice(2), 16) : Number(entity.slice(1)))) || null;
+}
+
+async function billInfo(key: string) {
+  const [, type, number] = /^(hr|s|hjres|sjres|hconres|sconres|hres|sres)(\d+)$/.exec(key)!;
+  const xml = await download(`${billStatusUrl}/${congress}/${type}/BILLSTATUS-${congress}${key}.xml`, `bill-${key}.xml`);
+  // The top-level fields have the same indentation as the bill's other direct children.
+  const indent = xml.match(/^([ \t]+)<bill>/m)?.[1];
+  const direct = new RegExp(`^(${indent ?? "  "}[ \\t]+)<(?:number|type|congress)>`, "m").exec(xml)?.[1];
+  const issue = xmlText(direct && xml.match(new RegExp(`^${direct}<policyArea>\\s*<name>([^<]*)</name>`, "m"))?.[1]);
+  const title = xmlText(direct && xml.match(new RegExp(`^${direct}<title>([^<]*)</title>`, "m"))?.[1]);
+  return { issue, title };
+}
+
+const parties: Record<string, "D" | "R" | "I"> = { Democrat: "D", Republican: "R", Independent: "I" };
+const cast = ".YYYNNNPP-";
+
+await mkdir(".cache", { recursive: true });
+const [roster, ...inputs] = await Promise.all([
+  download(rosterUrl, "legislators-current.json").then((body) => JSON.parse(body) as Legislator[]),
+  ...chambers.map(async (chamber) => {
+    const prefix = `${chamber[0].toUpperCase()}${congress}`;
+    const [rollcalls, votes, members] = await Promise.all(
+      ["rollcalls", "votes", "members"].map((file) =>
+        download(`${voteviewUrl}/${file}/${prefix}_${file}.csv`, `${prefix}_${file}.csv`)),
+    );
+    return { chamber, rollcalls: [...csv(rollcalls)], votes, members: [...csv(members)] };
+  }),
+] as const);
+
+function billKey(bill: string) {
+  const match = /^([A-Z]+)(\d+)$/.exec(bill);
+  return match && aliases[match[1]] ? aliases[match[1]] + match[2] : null;
+}
+
+const keys = [...new Set(inputs.flatMap(({ rollcalls }) => rollcalls.map(({ bill_number }) => billKey(bill_number))).filter((key) => key !== null))];
+const bills = new Map<string, Awaited<ReturnType<typeof billInfo>>>();
+const failed: string[] = [];
+console.log(`Looking up ${keys.length} voted-on bills`);
+let next = 0;
+await Promise.all(Array.from({ length: 6 }, async () => {
+  while (next < keys.length) {
+    const key = keys[next++];
+    try {
+      bills.set(key, await billInfo(key));
+    } catch (error) {
+      failed.push(key);
+      console.warn(String(error));
+    }
+  }
+}));
+
+const members = [];
+const issueCounts = new Map<string, number>();
+const votesThrough: Partial<Record<Chamber, string>> = {};
+const output: Record<string, unknown> = {};
+let missingBill = 0;
+let missingPolicy = 0;
+for (const { chamber, rollcalls, votes, members: voteview } of inputs) {
+  const byBio = Map.groupBy(voteview, (row) => row.bioguide_id);
+  const order: string[] = [];
+  const positions = new Map<string, number>();
+  for (const { id: { bioguide, icpsr }, name, terms } of roster) {
+    const term = terms.at(-1)!;
+    if ((term.type === "sen" ? "senate" : "house") !== chamber) continue;
+    const matches = byBio.get(bioguide) ?? [];
+    const party = parties[term.party];
+    if (!party) throw new Error(`Unexpected party ${term.party} for ${bioguide}`);
+    const preferredMatch = matches.find((row) => row.party_code === { D: "100", R: "200", I: "328" }[party]) ?? matches.at(-1);
+    if (!preferredMatch) console.warn(`No ${chamber} Voteview member row for ${bioguide} (${name.first} ${name.last})`);
+    // Voteview can assign a new ICPSR after a party switch. Keep both vote histories.
+    for (const match of matches) positions.set(match.icpsr, order.length);
+    order.push(bioguide);
+    const fullName = name.official_full?.includes(name.last)
+      ? name.official_full : [name.first, name.middle, name.last, name.suffix].filter(Boolean).join(" ");
+    members.push({
+      id: bioguide, icpsr: preferredMatch ? Number(preferredMatch.icpsr) : icpsr ?? null,
+      name: fullName, first: name.first, last: name.last, party, state: term.state,
+      district: term.district ?? null, chamber, url: term.url, phone: term.phone,
+    });
+  }
+
+  const ballots = new Map(rollcalls.map(({ rollnumber }) => [rollnumber, Array<string>(order.length).fill(".")]));
+  for (const { rollnumber, icpsr, cast_code } of csv(votes)) {
+    const i = positions.get(icpsr);
+    if (i === undefined) continue;
+    const pos = ballots.get(rollnumber);
+    const value = cast[Number(cast_code)];
+    if (!pos || !value || cast_code === "") throw new Error(`Invalid cast in ${chamber} roll ${rollnumber}`);
+    if (pos[i] !== "." && value !== "." && pos[i] !== value) throw new Error(`Conflicting casts for ${order[i]} on ${chamber} roll ${rollnumber}`);
+    if (value !== ".") pos[i] = value;
+  }
+
+  output[`votes-${chamber}.json`] = {
+    members: order,
+    votes: rollcalls.map((row) => {
+      const bill = row.bill_number || null;
+      const key = bill ? billKey(bill) : null;
+      const info = key ? bills.get(key) : undefined;
+      const nomination = bill?.startsWith("PN");
+      if (!nomination && !info) missingBill++;
+      if (info && !info.issue) missingPolicy++;
+      const issue = nomination ? "Nominations" : info?.issue ?? "Other";
+      issueCounts.set(issue, (issueCounts.get(issue) ?? 0) + 1);
+      if (!votesThrough[chamber] || row.date > votesThrough[chamber]) votesThrough[chamber] = row.date;
+      return {
+        id: `${chamber[0]}${congress}-${row.rollnumber}`, chamber, congress, roll: Number(row.rollnumber),
+        date: row.date, question: row.vote_question, result: row.vote_result, desc: row.vote_desc || row.dtl_desc,
+        bill, billTitle: info?.title ?? null, issue, kind: kind(row.vote_question),
+        yea: Number(row.yea_count), nay: Number(row.nay_count), pos: ballots.get(row.rollnumber)!.join(""),
+      };
+    }),
+  };
+}
+
+output["members.json"] = members;
+output["issues.json"] = [...issueCounts].map(([name, count]) => ({ name, count }))
+  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+output["meta.json"] = {
+  generated: new Date().toISOString(), votesThrough,
+  sources: ["https://voteview.com/data", `${billStatusUrl}/${congress}`, rosterUrl],
+};
+
+await mkdir("site/data", { recursive: true });
+for (const [name, data] of Object.entries(output)) {
+  const bytes = await Bun.write(`site/data/${name}`, JSON.stringify(data) + "\n");
+  console.log(`${name}: ${bytes} bytes`);
+}
+console.log(`Other: ${issueCounts.get("Other") ?? 0} votes (${missingBill} without a resolved bill, ${missingPolicy} without a policy area; ${failed.length} failed bill requests)`);
