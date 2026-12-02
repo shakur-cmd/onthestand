@@ -396,7 +396,7 @@ function stmtBody(st) {
   const vsUrl = vs && (typeof vs === 'string' ? vs : vs.url);
   return `${st.votedInEvent === false ? `<p class="pk">Did not take part in this vote${vsUrl ? ` (<a href="${esc(vsUrl)}" target="_blank" rel="noopener">source</a>)` : ''}</p>` : ''}${st.quote ? `<blockquote>"${esc(st.quote)}"</blockquote>` : ''}
     <p class="stmt-s">${esc(st.summary)}</p>
-    <p class="src">${whenHTML(st)}Source: <a href="${esc(st.source.url)}" rel="noopener" target="_blank">${esc(st.source.outlet)}</a>, published ${esc(fmtDate(st.source.date))}</p>`;
+    <p class="src">${whenHTML(st)}Source: <a href="${esc(st.source.url)}" rel="noopener" target="_blank">${esc(st.source.outlet)}</a>${whenOf(st).date === st.source.date ? '' : `, published ${esc(fmtDate(st.source.date))}`}</p>`;
 }
 function stmtHTML(st, opts = {}) {
   const k = kindOf(st);
@@ -752,7 +752,7 @@ function renderIssue(issue, chambers) {
       ${toggle}
     </div>
     ${mode === 'mine' && mine.length ? memberTable(mine, votes) : ''}
-    <p class="coverage">Statements: so far we have collected public statements on ${stmtVotes} roll-call votes${betweenAll ? `, plus ${betweenAll} said between votes` : ''}. On this issue: ${stmtHere ? `${stmtHere} on ${stmtHereVotes.length} ${stmtHereVotes.length === 1 ? 'vote' : 'votes'}` : 'none on its votes'}${betweenAll ? `, and ${between.length ? between.length + ' said between votes' : 'none said between votes'}` : ''}. A missing statement means we have not found one, not that none exists.</p>
+    <p class="coverage">Statements: so far we have collected public statements on ${stmtVotes} roll-call votes${betweenAll ? `, plus ${betweenAll} said between votes` : ''}. On this issue: ${stmtHere ? `${stmtHere} ${stmtHere === 1 ? "statement" : "statements"} on ${stmtHereVotes.length} ${stmtHereVotes.length === 1 ? 'vote' : 'votes'}` : 'none on its votes'}${betweenAll ? `, and ${between.length ? between.length + ' said between votes' : 'none said between votes'}` : ''}. A missing statement means we have not found one, not that none exists.</p>
     ${betweenHTML(between, mine)}
     ${!votes.length ? '<p class="panel">No votes on this issue in the chambers shown.</p>' : ''}
     <div class="groups">${shown.map((g) => groupHTML(g, mine, mode)).join('')}</div>
@@ -768,14 +768,17 @@ function betweenHTML(list, mine) {
   const newest = (a, b) => when(b).localeCompare(when(a));
   const ofMine = list.filter((st) => ids.has(st.member)).sort(newest);
   const others = list.filter((st) => !ids.has(st.member)).sort(newest);
-  const sorted = [...ofMine, ...others];
-  const SHOW = Math.max(3, ofMine.length);
-  const card = (st) => stmtHTML(st, { react: true, topic: true });
+  // One topic across the whole issue gets named once, in the intro, instead of on every card.
+  const topics = new Set(list.map((st) => st.event.title));
+  const oneTopic = topics.size === 1 ? [...topics][0] : '';
+  const card = (st) => stmtHTML(st, { react: true, topic: !oneTopic });
+  const whose = viewingShared() ? 'Members in this take' : 'Your members';
+  // Only your own members stay open so the votes are not pushed off the screen by everyone else's quotes.
   return `<section class="between" aria-labelledby="between-h">
     <h3 id="between-h">Said between votes (${list.length})</h3>
-    <p class="hint order">What members said about this issue outside a roll call. ${viewingShared() ? 'Members in this take' : 'Your members'} first, then everyone else, newest first.${ofMine.length ? '' : ` None from ${viewingShared() ? 'these members' : 'your members'} yet.`}</p>
-    ${sorted.slice(0, SHOW).map(card).join('')}
-    ${sorted.length > SHOW ? `<details class="morestmt"><summary>${sorted.length - SHOW} more ${sorted.length - SHOW === 1 ? 'statement' : 'statements'} between votes</summary>${sorted.slice(SHOW).map(card).join('')}</details>` : ''}
+    <p class="hint order">What members said about this issue outside a roll call${oneTopic ? `, all on ${esc(oneTopic)}` : ''}. ${ofMine.length ? `${whose} first, then everyone else, newest first.` : `None from ${viewingShared() ? 'these members' : 'your members'} yet.`}</p>
+    ${ofMine.map(card).join('')}
+    ${others.length ? `<details class="morestmt"><summary>${others.length} from other members, newest first</summary>${others.map(card).join('')}</details>` : ''}
   </section>`;
 }
 

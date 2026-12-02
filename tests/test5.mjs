@@ -44,17 +44,40 @@ const firstMine = here.filter((s) => mineIds.has(s.member)).length;
 check(shownIds.slice(0, firstMine).every((id) => mineIds.has((here.find((s) => s.id === id) || {}).member)), 'your members\' statements come first');
 check(JSON.stringify(shownIds.map((id) => dateOf(here.find((s) => s.id === id)))) === JSON.stringify(expected.map(dateOf)), 'newest first within each group');
 
-// Collapsed after about three.
+// Only your members' statements are open, so the votes stay near the top; everyone else is folded.
 const openCards = await sec.evaluate((s) => [...s.querySelectorAll(':scope > .stmt')].length);
-check(here.length <= Math.max(3, firstMine) ? openCards === here.length : openCards === Math.max(3, firstMine) && (await sec.locator('details.morestmt').count()) === 1, `first ${openCards} shown, the rest folded`);
+const others = here.length - firstMine;
+check(openCards === firstMine && (others ? (await sec.locator('details.morestmt summary').innerText()).includes(`${others} from other members`) : (await sec.locator('details.morestmt').count()) === 0), `your ${firstMine} open, ${others} from other members folded`);
 
-// Each card: topic, date, source link.
+// Each card: topic, date, source link. One shared topic is said once, in the section intro.
+await sec.locator('details.morestmt summary').click().catch(() => {});
 const first = cards.first();
 const firstText = await first.innerText();
 const st0 = here.find((s) => s.id === shownIds[0]);
-check(firstText.includes('On: ' + st0.event.title), 'card shows the topic title');
+const topics = new Set(here.map((s) => s.event.title));
+if (topics.size === 1) check((await sec.locator('.hint.order').innerText()).includes(st0.event.title) && (await sec.locator('.topic').count()) === 0, 'one shared topic named once, not on every card');
+else check(firstText.includes('On: ' + st0.event.title), 'card shows the topic title');
 check(firstText.includes('Said ' + fmt(dateOf(st0))), 'card shows the date it was said');
 check((await first.locator(`.src a[href="${st0.source.url}"]`).count()) === 1, 'card links its source');
+const srcLine = await first.locator('.src').innerText();
+check(st0.source.date !== dateOf(st0) || !srcLine.includes('published'), 'said date not repeated as published date: ' + srcLine);
+
+// A place with none of its members on this issue: nothing open, all folded behind one line.
+{
+  const pg = await ctx.newPage();
+  await pg.goto(BASE + '#s=MI&d=11&i=Health');
+  await pg.waitForSelector('#results .res-head', { timeout: 15000 });
+  const hs = statements.filter((s) => s.event && s.event.kind === 'issue' && s.issue === 'Health');
+  const miIds = new Set(members.filter((x) => x.current !== false && x.state === 'MI' && (x.chamber === 'senate' || x.district === 11)).map((x) => x.id));
+  if (hs.length && !hs.some((s) => miIds.has(s.member))) {
+    const n = await pg.evaluate(() => document.querySelectorAll('section.between > .stmt').length);
+    const sum = await pg.locator('section.between details.morestmt summary').innerText();
+    check(n === 0 && sum.includes(`${hs.length} from other members`), `MI-11 Health: none open, ${hs.length} folded (${sum})`);
+    const ht = new Set(hs.map((s) => s.event.title));
+    if (ht.size === 1) check((await pg.locator('section.between .hint.order').innerText()).includes([...ht][0]) && (await pg.locator('section.between .topic').count()) === 0, 'MI-11 Health: shared topic named once in the intro, not per card');
+  } else console.log('SKIP MI-11 Health case no longer applies');
+  await pg.close();
+}
 
 // Declined is a dodge card.
 const declined = here.find((s) => s.type === 'declined') || between.find((s) => s.type === 'declined');
