@@ -1,4 +1,7 @@
 import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { homedir } from "node:os";
+import { chromium, type Page } from "../tests/node_modules/playwright";
 
 const definitions = [
   ["Education", "Education"],
@@ -15,7 +18,7 @@ const definitions = [
   ["Military", "Armed Forces and National Security"],
 ] as const;
 const states = "AK AL AR AZ CA CO CT DC DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA RI SC SD TN TX UT VA VT WA WI WV WY".split(" ");
-const delay = 2500;
+const delay = 20_000;
 const method = "US Google Web Search, all categories. Compared regional shares divided by the shared Education share in each batch and geography. Education = 100. Shares under 5 for the anchor or missing/nonpositive topic shares make a region low data. Top two within 5% of the top score are tied.";
 const path = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 
@@ -51,70 +54,40 @@ export function rank(batches: Batch[], geoCode: string) {
 
 const root = "https://trends.google.com";
 const userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-const cookies = new Map<string, string>();
-let nextRequest = 0;
-let retried = false;
-async function request(url: URL) {
-  await Bun.sleep(Math.max(0, nextRequest - Date.now()));
-  nextRequest = Date.now() + delay;
-  const res = await fetch(url, {
-    headers: { "User-Agent": userAgent, Cookie: [...cookies.values()].join("; ") },
-    signal: AbortSignal.timeout(20_000),
-  });
-  for (const cookie of res.headers.getSetCookie()) {
-    const pair = cookie.split(";")[0];
-    cookies.set(pair.split("=")[0], pair);
-  }
-  if (res.status === 429 && !retried) {
-    retried = true;
-    const retryAfter = res.headers.get("Retry-After");
-    const wait = retryAfter && /^\d+$/.test(retryAfter) ? Number(retryAfter) * 1000
-      : retryAfter ? Date.parse(retryAfter) - Date.now() : 0;
-    console.warn("Google Trends returned 429. Waiting at least 60 seconds before one retry.");
-    await Bun.sleep(Math.max(60_000, Number.isFinite(wait) ? wait : 0));
-    return request(url);
-  }
-  if (!res.ok) throw new Error(`Google Trends ${url.pathname}: HTTP ${res.status}. Stopping without publishing.`);
-  return res;
-}
-async function trends(endpoint: string, params: Record<string, string> = {}) {
-  const url = new URL(`/trends/api/${endpoint}`, root);
-  url.search = new URLSearchParams({ hl: "en-US", tz: "0", ...params }).toString();
-  const body = await (await request(url)).text();
-  return JSON.parse(body.slice(body.indexOf("{")));
-}
-async function openSession() {
-  await request(new URL("/trends/?geo=US", root));
-  if (!cookies.size) throw new Error("Google Trends did not set a session cookie.");
+function exploreUrl(ids: string[], geo: string, time: string) {
+  return `${root}/trends/explore?${new URLSearchParams({ date: time, geo, q: ids.join(","), hl: "en-US" })}`;
 }
 
-async function readBatch(ids: string[], geo: string, time: string): Promise<Batch> {
-  const explore = await trends("explore", { req: JSON.stringify({
-    comparisonItem: ids.map(keyword => ({ keyword, geo, time })), category: 0, property: "",
-  }) });
-  const widget = explore.widgets?.find((w: { id: string }) => w.id === "GEO_MAP" || w.id === "comparedgeo");
-  if (!widget?.token) throw new Error("Google Trends did not return the Compared breakdown by region widget.");
-  const data = await trends("widgetdata/comparedgeo", {
-    req: JSON.stringify({ ...widget.request, resolution: geo ? "REGION" : "COUNTRY", includeLowSearchVolumeGeos: false }),
-    token: widget.token,
-  });
-  const rows = data.default?.geoMapData;
-  if (!Array.isArray(rows) || !rows.length) throw new Error("Google Trends returned no regional rows.");
+let lastBatchFinished = 0;
+async function readBatch(page: Page, ids: string[], geo: string, time: string): Promise<Batch> {
+  await Bun.sleep(Math.max(0, lastBatchFinished + delay - Date.now()));
+  console.log(`Reading ${geo || "worldwide"} batch: ${ids.join(", ")}`);
+  const [response] = await Promise.all([
+    page.waitForResponse(r => {
+      const url = new URL(r.url());
+      if (url.pathname !== "/trends/api/widgetdata/comparedgeo") return false;
+      const req = JSON.parse(url.searchParams.get("req") ?? "{}");
+      // Single-term maps can finish first, so match the requested terms, not response order.
+      return (req.geo?.country ?? "") === geo && req.comparisonItem?.length === ids.length
+        && req.comparisonItem.every((item, i) => item.time === time
+          && item.complexKeywordsRestriction?.keyword?.[0]?.value === ids[i]);
+    }, { timeout: 45_000 }),
+    page.goto(exploreUrl(ids, geo, time), { waitUntil: "domcontentloaded" }),
+  ]);
+  if (response.status() !== 200) throw new Error(`Google Trends regional comparison returned HTTP ${response.status()}. Stopping without publishing.`);
+  const body = await response.text();
+  const rows = JSON.parse(body.slice(body.indexOf("{"))).default?.geoMapData;
+  if (!Array.isArray(rows) || !rows.length || rows.some(row => row.value?.length !== ids.length)) {
+    throw new Error("Google Trends did not return a regional comparison for all batch topics.");
+  }
+  lastBatchFinished = Date.now();
   return { ids, rows };
 }
 
 async function main() {
   const [to, idFile = path("../data/search-interest-topics.json")] = Bun.argv.slice(2);
-  if (to === "--suggest") {
-    await openSession();
-    for (const label of Bun.argv.slice(3).length ? Bun.argv.slice(3) : definitions.map(([label]) => label)) {
-      const data = await trends("autocomplete/" + encodeURIComponent(label));
-      console.log(JSON.stringify({ label, suggestions: data.default?.topics ?? [] }));
-    }
-    return;
-  }
   if (!to || !/^\d{4}-\d{2}-\d{2}$/.test(to) || !(new Date(to).toJSON()?.startsWith(to))
-    || to >= new Date().toISOString().slice(0, 10) ) {
+    || to >= new Date().toISOString().slice(0, 10)) {
     throw new Error("Usage: bun scripts/trends.ts YYYY-MM-DD [path/to/verified-topic-ids.json] (end before today UTC)");
   }
   const fromDate = new Date(to);
@@ -135,21 +108,32 @@ async function main() {
   const labels = Object.fromEntries(topics.map(t => [t.id, t.label]));
   const groups = [];
   for (let i = 1; i < topics.length; i += 4) groups.push([topics[0].id, ...topics.slice(i, i + 4).map(t => t.id)]);
-  await openSession();
-  const batches = [];
-  for (const group of groups) batches.push(await readBatch(group, "US", time));
-  const regions = states.map(state => [state, rank(batches, `US-${state}`)] as const);
+  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+    || join(homedir(), "Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell") });
   const wins = Object.fromEntries(topics.map(t => [t.id, 0]));
-  for (const [, r] of regions) if (r.top && !r.tie) wins[r.top]++;
-  const eligible = regions.filter(([, r]) => !r.lowData).length;
-  if (!eligible) throw new Error("No state has enough comparable data. No map written.");
-  const dominant = Math.max(...Object.values(wins)) >= 0.8 * eligible;
+  let regions: Array<readonly [string, ReturnType<typeof rank>]>;
+  let dominant: boolean;
   let national: ReturnType<typeof anchorScores> | undefined;
-  if (dominant) {
-    const nationalBatches = [];
-    for (const group of groups) nationalBatches.push(await readBatch(group, "", time));
-    national = anchorScores(nationalBatches, "US");
-    if (national.lowData) throw new Error("The national US row lacks enough data to compute standout. No map written.");
+  try {
+    const page = await browser.newPage({ userAgent, locale: "en-US" });
+    const home = await page.goto(`${root}/trends/`, { waitUntil: "domcontentloaded" });
+    if (!home?.ok()) throw new Error(`Google Trends home returned HTTP ${home?.status()}.`);
+    await Bun.sleep(3000);
+    const batches = [];
+    for (const group of groups) batches.push(await readBatch(page, group, "US", time));
+    regions = states.map(state => [state, rank(batches, `US-${state}`)] as const);
+    for (const [, r] of regions) if (r.top && !r.tie) wins[r.top]++;
+    const eligible = regions.filter(([, r]) => !r.lowData).length;
+    if (!eligible) throw new Error("No state has enough comparable data. No map written.");
+    dominant = Math.max(...Object.values(wins)) >= 0.8 * eligible;
+    if (dominant) {
+      const nationalBatches = [];
+      for (const group of groups) nationalBatches.push(await readBatch(page, group, "", time));
+      national = anchorScores(nationalBatches, "US");
+      if (national.lowData) throw new Error("The national US row lacks enough data to compute standout. No map written.");
+    }
+  } finally {
+    await browser.close();
   }
   const stateData = Object.fromEntries(regions.map(([state, r]) => {
     if (!national) return [state, r];
@@ -160,7 +144,7 @@ async function main() {
     const [best, next] = ranked;
     return [state, { ...r, standout: best && best[1] > 1 && (!next || next[1] < best[1] * 0.95) ? best[0] : null }];
   }));
-  const url = "https://trends.google.com/trends/explore?" + new URLSearchParams({ date: time, geo: "US", q: groups[0].join(",") });
+  const url = exploreUrl(groups[0], "US", time);
   const data = {
     source: "Google Trends", url, window: { from, to }, fetched: new Date().toISOString(),
     method: method + (dominant ? " Standout compares each topic’s share of the fixed set with its US-wide share of that set." : ""),
@@ -169,6 +153,7 @@ async function main() {
   console.table(regions.map(([state, r]) => ({
     state, top: r.top ? labels[r.top] : "—", runnerUp: r.runnerUp ? labels[r.runnerUp] : "—",
     tie: r.tie, lowData: r.lowData,
+    ...(national ? { standout: stateData[state].standout ? labels[stateData[state].standout] : "—" } : {}),
   })));
   console.table(topics.map(t => ({ topic: t.label, wins: wins[t.id] })));
   if (dominant) console.log("One topic won at least 80% of states with comparable data. Standout included.");

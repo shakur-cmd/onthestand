@@ -1,28 +1,31 @@
 # What people searched for
 
-No measured snapshot yet. For 2025-12-01 through 2026-12-01, Explore returned
-a regional widget, but its data endpoint returned HTTP 429 and the one delayed
-retry also returned 429. No rankings or output JSON were written.
+No measured snapshot yet. For 2025-12-01 through 2026-12-01, headless Chromium
+collected the first state batch, but the second comparison returned HTTP 429.
+Collection stopped without writing a partial map.
 
 ## Refresh
 
-Run `bun scripts/trends.ts 2026-12-01` from the repo root. Use a new end date
-for a new snapshot. The script uses the checked-in
-`data/search-interest-topics.json` mapping by default, opens a Google Trends
-session, reuses its cookie and User-Agent, and spaces requests 2.5 seconds
-apart. On the first HTTP 429 it waits at least 60 seconds (or longer if
-requested by the server) and retries once. Any further HTTP error stops the
-run without replacing the data. Inspect the state table, win counts, and
-low-data flags before committing the output.
+With the repo's Playwright dependencies installed (`cd tests && bun install`),
+run `bun scripts/trends.ts 2026-12-01` from the repo root. Use a new end date
+for a new snapshot. It uses the checked-in `data/search-interest-topics.json`
+mapping. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` if the Chromium executable isn't
+at the path used by the repo's browser tests.
+
+The script starts an isolated headless Chromium context, opens Google Trends,
+waits three seconds, and navigates to Explore for each group. It uses only the
+comparedgeo response matching the full ordered batch and window, not
+the single-topic maps that follow. It waits at least 20 seconds between
+batches and stops without replacing output if a comparison returns non-200.
+Inspect the printed rankings, win counts, and flags before committing the output.
 
 The mapping was checked against the live Google Trends autocomplete
 endpoint on 2026-12-02. Ten entries are entities marked **Topic** by Google.
 The Military label maps to Armed forces, Taxes maps to Tax, and the housing
 entry specifically measures Affordable Housing. Autocomplete did not return
 an equivalent Topic for Education or Health care, so those two are literal
-search terms and are marked as such in the output. To recheck the mapping,
-run `bun scripts/trends.ts --suggest` or pass specific labels after
-`--suggest`. Don't silently change the list between snapshots.
+search terms and are marked as such in the output. Recheck ambiguous mappings in Explore
+before changing them. Don't silently change the list between snapshots.
 
 The JSON source URL opens the first batch in
 [Google Trends Explore](https://trends.google.com/trends/explore?geo=US).
