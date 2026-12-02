@@ -191,8 +191,11 @@ input:focus-visible, textarea:focus-visible { outline: 4px solid var(--focus); o
 .tile.lbl.hot, .tile.lbl.on, .tile.lbl.sel { color: #22112E; }
 .tile.lbl:focus-visible { outline: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
 .noshapes .tile.lbl.hot, .noshapes .tile.lbl.on, .noshapes .tile.lbl.sel, .shapes:empty ~ .tile.lbl.hot, .shapes:empty ~ .tile.lbl.on, .shapes:empty ~ .tile.lbl.sel { color: var(--onfield); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
-.searches .tile.lbl[class*=" c"] { color: var(--onfill); height: 34px; clip-path: inset(3px 6px); }
-.searches .tile.lbl svg { width: 11px; height: 11px; }
+/* With a topic icon under the letters, the label is sized from the map's own width, so a label and its icon
+   never reach the next state's label and each one takes its own taps. */
+.searches .tile.lbl { height: min(4cqw, 30px); gap: 0; font-size: min(2.4cqw, 13px); line-height: .8; clip-path: inset(0 6px); }
+.searches .tile.lbl[class*=" c"] { color: var(--onfill); }
+.searches .tile.lbl svg { width: min(2cqw, 12px); height: min(2cqw, 12px); flex: none; }
 .tile.so { position: relative; z-index: 0; width: 44px; height: 44px; border: 0; background: none !important; flex: none; }
 .tile.so::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 8px; bottom: 8px; border: 2px solid var(--fieldline); border-radius: 50%; transition: background-color .14s ease-out, transform .14s ease-out; }
 .ne, .terr { display: flex; flex-wrap: wrap; gap: 0 7px; margin-top: 6px; }
@@ -225,6 +228,9 @@ input:focus-visible, textarea:focus-visible { outline: 4px solid var(--focus); o
   .ne { position: absolute; inset: 0; margin: 0; pointer-events: none; }
   .ne .tile { position: absolute; left: var(--x); top: var(--y); width: 44px; height: 26px; transform: translate(-50%, -50%); pointer-events: auto; font-size: 12px; }
   .ne .tile::before { top: 1px; bottom: 1px; left: 2px; right: 2px; }
+  /* In the column the ovals are 26 px apart, so a topic icon sits beside the letters, not under them. */
+  .searches .ne .tile { flex-direction: row; gap: 2px; }
+  .searches .ne .tile svg { width: 10px; height: 10px; }
 }
 .c1 { background: var(--c1); } .c2 { background: var(--c2); } .c3 { background: var(--c3); } .c4 { background: var(--c4); }
 .c5 { background: var(--c5); } .c6 { background: var(--c6); } .c7 { background: var(--c7); } .c8 { background: var(--c8); }

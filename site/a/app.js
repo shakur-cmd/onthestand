@@ -779,6 +779,8 @@ function ensureMap() {
   }).catch(() => {
     // No shapes: the labels still work where they are, and the list opens as the plain way in.
     S.usmapFailed = true;
+    // Opened once. After that the list is the reader's to close, and a redraw leaves it as they left it.
+    S.pickOpen = true;
     const dl = $('.picklist'); if (dl) dl.open = true;
     const m = $('.map'); if (m) m.classList.add('noshapes');
   });
@@ -786,7 +788,12 @@ function ensureMap() {
 function redrawMapKeepingFocus() {
   const a = document.activeElement;
   const sec = $('#mapsec');
-  const sel = a && sec && sec.contains(a) && a.dataset.act ? (a.closest('#preview') ? '#preview ' : '') + `${a.classList.contains('pick') ? '.pick' : a.classList.contains('tile') ? '.tile' : ''}[data-act="${a.dataset.act}"]${a.dataset.s ? `[data-s="${a.dataset.s}"]` : ''}` : null;
+  const attr = (k) => (a.dataset[k] ? `[data-${k}="${a.dataset[k]}"]` : '');
+  let sel = null;
+  if (a && sec && sec.contains(a)) {
+    if (a.dataset.act) sel = (a.closest('#preview') ? '#preview ' : '') + (a.classList.contains('pick') ? '.pick' : a.classList.contains('tile') ? '.tile' : '') + attr('act') + attr('s') + attr('m') + attr('i');
+    else if (a.tagName === 'SUMMARY') sel = a.parentElement.classList.contains('picklist') ? '.picklist > summary' : a.parentElement.dataset.key ? `details[data-key="${a.parentElement.dataset.key}"] > summary` : null;
+  }
   redrawMap();
   const again = sel && $(sel);
   if (again) again.focus({ preventScroll: true });
@@ -818,7 +825,7 @@ function mapHTML(title) {
   // Every state and territory by name, each a full-size target: the sure way in on a small screen, and the
   // whole way in if the shapes never arrive.
   const names = Object.keys(STATES).filter((s) => TILES.some((t) => t.s === s)).sort((x, y) => STATES[x].localeCompare(STATES[y]));
-  const list = `<details class="picklist"${S.pickOpen || S.usmapFailed ? ' open' : ''}><summary>Pick from a list</summary>
+  const list = `<details class="picklist"${S.pickOpen ? ' open' : ''}><summary>Pick from a list</summary>
       <ul class="picks">${names.map((s) => `<li><button type="button" class="pick${!search && s === own ? ' on' : ''}${S.preview === s ? ' sel' : ''}" data-act="tile" data-s="${s}" aria-expanded="${S.preview === s}">${esc(STATES[s])}</button></li>`).join('')}</ul></details>`;
   const tabs = I ? `<div class="seg" role="group" aria-label="Map view">
       <button type="button" data-act="map-mode" data-m="plain" aria-pressed="${!search}">Plain map</button>
