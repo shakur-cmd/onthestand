@@ -300,3 +300,18 @@ details.morestmt { margin-top: 8px; }
 .sides { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
 .sides li { display: inline-flex; align-items: center; gap: 6px; }
 .sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+
+/* round 3 */
+.evh { font-size: 17px; margin: 14px 0 8px; }
+.evmine { margin-top: 0; }
+.evmine .pcard { margin-top: 0; }
+.pcard .pst + .pst { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.pk { font-size: 13px; font-weight: 700; color: var(--muted); }
+.stmt.none { background: transparent; border: 1px solid var(--line); }
+.stmt.none .kind { color: var(--muted); }
+.brk { font-size: 12px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.order { font-size: 12.5px; margin-top: 2px; }
+.vehicle { font-size: 13px; color: var(--muted); margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--line); }
+.s5 { background: #9db7cf; } .s6 { background: var(--hl); } .s7 { background: #c9a227; } .s8 { background: #b9bcc2; } .s9 { background: #d6dbe1; }
+.takebar p { min-width: 0; }
+.takebar .btn { white-space: nowrap; flex: none; }

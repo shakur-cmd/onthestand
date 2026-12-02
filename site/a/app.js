@@ -70,7 +70,7 @@ const alias = (name) => ALIAS[name] || name;
 const S = {
   members: [], byId: new Map(), issues: [], meta: null,
   statements: [], byVote: new Map(), events: [],
-  votes: {}, loading: {}, bills: null, billsLoading: null,
+  votes: {}, loading: {}, bills: null, billsLoading: null, overrides: {},
   zipAvailable: false, zip: null, zipMsg: '', zipHits: null,
   loc: store.get('wts-a-loc', null),
   takes: store.get('wts-a-takes', {}),
@@ -106,6 +106,29 @@ function loadBills() {
   return S.billsLoading;
 }
 const billInfo = (b) => (b && S.bills && S.bills[b]) || null;
+// Hand-checked corrections (overrides.json): a better display title, or extra issues for a bill
+// whose official policy area hides what it does (a "vehicle" bill).
+const ov = (b) => (b && S.overrides && S.overrides.bills && S.overrides.bills[b]) || null;
+const inIssue = (v, issue) => v.issue === issue || !!(ov(v.bill) && (ov(v.bill).alsoIssues || []).includes(issue));
+function issueVotes(issue, chambers) {
+  const out = [];
+  for (const ch of chambers) if (S.votes[ch]) for (const v of S.votes[ch].votes) if (inIssue(v, issue)) out.push(v);
+  return out;
+}
+// A CRS summary in the data can stop mid-sentence; show only whole sentences.
+function wholeSentences(t) {
+  t = (t || '').trim();
+  if (/[.!?]["')\]]?$/.test(t)) return t;
+  const re = /[.!?]["')\]]?(?=\s+["'(A-Z0-9])/g;
+  let cut = -1; let m;
+  while ((m = re.exec(t))) {
+    const before = t.slice(0, m.index).split(/\s+/).pop();
+    // Skip abbreviations like "U.S." or "Sec." that are not sentence ends.
+    if (/^([A-Z]|[A-Z]\.[A-Z]|U\.S|Sec|No|Dept|Inc|Co|Jr|Sr|Mr|Ms|Mrs|Dr|St|Pub|Stat|et al|e\.g|i\.e|vs)$/i.test(before)) continue;
+    cut = m.index + m[0].length;
+  }
+  return cut > 0 ? t.slice(0, cut) : '';
+}
 
 function voteById(id) {
   const ch = id.startsWith('s') ? 'senate' : 'house';
@@ -249,7 +272,11 @@ function groupKey(v) {
 function groupTitle(vs) {
   const v = vs.find((x) => x.billTitle) || vs[0];
   if (isNomBill(v)) return (vs.find((x) => x.kind === 'nomination') || v).desc || billLabel(v.bill);
+  const o = ov(v.bill);
+  if (o && o.displayTitle) return o.displayTitle;
+  // Congress.gov's display title. The first short title can be a minor section name (H.R. 8800).
   const b = billInfo(v.bill);
+  if (b && b.title) return b.title.replace(/\.$/, '');
   if (b && b.shortTitle) return b.shortTitle.replace(/\.$/, '');
   if (v.billTitle) return v.billTitle.replace(/\.$/, '');
   if (v.kind === 'other') return v.question;
@@ -280,31 +307,36 @@ function buildGroups(votes) {
     const bill = (vs.find((v) => v.bill) || {}).bill || null;
     groups.push({ key, vs, tier, head, last, bill, title: groupTitle(vs) });
   }
-  // Votes on the thing itself first; then measures Congress fought over most (more roll calls); then newest.
-  groups.sort((a, b) => a.tier - b.tier || b.vs.length - a.vs.length || b.last.localeCompare(a.last));
+  // Votes on the thing itself first; then measures members spoke about; then those Congress fought over
+  // most (more roll calls); then newest.
+  const talked = (g) => (g.vs.some((v) => S.byVote.has(v.id)) ? 1 : 0);
+  groups.sort((a, b) => a.tier - b.tier || talked(b) - talked(a) || b.vs.length - a.vs.length || b.last.localeCompare(a.last));
   return groups;
 }
 
 // ---------- statements ----------
 function kindOf(st) {
   if (st.type === 'said') return { word: 'Said', cls: 'said' };
+  if (st.type === 'undecided') return { word: 'Undecided before the vote', cls: 'said' };
   if (st.type === 'declined') return { word: 'Declined to say', cls: 'dodge' };
   if (st.type === 'abstained') return { word: /spokes|office|aide/i.test(st.summary || '') ? 'Abstained (their office said so publicly)' : 'Abstained (said so publicly)', cls: 'dodge' };
   if (st.type === 'voted-secret') return { word: 'Secret ballot', cls: 'dodge' };
   return { word: st.type, cls: 'said' };
 }
-const isDodge = (st) => kindOf(st).cls === 'dodge';
-// When it was said, relative to the vote. Uses an explicit date if the data has one, then the source date,
-// then what our own summary says ("after the vote", "in November").
+const TIMING = { before: 'before the vote', after: 'after the vote', 'day-of': 'on the day of the vote' };
+// When it was said. The data's own timing and saidDate win; the summary-wording fallback only runs
+// for entries that predate those fields.
 function whenOf(st) {
+  if ('timing' in st || 'saidDate' in st) {
+    const t = TIMING[st.timing];
+    if (!t) return { unknown: true };
+    return { text: t, date: st.saidDate || null };
+  }
   const ev = st.event.date;
-  const saidDate = st.saidDate || st.date || null;
   const rel = (d) => (d < ev ? 'before the vote' : d > ev ? 'after the vote' : 'on the day of the vote');
-  if (saidDate) return { text: rel(saidDate), date: saidDate };
   if (st.source && st.source.date && st.source.date < ev) return { text: 'before the vote', date: null };
   const s = st.summary || '';
   if (/on the day of the vote|the day of the vote/i.test(s)) return { text: 'on the day of the vote', date: null };
-  // A date written in our summary ("On Nov. 10, ...") is when it was said.
   const md = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (\d{1,2})\b/.exec(s);
   if (md) {
     const mm = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(md[1]) / 3 + 1;
@@ -313,7 +345,12 @@ function whenOf(st) {
   }
   if (/after (the|it|its|this) (vote|bill|election|ballot|passed|failed)|after the vote|after .{0,30}(passed|failed|vote)|following the vote/i.test(s)) return { text: 'after the vote', date: null };
   if (/before the vote|ahead of the vote|week before|in (a |an |early |mid-?|late )?(january|february|march|april|may|june|july|august|september|october|november)\b|pledge/i.test(s)) return { text: 'before the vote', date: null };
-  return null;
+  return { unknown: true };
+}
+function whenHTML(st) {
+  const w = whenOf(st);
+  if (w.unknown) return `<span class="when">When said: not known (published ${esc(fmtDate(st.source.date))}).</span> `;
+  return `<span class="when">When said: ${esc(w.text)}${w.date ? ', ' + esc(fmtDate(w.date)) : ''}.</span> `;
 }
 function indexStatements() {
   const ev = new Map();
@@ -335,16 +372,20 @@ function stmtWho(st) {
   const m = st.member && S.byId.get(st.member);
   return m ? { m, name: fullName(m), tag: tag(m) } : { m: null, name: st.name || 'Unknown', tag: 'senator-elect' };
 }
+function stmtBody(st) {
+  const vs = st.votedInEventSource;
+  const vsUrl = vs && (typeof vs === 'string' ? vs : vs.url);
+  return `${st.votedInEvent === false ? `<p class="pk">Did not take part in this vote${vsUrl ? ` (<a href="${esc(vsUrl)}" target="_blank" rel="noopener">source</a>)` : ''}</p>` : ''}${st.quote ? `<blockquote>"${esc(st.quote)}"</blockquote>` : ''}
+    <p class="stmt-s">${esc(st.summary)}</p>
+    <p class="src">${whenHTML(st)}Source: <a href="${esc(st.source.url)}" rel="noopener" target="_blank">${esc(st.source.outlet)}</a>, published ${esc(fmtDate(st.source.date))}</p>`;
+}
 function stmtHTML(st, opts = {}) {
   const k = kindOf(st);
   const w = stmtWho(st);
-  const when = whenOf(st);
   const reactable = opts.react && w.m;
   return `<div class="stmt ${k.cls}">
-    <p class="stmt-h"><span class="kind">${esc(k.word)}</span>${opts.noName ? '' : ` <b>${esc(w.name)}</b> <span class="tagp">${esc(w.tag)}</span>`}</p>
-    ${st.quote ? `<blockquote>"${esc(st.quote)}"</blockquote>` : ''}
-    <p class="stmt-s">${esc(st.summary)}</p>
-    <p class="src">${when ? `<span class="when">When: ${esc(when.text)}${when.date ? ', ' + esc(fmtDate(when.date)) : ''}.</span> ` : ''}Source: <a href="${esc(st.source.url)}" rel="noopener" target="_blank">${esc(st.source.outlet)}</a>, published ${esc(fmtDate(st.source.date))}</p>
+    <p class="stmt-h"><span class="kind">${esc(k.word)}</span>${opts.noName ? '' : ` <b>${esc(w.name)}</b> <span class="tagp">${esc(w.tag)}</span>`}${opts.note ? ` <span class="brk">${esc(opts.note)}</span>` : ''}</p>
+    ${stmtBody(st)}
     ${reactable ? reactHTML(st.id, w.m.id) : ''}
   </div>`;
 }
@@ -377,34 +418,75 @@ const measureName = (v) => {
   const t = groupTitle([v]);
   return v.bill && !isNomBill(v) ? t + ' (' + billLabel(v.bill) + ')' : t;
 };
-function takeLine(k, val) {
-  const [eventId, who] = k.split('~');
-  const v = voteById(eventId);
-  if (who === 'me') {
-    if (!v || (val !== 'Y' && val !== 'N')) return null;
-    return `I would have voted ${val === 'Y' ? 'yes' : 'no'} on ${measureName(v)}. It ${outcomeOf(v).verb} ${v.yea} to ${v.nay} in the ${v.chamber === 'senate' ? 'Senate' : 'House'} on ${fmtDate(v.date)}. Record: ${voteviewUrl(v)}`;
+// What a vote was, in plain words, for a sentence like "On <phrase>, which passed ...".
+function phraseFor(v) {
+  const c = v._c || classify(v);
+  const name = measureName(v);
+  const q = v.question || '';
+  if (c.tier === 0) return isNomBill(v) ? 'the nomination of ' + name : name;
+  if (c.tier === 2) return 'an amendment to ' + name;
+  if (isRule(v)) return /previous question/i.test(q) ? 'a vote to end debate on a House rule (' + name + ')' : 'a House rule vote (' + name + ')';
+  if (v.kind === 'cloture') {
+    if (isNomBill(v)) return 'a vote to end debate on the nomination of ' + name;
+    return /motion to proceed/i.test(q) ? 'a vote to end debate on whether to take up ' + name : 'a vote to end debate on ' + name;
   }
-  const m = S.byId.get(who);
-  if (!m) return null;
-  const name = fullName(m) + ' (' + tag(m) + ')';
-  if (v) {
-    const p = posOf(v, who);
-    if (!posPast[p]) return null;
-    const c = v._c || classify(v);
-    const what = c.tier === 0 ? measureName(v) : c.tier === 2 ? 'an amendment to ' + measureName(v) : 'a procedural vote (' + c.label.replace(/^Procedure: /, '').toLowerCase() + ') on ' + measureName(v);
-    const res = `${outcomeOf(v).verb} ${v.yea} to ${v.nay} on ${fmtDate(v.date)}`;
-    if (p === '-') return `${name} did not vote on ${what}, which ${res}. I think they should have voted. Record: ${voteviewUrl(v)}`;
-    return `${val === 'a' ? 'I agree with' : 'I disagree with'} ${name}, who ${posPast[p]} on ${what}. It ${res}. Record: ${voteviewUrl(v)}`;
+  if (/motion to proceed/i.test(q)) return 'a vote on whether to take up ' + name;
+  if (/table/i.test(q)) return 'a vote to set aside a motion on ' + name;
+  if (/discharge/i.test(q)) return 'a vote to pull ' + name + ' out of committee';
+  if (/recommit|commit/i.test(q)) return 'a vote to send ' + name + ' back to committee';
+  if (/previous question/i.test(q)) return 'a vote to end debate on ' + name;
+  if (/point of order|decision of the chair/i.test(q)) return 'a rules dispute on ' + name;
+  return 'a procedural vote on ' + name;
+}
+// One sentence and one link per vote (or per statement).
+function takeSentences(entries) {
+  const byEvent = new Map();
+  for (const [k, val] of entries) {
+    const [id, who] = k.split('~');
+    if (!byEvent.has(id)) byEvent.set(id, []);
+    byEvent.get(id).push([who, val]);
   }
-  const st = S.statements.find((x) => x.id === eventId);
-  if (!st) return null;
-  const lead = val === 'a' ? 'I agree with ' : 'I disagree with ';
-  const src = ' Source: ' + st.source.url;
-  if (st.type === 'declined') return lead + name + ', who declined to say how they voted in the ' + st.event.title + '.' + src;
-  if (st.type === 'abstained') return lead + name + ', who abstained in the ' + st.event.title + '.' + src;
-  return lead + name + ' on the ' + st.event.title + (st.quote ? ': "' + st.quote + '".' : ': ' + st.summary) + src;
+  const out = [];
+  for (const [id, list] of byEvent) {
+    const v = voteById(id);
+    if (v) {
+      const clauses = [];
+      const own = list.find(([w]) => w === 'me');
+      if (own && (own[1] === 'Y' || own[1] === 'N')) clauses.push('I would have voted ' + (own[1] === 'Y' ? 'yes' : 'no'));
+      for (const [who, val] of list) {
+        if (who === 'me') continue;
+        const m = S.byId.get(who);
+        if (!m) continue;
+        const p = posOf(v, who);
+        if (!posPast[p]) continue;
+        const name = fullName(m) + ' (' + tag(m) + ')';
+        if (p === '-') clauses.push(name + ' did not vote and should have');
+        else clauses.push(`I ${val === 'a' ? 'agree' : 'disagree'} with ${name}, who ${posPast[p]}`);
+      }
+      if (!clauses.length) continue;
+      const res = `${outcomeOf(v).verb} ${v.yea} to ${v.nay} in the ${v.chamber === 'senate' ? 'Senate' : 'House'} on ${fmtDate(v.date)}`;
+      out.push({ id, vote: true, text: `On ${phraseFor(v)}, which ${res}, ${clauses.join('; ')}.`, url: voteviewUrl(v) });
+      continue;
+    }
+    const st = S.statements.find((x) => x.id === id);
+    if (!st) continue;
+    for (const [who, val] of list) {
+      const m = S.byId.get(who);
+      if (!m) continue;
+      const name = fullName(m) + ' (' + tag(m) + ')';
+      const lead = val === 'a' ? 'I agree with ' : 'I disagree with ';
+      let text;
+      if (st.type === 'declined') text = lead + name + ', who declined to say how they voted in the ' + st.event.title + '.';
+      else if (st.type === 'abstained') text = lead + name + ', who abstained in the ' + st.event.title + '.';
+      else if (st.type === 'undecided') text = lead + name + ', who was publicly undecided before the ' + st.event.title + '.';
+      else text = lead + name + ' on the ' + st.event.title + (st.quote ? ': "' + st.quote + '".' : ': ' + st.summary);
+      out.push({ id, vote: false, text, url: st.source.url });
+    }
+  }
+  return out;
 }
 // "voted with me N of M": over the votes where the person gave their own yes or no.
+// A missed vote is counted on its own, never as a vote against.
 function agreementLines(entries) {
   const own = entries.filter(([k, v]) => k.endsWith('~me') && (v === 'Y' || v === 'N')).map(([k, v]) => [voteById(k.split('~')[0]), v]).filter(([v]) => v);
   if (!own.length) return [];
@@ -413,15 +495,18 @@ function agreementLines(entries) {
   const out = [];
   for (const id of ids) {
     const m = S.byId.get(id);
-    let n = 0; let of = 0;
+    let n = 0; let of = 0; let missed = 0;
     for (const [v, mine] of own) {
       if (v.chamber !== m.chamber) continue;
       const p = posOf(v, id);
       if (p === '.') continue;
+      if (p === '-') { missed++; continue; }
       of++;
       if (p === mine) n++;
     }
-    if (of) out.push(`${fullName(m)} (${tag(m)}) voted with me ${n} of ${of} ${of === 1 ? 'time' : 'times'}.`);
+    const name = `${fullName(m)} (${tag(m)})`;
+    if (of) out.push(`${name} voted with me ${n} of ${of} ${of === 1 ? 'time' : 'times'}${missed ? `, and missed ${missed}` : ''}.`);
+    else if (missed) out.push(`${name} missed ${missed} of the votes I weighed in on.`);
   }
   return out;
 }
@@ -526,25 +611,6 @@ function renderWhere() {
 }
 
 // ---------- render: issues ----------
-function sides(e) {
-  // One entry per person: their stated side, if any statement of theirs names one.
-  const people = new Map();
-  for (const st of e.list) {
-    const k = st.member || st.name;
-    if (!people.has(k)) people.set(k, { key: k, member: st.member, name: st.name, list: [], backed: null });
-    const p = people.get(k);
-    p.list.push(st);
-    if (st.backed && !p.backed) p.backed = st.backed;
-  }
-  return people;
-}
-const hasBacked = (e) => e.list.some((st) => 'backed' in st);
-function eventCounts(e) {
-  const who = (x) => x.member || x.name;
-  const dodgers = new Set(e.list.filter(isDodge).map(who));
-  const sayers = new Set(e.list.filter((x) => x.type === 'said').map(who));
-  return { said: sayers.size, dodged: dodgers.size };
-}
 function issueName(i) {
   if (i && i.startsWith('x:')) { const e = S.events.find((x) => x.key === i); return e ? e.title : i; }
   return alias(i);
@@ -564,10 +630,11 @@ function renderIssues() {
   const later = S.issues.filter((x) => LATER_ISSUES.has(x.name));
   const chip = (x) => `<button type="button" class="chip${cur === x.name ? ' on' : ''}" data-act="pick-issue" data-i="${esc(x.name)}" aria-pressed="${cur === x.name}"><span class="cn">${esc(alias(x.name))} <span class="n">${x.count}</span></span>${alias(x.name) !== x.name ? `<span class="off">${esc(x.name)}</span>` : ''}</button>`;
   const events = S.events.map((e) => {
-    const c = eventCounts(e);
+    const c = categoryCounts(e);
+    const parts = [c.Schumer ? `${c.Schumer} publicly backed Schumer` : '', c['Van Hollen'] ? `${c['Van Hollen']} Van Hollen` : '', c.declined ? `${c.declined} declined to say` : ''].filter(Boolean);
     return `<button type="button" class="eventcard${cur === e.key ? ' on' : ''}" data-act="pick-issue" data-i="${esc(e.key)}" aria-pressed="${cur === e.key}">
       <span class="ev-t">${esc(e.title)}</span>
-      <span class="ev-s">${esc(fmtDate(e.date))}. There is no official record of who voted how. See what ${c.said} senators and senators-elect said, and the ${c.dodged} who would not say.</span>
+      <span class="ev-s">${esc(fmtDate(e.date))}. Secret ballot, so there is no official record of who voted how. From public statements: ${esc(parts.join(', '))}.</span>
     </button>`;
   }).join('');
   el.innerHTML = `<h2 id="issues-h">${locComplete() ? 'Pick an issue' : 'And which issue?'}</h2>
@@ -633,8 +700,7 @@ function memberTable(mine, votes) {
 function renderIssue(issue, chambers) {
   const mode = S.view.mode;
   const mine = myMembers();
-  const votes = [];
-  for (const ch of chambers) for (const v of S.votes[ch].votes) if (v.issue === issue) votes.push(v);
+  const votes = issueVotes(issue, chambers);
   const groups = buildGroups(votes);
   const stmtVotes = S.byVote.size;
   const stmtHereVotes = votes.filter((v) => S.byVote.has(v.id));
@@ -671,17 +737,30 @@ function rowHTML(v, m, compact) {
   </div>`;
 }
 
+// Did this member vote against most of their own party on this vote?
+function brokeWithParty(v, id) {
+  const m = S.byId.get(id);
+  const p = m && posOf(v, id);
+  if (!m || (p !== 'Y' && p !== 'N')) return false;
+  v._t = v._t || countVote(v);
+  const t = v._t[isCurrent(m) ? m.party : 'former'];
+  if (!t || t.Y === t.N) return false;
+  return p !== (t.Y > t.N ? 'Y' : 'N');
+}
 function statementsFor(v, mine) {
   const list = S.byVote.get(v.id) || [];
   if (!list.length) return '';
   const ids = new Set(mine.map((m) => m.id));
-  const ofMine = list.filter((st) => ids.has(st.member));
-  const others = list.filter((st) => !ids.has(st.member));
+  const rank = (st) => (ids.has(st.member) ? 0 : brokeWithParty(v, st.member) ? 1 : 2);
+  const sorted = [...list].sort((a, b) => rank(a) - rank(b));
+  const card = (st) => stmtHTML(st, { react: true, note: rank(st) === 1 ? 'Voted against most of their party here' : '' });
   const SHOW = 3;
-  return `${ofMine.map((st) => stmtHTML(st, { react: true })).join('')}
-    ${others.length ? `<p class="stmt-sec">${ofMine.length ? 'Other members on this vote' : 'What members said about this vote'} (${others.length})</p>
-      ${others.slice(0, SHOW).map((st) => stmtHTML(st, { react: true })).join('')}
-      ${others.length > SHOW ? `<details class="morestmt"><summary>${others.length - SHOW} more ${others.length - SHOW === 1 ? 'statement' : 'statements'} on this vote</summary>${others.slice(SHOW).map((st) => stmtHTML(st, { react: true })).join('')}</details>` : ''}` : ''}`;
+  const first = sorted.slice(0, Math.max(SHOW, sorted.filter((st) => rank(st) === 0).length));
+  const rest = sorted.slice(first.length);
+  return `<p class="stmt-sec">What members said about this vote (${list.length})</p>
+    <p class="hint order">Order: ${viewingShared() ? 'members in this take' : 'your members'} first, then members who broke with their party on this vote, then others.</p>
+    ${first.map(card).join('')}
+    ${rest.length ? `<details class="morestmt"><summary>${rest.length} more ${rest.length === 1 ? 'statement' : 'statements'} on this vote</summary>${rest.map(card).join('')}</details>` : ''}`;
 }
 
 function voteBlock(v, mine, mode, isHead, seen) {
@@ -711,11 +790,20 @@ function crsHTML(g) {
   if (!b || !b.summary || g.tier !== 0) return '';
   let sum = b.summary.trim();
   // CRS summaries often open by repeating the title; drop it so the line starts with what the bill does.
-  for (const t of [b.shortTitle, b.title]) if (t && sum.startsWith(t)) { sum = sum.slice(t.length).trim(); break; }
+  for (const t of [b.title, b.shortTitle]) if (t && sum.startsWith(t)) { sum = sum.slice(t.length).trim(); break; }
+  sum = wholeSentences(sum);
+  if (!sum) return '';
   return `<div class="crs"><p class="crs-h">What it does (Congressional Research Service summary)</p>
     <p>${esc(sum)}</p>
     ${b.url ? `<p class="src"><a href="${esc(b.url)}" target="_blank" rel="noopener">Read ${esc(billLabel(g.bill))} on Congress.gov</a>${b.summaryDate ? `, summary dated ${esc(fmtDate(b.summaryDate))}` : ''}</p>` : ''}
   </div>`;
+}
+// Shown when a vote appears under an issue other than its official policy area.
+function vehicleNote(g) {
+  const o = ov(g.bill);
+  const v = g.vs[0];
+  if (!o || v.issue === S.view.i) return '';
+  return `<p class="vehicle">${o.why ? esc(o.why) + ' ' : ''}Official policy area: ${esc(alias(v.issue))} (${esc(v.issue)}).${o.source ? ` <a href="${esc(o.source)}" target="_blank" rel="noopener">Source</a>` : ''}</p>`;
 }
 
 function groupHTML(g, mine, mode) {
@@ -733,6 +821,7 @@ function groupHTML(g, mine, mode) {
   return `<article class="group">
     <h3 class="gt">${esc(g.title)}</h3>
     ${g.bill && !isNomBill(g.vs[0]) ? `<p class="billno">${esc(billLabel(g.bill))}</p>` : ''}
+    ${vehicleNote(g)}
     ${crsHTML(g)}
     ${frontVotes.map((v) => voteBlock(v, mine, mode, true, null)).join('')}
     ${noVoteChambers.length ? `<p class="hint nochamber">${noVoteChambers.map((ch) => (ch === 'senate' ? 'The Senate' : 'The House')).join(' and ')} did not hold a recorded vote on ${isNomBill(g.vs[0]) ? 'this' : 'this bill number'}${noVoteChambers.includes('house') && isNomBill(g.vs[0]) ? ' (the House does not vote on nominations)' : ''}.</p>` : ''}
@@ -754,8 +843,7 @@ function fillMore(det) {
   const mode = S.view.mode;
   const mine = myMembers();
   const chambers = mode === 'all' ? ['senate', 'house'] : [...new Set(mine.map((m) => m.chamber))];
-  const votes = [];
-  for (const ch of chambers) if (S.votes[ch]) for (const v of S.votes[ch].votes) if (v.issue === issue && groupKey(v) === det.dataset.g) votes.push(v);
+  const votes = issueVotes(issue, chambers).filter((v) => groupKey(v) === det.dataset.g);
   const g = buildGroups(votes)[0];
   if (!g) return;
   const heads = new Set(chambers.map((ch) => g.head[ch] && g.head[ch].id));
@@ -810,90 +898,127 @@ function fillNames(det) {
 }
 
 // ---------- the leader vote and other unrecorded events ----------
-const SIDE_ORDER = ['Schumer', 'Van Hollen', 'Neither'];
-function sideTally(ev, eligible) {
-  const people = sides(ev);
-  const counts = { Schumer: 0, 'Van Hollen': 0, Neither: 0 };
-  for (const p of people.values()) if (p.backed && p.backed in counts) counts[p.backed]++;
-  // Everyone in the caucus who has not publicly named a side, plus senators-elect with no stated side.
-  const caucus = new Set(eligible.map((m) => m.id));
-  for (const p of people.values()) if (!p.member) caucus.add(p.key);
-  let silent = 0;
-  for (const k of caucus) { const p = people.get(k); if (!p || !p.backed) silent++; }
-  const total = counts.Schumer + counts['Van Hollen'] + counts.Neither + silent;
+// Display order of the categories. Each person lands in exactly one.
+const CATS = [
+  ['Schumer', 'Backed Schumer', 's1'],
+  ['Van Hollen', 'Backed Van Hollen', 's2'],
+  ['Neither', 'Neither candidate', 's3'],
+  ['undecided', 'Undecided before the vote', 's5'],
+  ['declined', 'Declined to say', 's6'],
+  ['abstained', 'Abstained', 's7'],
+  ['notpart', 'Did not take part', 's8'],
+  ['spoke', 'Spoke without naming a side', 's9'],
+  ['none', 'No public statement found by us', 's4'],
+];
+const CAT = Object.fromEntries(CATS.map(([k, label, cls]) => [k, { label, cls }]));
+const DODGE_CATS = new Set(['declined', 'abstained']);
+// People a source says did not take part but who have no statement entry. Wording and link from
+// data/statements-notes.md (The Washington Post's list of who did not vote).
+const ROSTER_NOTES = {
+  'senate-democratic-leader-election-secret-ballot': {
+    K000367: { notpart: true, text: 'The Washington Post reports that Klobuchar (governor-elect) and Murphy (recovering from a stroke) did not vote.', url: 'https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/', outlet: 'The Washington Post (Wayback Machine copy)', date: '2026-12-01' },
+  },
+};
+// Which category a person belongs in. A source saying they did not take part wins, then abstaining,
+// then a side they named, then a refusal, then being undecided beforehand.
+function categorize(p) {
+  const l = p.list;
+  if (l.some((st) => st.votedInEvent === false) || (p.note && p.note.notpart)) return 'notpart';
+  if (l.some((st) => st.type === 'abstained')) return 'abstained';
+  if (p.backed && CAT[p.backed]) return p.backed;
+  if (l.some((st) => st.type === 'declined')) return 'declined';
+  if (l.some((st) => st.type === 'undecided')) return 'undecided';
+  return l.length ? 'spoke' : 'none';
+}
+const isSenateDemEvent = (ev) => /senate democratic/i.test(ev.title);
+const eligibleFor = (ev) => (m) => isCurrent(m) && m.chamber === 'senate' && (!isSenateDemEvent(ev) || m.party === 'D' || m.party === 'I');
+function eventPeople(ev) {
+  const people = new Map();
+  const add = (k, member, name) => { if (!people.has(k)) people.set(k, { key: k, member, name, list: [], backed: null }); return people.get(k); };
+  for (const m of S.members.filter(eligibleFor(ev))) add(m.id, m.id, m.name);
+  for (const st of ev.list) {
+    const p = add(st.member || st.name, st.member, st.name);
+    p.list.push(st);
+    if (st.backed && !p.backed) p.backed = st.backed;
+  }
+  const notes = ROSTER_NOTES[ev.key.slice(2)] || {};
+  for (const p of people.values()) { p.note = notes[p.member] || null; p.cat = categorize(p); }
+  return people;
+}
+function categoryCounts(ev) {
+  const c = {};
+  for (const p of eventPeople(ev).values()) c[p.cat] = (c[p.cat] || 0) + 1;
+  return c;
+}
+function personName(p) {
+  const m = p.member && S.byId.get(p.member);
+  // A House member in a Senate caucus vote is there as a senator-elect.
+  return m ? { name: fullName(m), tag: tag(m) + (m.chamber === 'house' ? ', senator-elect' : ''), m } : { name: p.name || 'Unknown', tag: 'senator-elect', m: null };
+}
+// One card per person, with every statement and source of theirs inside it.
+function personCard(p, opts = {}) {
+  const who = personName(p);
+  const c = CAT[p.cat];
+  const cls = DODGE_CATS.has(p.cat) ? 'dodge' : p.cat === 'none' ? 'none' : 'said';
+  const note = p.note ? `<div class="pst"><p class="stmt-s">${esc(p.note.text)}</p><p class="src">Source: <a href="${esc(p.note.url)}" target="_blank" rel="noopener">${esc(p.note.outlet)}</a>, published ${esc(fmtDate(p.note.date))}</p></div>` : '';
+  const body = p.list.length || note
+    ? note + p.list.map((st) => `<div class="pst">${st.type !== 'said' && kindOf(st).word !== c.label ? `<p class="pk">${esc(kindOf(st).word)}</p>` : ''}${stmtBody(st)}</div>`).join('')
+    : `<p class="hint">We have not found anything ${esc(who.m ? who.m.last : p.name)} said about how they voted. That is not proof of silence; it is what we have collected so far.</p>`;
+  return `<div class="stmt pcard ${cls}">
+    <p class="stmt-h"><span class="kind cat"><span class="sw ${c.cls}" aria-hidden="true"></span> ${esc(c.label)}</span>${opts.noName ? '' : ` <b>${esc(who.name)}</b> <span class="tagp">${esc(who.tag)}</span>`}</p>
+    ${body}
+    ${who.m && p.list.length ? reactHTML(p.list[0].id, who.m.id) : ''}
+  </div>`;
+}
+function sideTally(ev, people) {
+  const counts = {};
+  for (const p of people.values()) counts[p.cat] = (counts[p.cat] || 0) + 1;
+  const total = people.size;
   const asOf = ev.list.reduce((a, st) => (st.source.date > a ? st.source.date : a), '');
-  const seg = (n, cls) => (n ? `<span class="${cls}" style="flex:${n}"></span>` : '');
+  const shown = CATS.filter(([k]) => counts[k]);
   return `<div class="sidetally">
-    <p class="lk">What they said publicly, by side</p>
-    <div class="bar" aria-hidden="true">${seg(counts.Schumer, 's1')}${seg(counts['Van Hollen'], 's2')}${seg(counts.Neither, 's3')}${seg(silent, 's4')}</div>
-    <ul class="sides">
-      <li><span class="sw s1"></span>Schumer <b>${counts.Schumer}</b></li>
-      <li><span class="sw s2"></span>Van Hollen <b>${counts['Van Hollen']}</b></li>
-      <li><span class="sw s3"></span>Neither <b>${counts.Neither}</b></li>
-      <li><span class="sw s4"></span>Did not say <b>${silent}</b></li>
-    </ul>
-    <p class="hint">Out of ${total}: every current Democratic and independent senator, plus the senators-elect we found statements from. As of ${esc(fmtDate(asOf))}. This was a secret ballot: these are public statements and pledges, not counted ballots, and a pledge made before the vote does not prove how someone voted.</p>
+    <p class="lk">Everyone in the caucus, by what they said publicly</p>
+    <div class="bar" aria-hidden="true">${shown.map(([k, , cls]) => `<span class="${cls}" style="flex:${counts[k]}"></span>`).join('')}</div>
+    <ul class="sides">${shown.map(([k, label, cls]) => `<li><span class="sw ${cls}"></span>${esc(label)} <b>${counts[k]}</b></li>`).join('')}</ul>
+    <p class="hint">${total} people: every current Democratic and independent senator, plus senators-elect and others named in our sources. As of ${esc(fmtDate(asOf))}. There is no official record by name: it was a secret ballot. These are public statements and pledges, not counted ballots, and a pledge made before the vote does not prove how someone voted. Undecided before the vote is not a refusal.</p>
   </div>`;
 }
 
 function renderEvent(ev) {
   const mode = S.view.mode;
   const mine = myMembers();
-  const counts = eventCounts(ev);
-  const isSenateDem = /senate democratic/i.test(ev.title);
-  const eligible = (m) => isCurrent(m) && m.chamber === 'senate' && (!isSenateDem || m.party === 'D' || m.party === 'I');
-  const eligibleAll = S.members.filter(eligible);
-  const people = sides(ev);
-  const byMember = (id) => ev.list.filter((x) => x.member === id);
-  const backedSide = hasBacked(ev);
+  const eligible = eligibleFor(ev);
+  const people = eventPeople(ev);
 
   const mineHTML = mine.map((m) => {
-    const list = byMember(m.id);
-    const p = people.get(m.id);
-    let body;
-    if (m.chamber === 'house') body = `<p class="hint">House members do not vote in this.</p>`;
-    else if (!eligible(m)) body = `<p class="hint">Not part of this vote. Only Senate Democrats and the independents who caucus with them chose this leader.</p>`;
-    else if (!list.length) body = `<p class="nostmt">No public statement found by us</p><p class="hint">We have not found anything ${esc(m.last)} said about how they voted. That is not proof of silence; it is what we have collected so far.</p>`;
-    else body = (backedSide ? `<p class="side">${p && p.backed ? `Publicly backed: <b>${esc(p.backed)}</b>` : 'Did not say publicly which side they backed'}</p>` : '') + list.map((st) => stmtHTML(st, { react: true, noName: true })).join('');
-    return `<div class="evm"><p class="msum-n"><b>${esc(fullName(m))}</b> <span class="tagp">${esc(tag(m))}</span></p>${body}</div>`;
+    if (m.chamber === 'house') return `<div class="evm"><p class="msum-n"><b>${esc(fullName(m))}</b> <span class="tagp">${esc(tag(m))}</span></p><p class="hint">House members do not vote in this.</p></div>`;
+    if (!eligible(m)) return `<div class="evm"><p class="msum-n"><b>${esc(fullName(m))}</b> <span class="tagp">${esc(tag(m))}</span></p><p class="hint">Not part of this vote. Only Senate Democrats and the independents who caucus with them chose this leader.</p></div>`;
+    return personCard(people.get(m.id));
   }).join('');
 
   let all = '';
   if (mode === 'all') {
-    const peopleCount = (list) => new Set(list.map((x) => x.member || x.name)).size;
-    const sec = (h, list, note) => list.length ? `<section class="evsec"><h3>${esc(h)} (${peopleCount(list)})</h3>${note ? `<p class="hint">${esc(note)}</p>` : ''}${list.map((st) => stmtHTML(st, { react: true })).join('')}</section>` : '';
-    const said = ev.list.filter((x) => x.type === 'said');
-    const pledgeNote = 'Statements made before the vote are pledges. The ballot was secret, so a pledge is not proof of the actual vote. Each statement says when it was made.';
-    let saidSecs;
-    if (backedSide) {
-      const sideOf = (st) => (people.get(st.member || st.name) || {}).backed || null;
-      saidSecs = SIDE_ORDER.map((sd) => sec('Said they backed ' + sd, said.filter((st) => sideOf(st) === sd), sd === 'Schumer' ? pledgeNote : '')).join('')
-        + sec('Spoke about it without naming a side', said.filter((st) => !sideOf(st)), '');
-    } else {
-      saidSecs = sec('Said how they voted or whom they backed', said, pledgeNote);
-    }
-    const silent = isSenateDem ? eligibleAll.filter((m) => !ev.list.some((x) => x.member === m.id)).sort((a, b) => a.last.localeCompare(b.last)) : [];
-    all = `${saidSecs}
-      ${sec('Declined to say', ev.list.filter((x) => x.type === 'declined'), 'Asked how they voted, they would not say.')}
-      ${sec('Abstained', ev.list.filter((x) => x.type === 'abstained' || x.type === 'voted-secret'), '')}
-      ${silent.length ? `<section class="evsec"><h3>No public statement found by us (${silent.length})</h3><p class="hint">Senators in the caucus we have no sourced statement for yet. This is a gap in what we have collected, not a finding that they stayed silent.</p><ul class="silent">${silent.map((m) => `<li>${esc(fullName(m))} <span class="tagp">${esc(tag(m))}</span></li>`).join('')}</ul></section>` : ''}`;
+    all = CATS.map(([k, label]) => {
+      const list = [...people.values()].filter((p) => p.cat === k).sort((a, b) => personName(a).name.localeCompare(personName(b).name));
+      if (!list.length) return '';
+      const notes = {
+        Schumer: 'Most of these are pledges made before the vote. The ballot was secret, so a pledge is not proof of the actual vote. Each statement says when it was made.',
+        undecided: 'Publicly uncommitted before the vote. That is not a refusal to say.',
+        declined: 'Asked how they voted, they would not say.',
+        none: 'A gap in what we have collected, not a finding that they stayed silent.',
+      };
+      if (k === 'none') return `<section class="evsec"><h3>${esc(label)} (${list.length})</h3><p class="hint">${notes.none}</p><ul class="silent">${list.map((p) => { const w = personName(p); return `<li>${esc(w.name)} <span class="tagp">${esc(w.tag)}</span></li>`; }).join('')}</ul></section>`;
+      return `<section class="evsec"><h3>${esc(label)} (${list.length})</h3>${notes[k] ? `<p class="hint">${esc(notes[k])}</p>` : ''}${list.map((p) => personCard(p)).join('')}</section>`;
+    }).join('');
   }
-  const toggle = `<div class="seg" role="group" aria-label="Whose statements">
-    <button type="button" data-act="mode" data-m="mine" aria-pressed="${mode === 'mine'}">${viewingShared() ? 'Senators in this take' : 'Your senators'}</button>
-    <button type="button" data-act="mode" data-m="all" aria-pressed="${mode === 'all'}">Everyone</button></div>`;
   return `${sharedTakeHTML()}
     <div class="res-head">
       <h2 id="res-h">${esc(ev.title)}</h2>
-      <p class="sub">${esc(fmtDate(ev.date))}</p>
-      ${toggle}
+      <p class="sub">${esc(fmtDate(ev.date))}. Secret ballot: no official record of who voted how.</p>
     </div>
-    <div class="ledger">
-      <div><p class="lk">Recorded</p><p class="lv">None</p><p class="ld">It was a secret ballot inside the caucus, so no official tally by name exists.</p></div>
-      <div><p class="lk">Said</p><p class="lv">${counts.said}</p><p class="ld">People with a public statement, each with a source.</p></div>
-      <div class="dodge"><p class="lk">Dodged</p><p class="lv">${counts.dodged}</p><p class="ld">Declined to say how they voted, or abstained.</p></div>
-    </div>
-    ${backedSide && isSenateDem ? sideTally(ev, eligibleAll) : ''}
-    ${mode === 'mine' ? `<div class="evmine">${mineHTML}</div><div class="seeall"><p>See every senator in the caucus: who backed whom, who declined, and who we have nothing on.</p><button type="button" class="btn ink" data-act="mode" data-m="all">See everyone</button></div>` : all}`;
+    ${mine.length ? `<h3 class="evh">${viewingShared() ? 'Members in this take' : 'Your members'}</h3><div class="evmine">${mineHTML}</div>` : ''}
+    ${sideTally(ev, people)}
+    ${mode === 'mine' ? `<div class="seeall"><p>See every senator in the caucus, grouped as above, with each source.</p><button type="button" class="btn ink" data-act="mode" data-m="all">See everyone</button></div>` : `<div class="seg" role="group" aria-label="Whose statements"><button type="button" data-act="mode" data-m="mine" aria-pressed="false">Only ${viewingShared() ? 'members in this take' : 'your members'}</button><button type="button" data-act="mode" data-m="all" aria-pressed="true">Everyone</button></div>${all}`}`;
 }
 
 // ---------- shared takes ----------
@@ -903,14 +1028,10 @@ function parseTakes(t) {
 }
 function sharedTakeHTML() {
   const entries = parseTakes(S.view.t);
-  const list = entries.map(([k, v]) => [k, takeLine(k, v)]).filter(([, l]) => l);
+  const list = takeSentences(entries);
   if (!list.length) return '';
   const agree = agreementLines(entries);
-  return `<aside class="shared"><h2>A take someone shared with you</h2><ul>${list.map(([k, l]) => {
-    const id = k.split('~')[0];
-    const text = l.replace(/ (Record|Source): \S+$/, '');
-    return `<li>${esc(text)} ${/^[sh]\d/.test(id) ? `<button type="button" class="btn plain small inline" data-act="jump" data-v="${esc(id)}">See this vote</button>` : ''}</li>`;
-  }).join('')}${agree.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+  return `<aside class="shared"><h2>A take someone shared with you</h2><ul>${list.map((x) => `<li>${esc(x.text)} ${x.vote ? `<button type="button" class="btn plain small inline" data-act="jump" data-v="${esc(x.id)}">See this vote</button>` : `<a href="${esc(x.url)}" target="_blank" rel="noopener">Source</a>`}</li>`).join('')}${agree.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
     <p class="hint">Every vote is from the public record. Tap Agree or Disagree below to make your own take.</p>
     <button type="button" class="btn plain small" data-act="clear-shared">Hide this</button></aside>`;
 }
@@ -923,7 +1044,7 @@ function currentTakes() {
     ids = new Set(ev ? ev.list.map((x) => x.id) : []);
   } else {
     ids = new Set();
-    for (const ch of ['senate', 'house']) if (S.votes[ch]) for (const v of S.votes[ch].votes) if (v.issue === i) ids.add(v.id);
+    for (const v of issueVotes(i, ['senate', 'house'])) ids.add(v.id);
     for (const [vid, list] of S.byVote) for (const st of list) if (ids.has(vid)) ids.add(st.id);
   }
   return Object.entries(S.takes).filter(([k]) => ids.has(k.split('~')[0]));
@@ -938,19 +1059,19 @@ function updateTakebar() {
   const a = n((k, v) => v === 'a');
   const d = n((k, v) => v === 'd');
   const own = n((k) => k.endsWith('~me'));
-  $('#takecount').innerHTML = `<b>Your take</b> ${[a ? a + ' agree' : '', d ? d + ' disagree' : '', own ? own + ' of your own ' + (own === 1 ? 'vote' : 'votes') : ''].filter(Boolean).join(', ')}`;
+  $('#takecount').innerHTML = `<b>Your take</b> ${[a ? a + ' agree' : '', d ? d + ' disagree' : '', own ? own + ' own ' + (own === 1 ? 'vote' : 'votes') : ''].filter(Boolean).join(', ')}`;
 }
 function shareText() {
   const list = currentTakes();
-  const i = S.view.i;
-  const topic = issueName(i);
-  // Your own votes first, then reactions, so the first line is already your take.
-  list.sort(([a], [b]) => (b.endsWith('~me') ? 1 : 0) - (a.endsWith('~me') ? 1 : 0));
-  const lines = list.map(([k, v]) => takeLine(k, v)).filter(Boolean);
+  const topic = issueName(S.view.i);
+  // Votes you cast yourself first, so the first line is already your take.
+  const hasOwn = (id) => list.some(([k]) => k === id + '~me');
+  const sentences = takeSentences(list).sort((a, b) => (hasOwn(b.id) ? 1 : 0) - (hasOwn(a.id) ? 1 : 0));
   const agree = agreementLines(list);
   const t = list.map(([k, v]) => k + '~' + v).join(',');
   const url = location.origin + location.pathname + hashFor({ t, mode: 'mine' });
-  return { text: 'My take on ' + topic + ':\n' + [...lines, ...agree].map((l) => '- ' + l).join('\n') + '\n\nSee every vote:', url, title: 'Where They Stand: ' + topic };
+  const lines = [...sentences.map((x) => x.text + ' ' + x.url), ...agree];
+  return { text: 'My take on ' + topic + ':\n' + lines.map((l) => '- ' + l).join('\n') + '\n\nSee every vote:', url, title: 'Where They Stand: ' + topic };
 }
 
 // ---------- ZIP ----------
@@ -996,8 +1117,8 @@ document.addEventListener('change', (e) => {
     const hs = s ? houseOf(s) : [];
     const d = hs.length === 1 ? hs[0].district : null;
     if (s) saveLoc(s, d);
-    // Stay open so the district can be added; a state alone already shows both senators.
-    S.editingWhere = !!(s && hs.length > 1);
+    // A state alone already shows both senators; the district list stays behind "Add your district".
+    S.editingWhere = false;
     go({ s, d, t: null });
     if (s) prefetch(s);
   }
@@ -1128,7 +1249,8 @@ function prefetch(s) {
 (async function boot() {
   try {
     const zipProbe = fetch('../data/zip-districts.json', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
-    const [members, issues, meta, statements] = await Promise.all(['members.json', 'issues.json', 'meta.json', 'statements.json'].map(getJSON));
+    const [members, issues, meta, statements, overrides] = await Promise.all([...['members.json', 'issues.json', 'meta.json', 'statements.json'].map(getJSON), getJSON('overrides.json').catch(() => ({}))]);
+    S.overrides = overrides || {};
     S.members = members; S.issues = issues; S.meta = meta; S.statements = statements;
     for (const m of members) S.byId.set(m.id, m);
     indexStatements();
