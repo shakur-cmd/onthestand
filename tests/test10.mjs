@@ -42,32 +42,7 @@ await run('named-candidate vote', async () => {
   await c.close();
 });
 
-// 2. Search finds bills by their official subject terms and a short list of plain words, and says what matched.
-await run('search', async () => {
-  const { c, p } = await context({ loc: { s: 'MA', d: 7 } });
-  await p.goto(BASE);
-  await p.waitForSelector('#isearch', T);
-  const search = async (q) => { await p.fill('#isearch', q); await p.waitForFunction((q) => document.querySelector('#iresults').innerText && !/Searching/.test(document.querySelector('#iresults').innerText) && document.querySelector('#isearch').value === q, q, T); await p.waitForTimeout(250); return p.locator('#iresults').innerText(); };
-  const guns = await search('guns');
-  check(/^\d+ bills with recorded votes match firearms \(matched "guns"\)\./.test(guns) && /To modernize Federal firearms laws/.test(guns), 'guns: finds H.R. 2189 through "firearms" and says it matched "guns"');
-  const ab = await search('abortion');
-  check(/^\d+ bills with recorded votes match abortion\./.test(ab) && /Born-Alive Abortion Survivors Protection Act/.test(ab), 'abortion: finds bills, named ones first');
-  const sl = await search('student loans');
-  check(/match student aid \(matched "student loans"\)/.test(sl), 'student loans: searched as "student aid" and says so');
-  const vets = await search('veterans');
-  check(/^\d+ bills with recorded votes match veterans\./.test(vets), 'veterans: finds bills');
-  const ins = await search('insulin');
-  check(/match prescription drugs \(matched "insulin"\)/.test(ins), 'insulin: searched as "prescription drugs" and says so');
-  const hs = await search('homeschooling');
-  check(/No recorded votes on homeschooling this Congress\./.test(hs) && /and for "home schooling"/.test(hs), 'homeschooling: looked for "home schooling" and says nothing matched');
-  const adhd = await search('ADHD');
-  check(/No recorded votes on ADHD this Congress\./.test(adhd) && /subject terms/.test(adhd), 'ADHD: no votes, after titles, summaries and subjects');
-  const junk = await search('zzqx wqpz');
-  check(/No recorded votes on zzqx wqpz this Congress\./.test(junk) && !/matched/.test(junk), 'nonsense: no votes, nothing claimed to match');
-  const part = await search('zzqx tax');
-  check(/No bill matches all of "zzqx tax"\./.test(part) && /Only "tax" matched\. Most of those bills are filed under Tax law, an issue with 15 votes in all\./.test(part) && !/Closest/.test(part), 'zzqx tax: says only "tax" matched and that 15 is the whole issue');
-  await c.close();
-});
+// 2. Search: its checks moved to test11.mjs, where the second review changed how related subjects are shown.
 
 // 3. The leader page shows your own senators once: on top, not again in the full list.
 await run('leader page', async () => {

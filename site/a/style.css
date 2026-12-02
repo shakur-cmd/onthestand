@@ -256,3 +256,11 @@ dialog.sheet::backdrop { background: rgba(10, 8, 20, .55); }
 .sheet-top .link { display: inline-flex; align-items: center; min-height: 44px; }
 .sharetext { white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: var(--r); padding: 12px; max-height: 40vh; overflow-y: auto; background: var(--surface); }
 .found b { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.related { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.found .hit { padding: 12px 0 4px; }
+.found .hit > b { margin-bottom: 2px; }
+.found .snip { margin: 4px 0 2px; }
+.found .snip strong { color: var(--ink); }
+.found .cv { list-style: none; padding: 0; margin: 4px 0 0; }
+.found .cv li { border: 0; }
+.found .cv button { min-height: 44px; padding: 6px 0; }

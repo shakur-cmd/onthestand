@@ -126,7 +126,8 @@ async function billInfo(congress: number, type: string, number: string, maxAge: 
     action(b).localeCompare(action(a)) || update(b).localeCompare(update(a)))[0];
   const summary = latest ? summaryPreview(field(latest, "text")) : null;
   const short = items(xml, "titles", "item")
-    .filter((item) => /short title/i.test(field(item, "titleType") ?? ""))
+    // "Short Title(s) as Passed House for portions of this bill" names one section, not the bill (H.R. 2189, H.R. 8800).
+    .filter((item) => /short title/i.test(field(item, "titleType") ?? "") && !/portions of this bill/i.test(field(item, "titleType") ?? ""))
     .sort((a, b) => update(b).localeCompare(update(a)))[0];
   return {
     issue,

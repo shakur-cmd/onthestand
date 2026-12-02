@@ -764,7 +764,7 @@ function mapHTML(title) {
     subTabs = standout ? `<div class="seg sub" role="group" aria-label="Which topic each state shows">
         <button type="button" data-act="map-sub" data-m="top" aria-pressed="${sub === 'top'}">Most searched</button>
         <button type="button" data-act="map-sub" data-m="standout" aria-pressed="${sub === 'standout'}">Stands out</button></div>
-      <p class="t14">${sub === 'top' ? `Each state's most-searched topic of the ${I.topics.length}.` : `The topic that takes a bigger share of the state's searches, among these ${I.topics.length}, than it does nationally. Where several do, the one furthest ahead.`}</p>` : '';
+      <p class="t14">${sub === 'top' ? `Each state's most-searched topic of the ${I.topics.length}.` : `The topic that takes a bigger share of the state's searches, among these ${I.topics.length}, than it does nationally. Where several do, the one whose share is the largest multiple of its national share.`}</p>` : '';
     const kinds = new Set(TILES.map((t) => info(t.s).kind).filter(Boolean));
     const legend = [...fills.keys()].map((id) => { const t = topicById(I, id); return `<li><button type="button" data-act="pick-issue" data-i="${esc(t.issue)}"><i class="sw c${fills.get(id).fill}">${topicIcon(t.label, 12)}</i><span>${esc(t.label)}</span></button></li>`; }).join('')
       + Object.entries(NEUTRAL).filter(([k]) => kinds.has(k)).map(([k, [text, icon]]) => `<li><span class="lg"><i class="sw ${k === 'tie' || k === 'flat' ? 'tie' : 'nd'}">${svg(icon, 12)}</i><span>${esc(text)}</span></span></li>`).join('');
@@ -800,97 +800,182 @@ function previewHTML(s, x, mapSub) {
   </div>`;
 }
 
-// ---------- personal-issue search: plain words matched to bill titles and CRS summaries ----------
+// ---------- personal-issue search: plain words matched to vote questions, bill titles, CRS summaries and subjects ----------
 const STOP = new Set('a an and are about any as at be by can did do does for from how i in is it me my of on or our the their this to was what when who why with you your'.split(' '));
 const tokensOf = (s) => (String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().match(/[a-z0-9]+/g) || []);
-const stem = (w) => (w.length > 4 ? w.replace(/ies$/, 'y').replace(/(ing|ers|er|es|ed|s)$/, '') : w);
-// Plain words people use that the official text says differently. Kept short and explicit on purpose:
-// each entry is searched instead of what was typed, and the results say so.
-const SYNONYMS = {
-  gun: 'firearms', guns: 'firearms',
-  'student loan': 'student aid', 'student loans': 'student aid',
-  vet: 'veterans', vets: 'veterans',
-  insulin: 'prescription drugs', 'drug prices': 'prescription drugs',
-  homeschool: 'home schooling', homeschooling: 'home schooling',
-};
-// The query as terms: the whole phrase if it has a synonym, otherwise one term per word.
-// A typed term matches a bill when each of its stems is somewhere in the bill's text; a synonym must appear as the phrase.
-function queryTerms(q) {
-  const words = tokensOf(q).filter((w) => !STOP.has(w));
-  const one = (said) => { const as = SYNONYMS[said] || said; return { said, as, stems: tokensOf(as).map(stem) }; };
-  if (!words.length) return [];
-  if (SYNONYMS[words.join(' ')]) return [one(words.join(' '))];
-  return [...new Set(words)].map(one);
+// Short plurals too ("guns" finds "gun"), but not words like "bus" or "less".
+const stem = (w) => (w.length > 4 ? w.replace(/ies$/, 'y').replace(/(ing|ers|er|es|ed|s)$/, '') : w.length === 4 && /[^su]s$/.test(w) ? w.slice(0, -1) : w);
+// Plain words people use that the official records say differently. Kept short and explicit on purpose.
+// A synonym never counts as a match for what was typed: its bills only add a separate "Related subject" block.
+// A Map, so typing "constructor" or "__proto__" looks up nothing.
+const SYNONYMS = new Map([
+  ['gun', 'firearms'], ['guns', 'firearms'],
+  ['student loan', 'student aid'], ['student loans', 'student aid'],
+  ['vet', 'veterans'], ['vets', 'veterans'],
+  ['insulin', 'prescription drugs'], ['drug prices', 'prescription drugs'],
+  ['homeschool', 'home schooling'], ['homeschooling', 'home schooling'],
+]);
+// What was typed, minus filler words, plus any related subject for the whole phrase or for one of its words.
+function queryParts(q) {
+  const words = [...new Set(tokensOf(q).filter((w) => !STOP.has(w)))];
+  const whole = words.join(' ');
+  const pairs = SYNONYMS.has(whole) ? [[whole, SYNONYMS.get(whole)]] : words.filter((w) => SYNONYMS.has(w)).map((w) => [w, SYNONYMS.get(w)]);
+  const related = [];
+  for (const [said, as] of pairs) { const r = related.find((x) => x.as === as); if (r) r.said.push(said); else related.push({ as, said: [said], stems: tokensOf(as).map(stem) }); }
+  return { words, stems: words.map(stem), related };
 }
 const wordHit = (stems, q) => { for (const w of stems) if (w.startsWith(q) || (q.length - w.length <= 2 && w.length >= 4 && q.startsWith(w))) return true; return false; };
+const fieldOf = (t) => { const seq = tokensOf(t).map(stem); return { stems: new Set(seq), seq: ' ' + seq.join(' ') + ' ' }; };
+// One word can sit anywhere in a field; several words count as a phrase only in that order.
+const phraseIn = (f, st) => (st.length === 1 ? wordHit(f.stems, st[0]) : f.seq.includes(' ' + st.join(' ') + ' '));
+// Spending, budget and defense bills carry hundreds of subject terms, so they touch nearly every search.
+const BIG = /\b(appropriations?|reconciliation|national defense authorization|omnibus|rescissions?|congressional budget)\b/i;
 function ensureSearch() {
   if (S.searchIndex || S.searchLoading) return;
   S.searchLoading = Promise.all([loadChamber('senate'), loadChamber('house'), loadBills()]).then(() => {
     const groups = new Map();
     for (const ch of ['senate', 'house']) for (const v of S.votes[ch].votes) {
-      // Bills only. A House rule's title lists every bill it schedules, and a block of nominations lists
-      // every nominee, so either would match almost anything.
-      if (!v.bill || isRule(v) || isNomBill(v)) continue;
+      // A House rule's title lists every bill it schedules, and a block of nominations lists every nominee,
+      // so either would match almost anything.
+      if (isRule(v) || isNomBill(v)) continue;
       v._c = v._c || classify(v);
-      const k = bkey(v);
+      const k = v.bill ? bkey(v) : 'v:' + v.id;
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(v);
     }
-    S.searchIndex = [...groups.entries()].map(([key, vs]) => {
-      const head = [...vs].sort((a, b) => a._c.tier - b._c.tier || b.date.localeCompare(a.date) || b.roll - a.roll)[0];
-      const b = billInfo(key);
-      const text = [b && b.title, b && b.shortTitle, b && b.summary, head.billTitle, ...((b && b.subjects) || [])].join(' ');
-      const doc = (t) => { const seq = tokensOf(t).map(stem); return { stems: new Set(seq), seq: ' ' + seq.join(' ') + ' ' }; };
-      // The title is kept apart for ranking; subject count says how focused a bill is (a spending bill has hundreds).
-      return { key, head, title: groupTitle(vs), issue: head.issue, ...doc(text), name: doc([b && b.title, b && b.shortTitle, head.billTitle].join(' ')), nsub: ((b && b.subjects) || []).length };
+    // One result per bill: a House bill and a Senate bill with the same title are one entry, with each chamber's vote.
+    const entries = new Map();
+    for (const [key, vs] of groups) {
+      const title = groupTitle(vs);
+      const k = key.startsWith('v:') ? key : 't:' + title.toLowerCase();
+      if (!entries.has(k)) entries.set(k, { key, title, vs: [], bills: [] });
+      const e = entries.get(k);
+      e.vs.push(...vs);
+      const b = vs[0].bill ? billInfo(key) : null;
+      if (b) e.bills.push(b);
+    }
+    const best = (vs) => [...vs].sort((a, b) => a._c.tier - b._c.tier || b.date.localeCompare(a.date) || b.roll - a.roll)[0];
+    S.searchIndex = [...entries.values()].map(({ key, title, vs, bills }) => {
+      const head = best(vs);
+      const heads = {};
+      for (const ch of ['house', 'senate']) { const cv = vs.filter((v) => v.chamber === ch); if (cv.length) heads[ch] = best(cv); }
+      const subjects = [...new Set(bills.flatMap((b) => b.subjects || []))];
+      // A roll call with no bill (the Speaker election, a motion to adjourn) is found by its own question and description.
+      const titles = head.bill ? [...bills.flatMap((b) => [b.title, b.shortTitle]), head.billTitle].filter(Boolean) : [head.question, head.desc].filter(Boolean);
+      const summaries = bills.map((b) => b.summary).filter(Boolean);
+      // A long legal title gives way to the bill's short title, when it has one.
+      const b0 = bills[0];
+      const shown = b0 && b0.title && b0.title.length > 90 && b0.shortTitle ? b0.shortTitle.replace(/\.$/, '') : title;
+      return {
+        key, head, heads, title: shown, issue: head.issue, bill: !!head.bill, src: { titles, summaries, subjects },
+        name: fieldOf(titles.join(' ; ')), summ: fieldOf(summaries.join(' ; ')), subj: fieldOf(subjects.join(' ; ')),
+        nsub: Math.max(0, ...bills.map((b) => (b.subjects || []).length)), big: !!head.bill && (BIG.test(titles.join(' ')) || subjects.length >= 60),
+      };
     });
     const box = $('#iresults');
     if (box) box.innerHTML = searchResultsHTML();
   }).catch(() => { S.searchFailed = true; const box = $('#iresults'); if (box) box.innerHTML = searchResultsHTML(); });
 }
 const quoted = (l) => l.map((x) => `"${x}"`).join(' and ');
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+// Found items: named in the title or question first, then the official summary, then only a subject term;
+// within that, the most focused bills (fewest subject terms), then the newest. Big bills fold away unless named for it.
+// A verbatim piece of the source text around the first match: about five words either side, the match in bold.
+function snippetIn(text, st) {
+  if (!text || !st.length) return '';
+  const toks = [...String(text).matchAll(/[\p{L}\p{N}]+/gu)].map((m) => ({ at: m.index, end: m.index + m[0].length, s: stem(tokensOf(m[0]).join('')) }));
+  for (let i = 0; i + st.length <= toks.length; i++) {
+    if (st.length === 1 ? !wordHit([toks[i].s], st[0]) : !st.every((x, k) => toks[i + k].s === x)) continue;
+    const j = i + st.length - 1;
+    const a = Math.max(0, i - 5);
+    const z = Math.min(toks.length - 1, j + 6);
+    return (a > 0 ? '…' : '') + esc(text.slice(toks[a].at, toks[i].at)) + '<strong>' + esc(text.slice(toks[i].at, toks[j].end)) + '</strong>'
+      + esc(text.slice(toks[j].end, toks[z].end)) + (z < toks.length - 1 ? '…' : '');
+  }
+  return '';
+}
+// Why a direct hit matched, unless the title on screen already shows it: title, then summary, then a subject term.
+function whyHTML(d, st) {
+  if (d.title.length <= 90 && snippetIn(d.title, st)) return '';
+  for (const t of [...d.src.titles, ...d.src.summaries]) { const s = snippetIn(t, st); if (s) return `<span class="t14 blk snip">${s}</span>`; }
+  const sub = d.src.subjects.find((x) => phraseIn(fieldOf(x), st));
+  return sub ? `<span class="t14 blk snip">Official subject: <strong>${esc(sub)}</strong></span>` : '';
+}
+// Several typed words that appear only apart (not as the phrase) fold away too.
+function foundList(docs, rank, what, apart = () => false, why = () => '') {
+  const order = (a, b) => rank(a) - rank(b) || a.nsub - b.nsub || b.head.date.localeCompare(a.head.date);
+  const loose = docs.filter(apart).sort(order);
+  const rest = docs.filter((d) => !apart(d));
+  const main = rest.filter((d) => !d.big || rank(d) === 0).sort(order);
+  const big = rest.filter((d) => d.big && rank(d) !== 0).sort(order);
+  // One row per bill; each chamber's vote is its own link, opening that vote.
+  const row = (d, withWhy) => {
+    const link = (v) => {
+      const label = v._c.label === 'Final vote' || v._c.label === d.title ? '' : esc(v._c.label) + ', ';
+      return `<li><button type="button" data-act="open-bill" data-v="${esc(v.id)}" data-i="${esc(v.issue)}"><span>${v.chamber === 'senate' ? 'Senate' : 'House'}: ${label}${esc(outcome(v))}, ${esc(fmtDate(v.date))}</span></button></li>`;
+    };
+    return `<li class="hit"><b>${esc(d.title)}</b>${withWhy ? why(d) : ''}<span class="t14 blk">${esc(alias(d.issue))}</span>
+      <ul class="cv">${['house', 'senate'].filter((ch) => d.heads[ch]).map((ch) => link(d.heads[ch])).join('')}</ul></li>`;
+  };
+  return `${main.length ? `<ul class="rows found">${main.slice(0, 20).map((d) => row(d, true)).join('')}</ul>` : ''}
+    ${main.length > 20 ? `<p class="t14">Showing 20: ${what} first, then the most focused. Add a word to narrow it.</p>` : ''}
+    ${big.length ? `<details class="fold small bigbills"><summary>Big bills that also touch this (${big.length})</summary>
+      <p class="t14">Spending, budget and defense bills cover hundreds of subjects, this among them.</p><ul class="rows found">${big.map((d) => row(d, true)).join('')}</ul></details>` : ''}
+    ${loose.length ? `<details class="fold small apart"><summary>Bills that use these words, but not together (${loose.length})</summary><ul class="rows found">${loose.map((d) => row(d, false)).join('')}</ul></details>` : ''}`;
+}
 function searchResultsHTML() {
   const q = S.issueQuery.trim();
-  const terms = queryTerms(q);
-  if (!terms.length) return '';
+  const { words, stems, related } = queryParts(q);
+  if (!words.length) return '';
   if (S.searchFailed) return '<p class="t14">Could not load the votes to search. Check your connection and reload.</p>';
   if (!S.searchIndex) { ensureSearch(); return '<p class="t14">Searching the votes.</p>'; }
-  // A synonym is an official phrase ("home schooling"), so it must appear as written; typed words can appear anywhere.
-  const hits = (d, t) => (t.as !== t.said ? d.seq.includes(' ' + t.stems.join(' ') + ' ') : t.stems.every((s) => wordHit(d.stems, s)));
-  // Bills named for it first, then the most focused (fewest subject terms), then the newest.
-  const named = (d) => (terms.every((t) => hits(d.name, t)) ? 0 : 1);
-  const found = S.searchIndex.filter((d) => terms.every((t) => hits(d, t)))
-    .sort((a, b) => named(a) - named(b) || a.nsub - b.nsub || b.head.date.localeCompare(a.head.date));
-  const swapped = terms.filter((t) => t.as !== t.said);
-  const shown = terms.map((t) => t.as).join(' ');
-  const row = (d) => {
-    const v = d.head;
-    const c = v._c;
-    return `<li><button type="button" data-act="open-bill" data-v="${esc(v.id)}" data-i="${esc(d.issue)}"><span><b>${esc(d.title)}</b><span class="t14 blk">${v.chamber === 'senate' ? 'Senate' : 'House'}: ${c.label === 'Final vote' ? '' : esc(c.label) + ', '}${esc(outcome(v))}, ${esc(fmtDate(v.date))}. ${esc(alias(d.issue))}</span></span></button></li>`;
-  };
+  const fields = (d) => [d.name, d.summ, d.subj];
+  const hasWord = (d, s) => fields(d).some((f) => wordHit(f.stems, s));
+  // The person's own words first: every word somewhere in the vote question, title, summary or subject terms.
+  const found = S.searchIndex.filter((d) => stems.every((s) => hasWord(d, s)));
+  const rankOwn = (d) => (phraseIn(d.name, stems) ? 0 : phraseIn(d.summ, stems) ? 1 : phraseIn(d.subj, stems) ? 2 : 3);
+  // Related subjects only add bills, apart from the direct matches, and never count as a match for what was typed.
+  const seen = new Set(found);
+  const rel = related.map((r) => {
+    const docs = S.searchIndex.filter((d) => !seen.has(d) && fields(d).some((f) => f.seq.includes(' ' + r.stems.join(' ') + ' ')));
+    const rank = (d) => (phraseIn(d.name, r.stems) ? 0 : phraseIn(d.summ, r.stems) ? 1 : 2);
+    return { ...r, docs, rank };
+  }).filter((r) => r.docs.length);
+  const relHTML = rel.map((r) => `<section class="related"><p class="t20">Related subject: ${esc(r.as[0].toUpperCase() + r.as.slice(1))} (${plural(r.docs.length, 'bill', 'bills')})</p>
+      <p class="t14">The official records use "${esc(r.as)}". These bills are about that, and may not mention ${esc(quoted(r.said))}.</p>
+      ${foundList(r.docs, r.rank, 'bills named for it')}</section>`).join('');
+  const searched = 'we searched vote questions, bill titles, summaries and official subject terms';
   if (found.length) {
-    const issues = [...new Set(found.map((d) => d.issue))];
+    const apart = (d) => stems.length > 1 && rankOwn(d) === 3;
+    const named = found.filter((d) => !apart(d));
+    const nb = named.filter((d) => d.bill).length;
+    const noun = nb === named.length ? plural(named.length, 'bill with recorded votes mentions', 'bills with recorded votes mention')
+      : nb === 0 ? plural(named.length, 'roll-call vote mentions', 'roll-call votes mention') : `${named.length} bills and roll-call votes mention`;
+    const issues = [...new Set(named.map((d) => d.issue))];
     const one = issues.length === 1 && S.issues.find((x) => x.name === issues[0]);
-    return `<p class="t20">${found.length} ${found.length === 1 ? 'bill' : 'bills'} with recorded votes ${found.length === 1 ? 'matches' : 'match'} ${esc(shown)}${swapped.length ? ` (matched ${esc(quoted(swapped.map((t) => t.said)))})` : ''}.</p>
-      ${swapped.length ? `<p class="t14">The official records say ${esc(quoted(swapped.map((t) => t.as)))}, so we searched for that.</p>` : ''}
-      <ul class="rows found">${found.slice(0, 20).map(row).join('')}</ul>
-      ${found.length > 20 ? `<p class="t14">Showing 20: bills named for it first, then the most focused. Add a word to narrow it.</p>` : ''}
-      <p class="t14">${one ? `All filed under <button type="button" class="link" data-act="pick-issue" data-i="${esc(one.name)}">${esc(alias(one.name))}</button>, an issue with ${one.count} votes in all. ` : ''}Matched on the bill title, its official summary and its subject terms.</p>`;
+    return `<p class="t20">${named.length ? `${noun} "${esc(q)}".` : `No bill mentions "${esc(q)}" as written.`}</p>
+      ${foundList(found, rankOwn, 'those that name it', apart, (d) => whyHTML(d, stems))}
+      <p class="t14">${one ? `${named.length > 1 ? 'All filed' : 'Filed'} under <button type="button" class="link" data-act="pick-issue" data-i="${esc(one.name)}">${esc(alias(one.name))}</button>, an issue with ${one.count} votes in all. ` : ''}We searched vote questions, bill titles, summaries and official subject terms.</p>
+      ${relHTML}`;
   }
-  if (S.issues.some((x) => (alias(x.name) + ' ' + x.name).toLowerCase().includes(q.toLowerCase()))) return '';
-  // Some words matched and some did not: say which, and point to the issue holding most of those bills.
-  const matched = terms.filter((t) => S.searchIndex.some((d) => hits(d, t)));
-  if (matched.length) {
+  if (!rel.length && S.issues.some((x) => (alias(x.name) + ' ' + x.name).toLowerCase().includes(q.toLowerCase()))) return '';
+  // Some words matched and some did not: say which, how many bills, and the issue with the largest share of them.
+  const matched = words.filter((w, i) => S.searchIndex.some((d) => hasWord(d, stems[i])));
+  if (matched.length && matched.length < words.length) {
+    const ms = matched.map(stem);
+    const docs = S.searchIndex.filter((d) => ms.some((s) => hasWord(d, s)));
     const by = new Map();
-    for (const d of S.searchIndex) if (matched.some((t) => hits(d, t))) by.set(d.issue, (by.get(d.issue) || 0) + 1);
+    for (const d of docs) by.set(d.issue, (by.get(d.issue) || 0) + 1);
     const [name, n] = [...by.entries()].sort((a, b) => b[1] - a[1])[0];
     const iss = S.issues.find((x) => x.name === name);
     return `<div class="empty"><p class="t20">No bill matches all of "${esc(q)}".</p>
-        <p>Only ${esc(quoted(matched.map((t) => t.said)))} matched. Most of those bills are filed under ${esc(alias(name))}, an issue with ${iss ? iss.count : n} votes in all.</p></div>
-      <ul class="rows"><li><button type="button" data-act="pick-issue" data-i="${esc(name)}"><span>${esc(alias(name))}</span><span class="t14">${iss ? iss.count : n} votes</span></button></li></ul>`;
+        <p>Only ${esc(quoted(matched))} matched, in ${docs.every((d) => d.bill) ? plural(docs.length, 'bill', 'bills') : plural(docs.length, 'bill or vote', 'bills and votes')}. The largest group, ${n} of ${docs.length}, is filed under ${esc(alias(name))}, an issue with ${iss ? iss.count : n} votes in all.</p></div>
+      <ul class="rows"><li><button type="button" data-act="pick-issue" data-i="${esc(name)}"><span>${esc(alias(name))}</span><span class="t14">${iss ? iss.count : n} votes</span></button></li></ul>
+      ${relHTML}`;
   }
-  return `<div class="empty"><p class="t20">No recorded votes on ${esc(q)} this Congress.</p>
-      <p>We looked in bill titles, official summaries and subject terms${swapped.length ? `, and for ${esc(quoted(swapped.map((t) => t.as)))}` : ''}. We only show votes that happened. If Congress votes on it, it will show up here.</p></div>
+  if (rel.length) return `<div class="empty"><p class="t20">No votes on bills that mention ${esc(q)}.</p><p class="t14">${searched[0].toUpperCase() + searched.slice(1)}.</p></div>${relHTML}`;
+  return `<div class="empty"><p class="t20">We found no roll-call votes about ${esc(q)} this Congress (${searched}).</p>
+      <p>We only show votes that happened. If Congress votes on it, it will show up here.</p></div>
     <p>Try another word, or pick from the issues below.</p>`;
 }
 
