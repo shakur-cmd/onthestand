@@ -1,0 +1,56 @@
+// Renders the Substack wordmark and one cover image per post in the site's own look
+// (same fonts, purple field, dashed ballot edge and ovals as site/a/og.png).
+// Covers are 3:2. Substack crops them differently per place (3:2 hero, about 2.3:1 on
+// phone, about 1:1 thumbnails, 16:9 link previews), so the title sits centered inside
+// the band every crop keeps (x 230..970, y 150..650); the post's subtitle is shown as text.
+// Run from tests/ (where playwright is installed): bun ../brand/render.mjs
+import { chromium } from 'playwright';
+import { readFileSync } from 'fs';
+const root = new URL('..', import.meta.url).pathname;
+// Inlined: a page set with setContent can't load file:// fonts.
+const archivo = 'data:font/woff2;base64,' + readFileSync(root + 'site/a/fonts/archivo.woff2').toString('base64');
+const head = `<meta charset="utf-8"><style>
+@font-face { font-family: Archivo; font-weight: 400 800; font-stretch: 62% 100%; src: url(${archivo}) format('woff2'); }
+* { margin: 0; box-sizing: border-box; }
+body { font-family: Archivo, sans-serif; -webkit-font-smoothing: antialiased; }
+.oval { display: inline-block; border-radius: 50%; }
+</style>`;
+
+const posts = [
+  { slug: 'same-question-three-votes', title: 'Same question,<br>three votes.', sub: 'Whether you’re for the war or against it, ask your senators why they voted the way they did.' },
+  { slug: 'why-i-made-on-the-stand', title: 'Why I made<br>On the Stand.', sub: 'They work for you. You should be able to see what they did.' },
+];
+
+const cover = (p) => `<!doctype html>${head}<style>
+body { width: 1200px; height: 800px; background: #3D1D5C; color: #fff; position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+.edge { position: absolute; top: 0; left: 0; right: 0; height: 22px; background: repeating-linear-gradient(90deg, #EFE9F4 0 32px, transparent 32px 56px); background-position: 14px 0; }
+.edge.b { top: auto; bottom: 0; }
+.mark { display: flex; align-items: center; gap: 14px; font-weight: 800; font-stretch: 72%; font-size: 34px; }
+.mark .oval { width: 48px; height: 25px; background: #FFB000; }
+h1 { white-space: nowrap; text-align: center; font-weight: 800; font-stretch: 68%; font-size: 132px; line-height: .98; letter-spacing: -.005em; }
+</style><body><div class="edge"></div><div class="edge b"></div>
+<div class="mark"><span class="oval"></span>On the Stand</div>
+<h1>${p.title}</h1></body>`;
+
+const wordmark = `<!doctype html>${head}<style>
+html, body { background: transparent; }
+body { width: 1344px; height: 256px; display: flex; align-items: center; justify-content: center; gap: 40px; color: #3D1D5C; font-weight: 800; font-stretch: 70%; font-size: 220px; line-height: 1; }
+.oval { width: 180px; height: 96px; background: #3D1D5C; margin-top: 12px; }
+</style><body>On the Stand</body>`;
+
+const b = await chromium.launch({ executablePath: process.env.HEADLESS_SHELL });
+const page = await b.newPage({ deviceScaleFactor: 2 });
+for (const p of posts) {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.setContent(cover(p)); await page.evaluate(() => document.fonts.ready);
+  if (!(await page.evaluate(() => document.fonts.check('800 40px Archivo')))) throw new Error('Archivo did not load');
+  const out = await page.evaluate(() => { const r = document.querySelector('h1').getBoundingClientRect(); const m = document.querySelector('.mark').getBoundingClientRect(); return r.left < 230 || r.right > 970 || m.top < 150 || r.bottom > 650 ? JSON.stringify([r, m]) : ''; });
+  if (out) throw new Error('outside the band every crop keeps: ' + p.slug + ' ' + out);
+  await page.screenshot({ path: root + `brand/covers/${p.slug}.png` });
+}
+await page.setViewportSize({ width: 1344, height: 256 });
+const wm = await b.newPage({ viewport: { width: 1344, height: 256 } });
+await wm.setContent(wordmark); await wm.evaluate(() => document.fonts.ready);
+await wm.screenshot({ path: root + 'brand/substack-wordmark.png', omitBackground: true });
+await b.close();
+console.log('ok');
