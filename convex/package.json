@@ -1,0 +1,1 @@
+{"private":true,"dependencies":{"convex":"1.50.0"},"devDependencies":{"@types/node":"^22","typescript":"^5.9","convex-test":"^0.0.53"}}

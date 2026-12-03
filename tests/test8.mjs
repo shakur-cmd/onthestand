@@ -14,7 +14,8 @@ const OWN = 'My cousin works construction in Atlanta and this changes who gets d
 async function context(loc) {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await c.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await c.route((u) => !u.href.startsWith('http://localhost'), (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'stub' }));
+  await c.route((u) => u.origin !== new URL(BASE).origin, (r) => r.request().resourceType() === 'script'
+      ? r.abort('aborted') : r.fulfill({ status: 200, contentType: 'text/html', body: 'stub' }));
   if (loc) await c.addInitScript((l) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('wts-a-loc', JSON.stringify(l)); sessionStorage.setItem('seeded', '1'); } }, loc);
   const p = await c.newPage();
   p.on('pageerror', (e) => errors.push(String(e)));

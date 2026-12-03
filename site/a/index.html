@@ -52,7 +52,7 @@ try { var th = localStorage.getItem('wts-a-theme'); if (th === 'dark' || th === 
 <footer class="foot">
   <p class="end">End of ballot</p>
   <div class="footcols">
-    <div><p>Every vote here comes from the public record. Your place, your takes and your messages stay on this device.</p>
+    <div><p>Every vote here comes from the public record. Your takes and messages stay on this device. The public count is optional.</p>
       <p><a href="#p=how" data-act="how">How this works</a></p></div>
     <div><p id="dataline">Loading the dates of the newest votes.</p>
       <p>Sources: <a href="https://voteview.com/data">Voteview</a> for roll calls, <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119">govinfo</a> for bills and summaries, <a href="https://unitedstates.github.io/congress-legislators/">congress-legislators</a> for members.</p></div>
@@ -71,7 +71,8 @@ try { var th = localStorage.getItem('wts-a-theme'); if (th === 'dark' || th === 
   <h2 class="t20">Telling your members</h2>
   <p>There are three ways to put a question to your own members. I agree and I disagree start a message that opens with their vote and your take. Ask why starts one that asks them to explain their vote, with no take of yours. Ask where they stand works for a whole issue or a vote with no public record, like a secret ballot. You add your own words, and we never write or change them.</p>
   <p>Senators get your message through their official contact form; House members by phone or their own site. You send it yourself, so the office can see it comes from a constituent. Offices often take months to reply, if they do. "I sent it" is saved only on this device.</p>
-  <p>Once you have asked, you can share that you did. The link opens the same vote or issue for whoever gets it, with your question as you sent it but never your own words, so they can ask their own members the same. It says you asked, not that the office answered. A public record of who asked and who answered is coming; it will not label anyone as not answering before 90 days.</p>
+  <p>Once you have asked, you can share that you did. The link opens the same vote or issue for whoever gets it, with your question as you sent it but never your own words, so they can ask their own members the same. It says you asked, not that the office answered. After you mark an ask sent, you can add it to the public count. That sends the question record, member, question type, date and state (and House district for House asks), never your message. The count reflects what people say they sent, not what offices confirm they received.</p>
+  <p>If you get a reply, you can submit the reply and an optional public link for review. Only approved replies appear. No reply shown does not mean the member did not answer.</p>
   <h2 class="t20">Sharing</h2>
   <p>Every vote has a Share button. It sends the vote, how the members on screen voted and the result, with a link that opens that vote. Your phone's share sheet opens where there is one; elsewhere the text is copied for you to paste.</p>
   <h2 class="t20">Share cards</h2>
@@ -79,7 +80,7 @@ try { var th = localStorage.getItem('wts-a-theme'); if (th === 'dark' || th === 
   <h2 class="t20">What people searched for</h2>
   <p>The Searches map shows Google Trends interest in a fixed list of topics, state by state. It counts searches, not votes, opinions or polls. When the top two topics are within 5% of each other, the state shows as a tie. Stands out shows, for each state, the topic that takes a bigger share of that state's searches, among these topics, than it does nationally. Where several do, it is the one whose share is the largest multiple of its national share. States with too little data show as not enough data.</p>
   <h2 class="t20">Where you live</h2>
-  <p>ZIP codes are matched to House districts with Census ZIP areas, which are close to but not exactly postal ZIP codes. When a ZIP spans more than one district, you pick yours. Your location, takes and asks stay on this device.</p>
+  <p>ZIP codes are matched to House districts with Census ZIP areas, which are close to but not exactly postal ZIP codes. When a ZIP spans more than one district, you pick yours. Your ZIP, takes and message stay on this device. Your state and House district are sent only if you add an ask to the public count.</p>
   <p class="t14">Sources: <a href="https://voteview.com/data">Voteview</a>, <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119">govinfo</a> (policy areas and CRS summaries), <a href="https://unitedstates.github.io/congress-legislators/">congress-legislators</a> (members, phones and contact forms), the Census Bureau (ZIP areas) and Google Trends (searches). State shapes: us-atlas (Census Bureau boundaries). Fonts: Archivo and Libre Caslon Text, under the SIL Open Font License.</p>
 </template>
 
@@ -96,6 +97,7 @@ try { var th = localStorage.getItem('wts-a-theme'); if (th === 'dark' || th === 
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script src="tally.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -11,7 +11,8 @@ await ctx.addInitScript(() => { const p = new URLSearchParams(location.hash.slic
 
 await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
 // Member sites are stubbed so the check is about where the page sends you, not their servers.
-await ctx.route((u) => !u.href.startsWith('http://localhost'), (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'stub' }));
+await ctx.route((u) => u.origin !== new URL(BASE).origin, (r) => r.request().resourceType() === 'script'
+      ? r.abort('aborted') : r.fulfill({ status: 200, contentType: 'text/html', body: 'stub' }));
 const popped = async (p) => { const pg = await p; if (pg) await pg.waitForURL(/^https?:/, { timeout: 4000 }).catch(() => {}); return pg; };
 const page = await ctx.newPage();
 const errors = [];
@@ -149,7 +150,8 @@ try {
   {
     const c2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await c2.addInitScript(() => localStorage.setItem('wts-a-loc', JSON.stringify({ s: 'GA', d: 5 })));
-    await c2.route((u) => !u.href.startsWith('http://localhost'), (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'stub' }));
+    await c2.route((u) => u.origin !== new URL(BASE).origin, (r) => r.request().resourceType() === 'script'
+      ? r.abort('aborted') : r.fulfill({ status: 200, contentType: 'text/html', body: 'stub' }));
     await c2.route('**/data/members.json', async (r) => r.fulfill({ json: members.map((m) => (m.id === ossoff.id ? { ...m, contactForm: null } : m)) }));
     const p = await c2.newPage();
     await p.goto(BASE + '#s=GA&d=5&i=Immigration');

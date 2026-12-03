@@ -522,14 +522,14 @@ function askedLine(k, m) {
   if (!a) return '';
   // Only what the person told us they did. Whether the office answered is not known here, so it is never claimed.
   return `<div class="askedrow"><p class="asked">${a.tone === 'agree' ? 'You thanked' : 'You asked'} ${esc(fullName(m))} on ${esc(fmtDate(a.date))}. Saved on this device.</p>
-    <button type="button" class="link" data-act="share-asked" data-k="${esc(k)}">${svg(SHARE_ICON, 15)}${a.tone === 'agree' ? 'Share that you thanked them' : 'Share that you asked'}</button></div>`;
+    <button type="button" class="link" data-act="share-asked" data-k="${esc(k)}">${svg(SHARE_ICON, 15)}${a.tone === 'agree' ? 'Share that you thanked them' : 'Share that you asked'}</button>${tallySlot(k.split('~')[0], m, true)}</div>`;
 }
 // The ask button, the open message, or the line saying you already asked: one place decides which.
 function askAction(e, m, tone, label, cls = 'btn') {
   const k = takeKey(e, m.id);
   if (S.asked[k]) return askedLine(k, m);
   if (S.ask && S.ask.e === e && S.ask.m === m.id) return askPanelHTML();
-  return `<button type="button" class="${cls}" data-act="ask" data-tone="${tone}" data-e="${esc(e)}" data-m="${esc(m.id)}">${esc(label)}</button>`;
+  return `<button type="button" class="${cls}" data-act="ask" data-tone="${tone}" data-e="${esc(e)}" data-m="${esc(m.id)}">${esc(label)}</button>${tallySlot(e, m)}`;
 }
 
 const measureName = (v) => {
@@ -1451,6 +1451,7 @@ function voteRow(v, m, compact) {
     <p class="pos"><span class="word">${esc(word)}</span><span class="ovals" aria-hidden="true"><i class="ov y"></i><i class="ov n"></i></span></p>
     ${act}
     ${open ? askPanelHTML() : ''}
+    ${canAsk(m.id) && !S.asked[k] ? tallySlot(v.id, m) : ''}
   </div>`;
 }
 
@@ -1690,7 +1691,7 @@ function featureHTML() {
     const c = p ? CAT[p.cat] : null;
     const label = c ? c.label : isOutgoing(ev, m) ? 'Outgoing, could not vote' : 'Not part of this vote';
     const cls = p && DODGE_CATS.has(p.cat) ? ' dodge' : p && p.cat === 'none' ? ' none' : '';
-    return `<li><span class="who">${esc(fullName(m))} <span class="t14">${esc(tag(m))}</span></span><span class="badge${cls}">${c ? `<span class="sw ${c.cls}" aria-hidden="true"></span>` : ''}${esc(label)}</span></li>`;
+    return `<li><span class="who">${esc(fullName(m))} <span class="t14">${esc(tag(m))}</span></span><span class="badge${cls}">${c ? `<span class="sw ${c.cls}" aria-hidden="true"></span>` : ''}${esc(label)}</span>${tallySlot(ev.key, m)}</li>`;
   }).join('');
   const askable = sens.some((m) => canAsk(m.id));
   return `<section class="feature" aria-labelledby="feat-h">
@@ -1791,7 +1792,7 @@ function personCard(p, opts = {}) {
   }
   const react = opts.mine && who.m && p.list.length ? stmtReact(p.list[0], who.m) : '';
   // The action sits under the name so it stays on the first screen; what they said follows.
-  return `<div class="mcard pcard ${cls}">${head}${ask}${body}${react}</div>`;
+  return `<div class="mcard pcard ${cls}">${head}${ask || (opts.ev && who.m ? tallySlot(opts.ev.key, who.m) : '')}${body}${react}</div>`;
 }
 // The question that fits what a person said: confirm a reported side, explain an abstention, or say how they voted.
 // Candidates and people a source says did not take part are not asked.
@@ -1865,8 +1866,8 @@ function renderEvent(ev) {
         wouldnt: 'Asked before the vote whom they would back, they would not say.',
         none: 'A gap in what we have collected, not a finding that they stayed silent.',
       };
-      if (k === 'none') return `<section class="evsec"><h2 class="t20">${esc(label)} (${list.length})</h2><p class="t14">${notes.none}</p><ul class="silent">${list.map((p) => { const w = personName(p); return `<li>${esc(w.name)} <span class="t14">${esc(w.tag)}</span></li>`; }).join('')}</ul></section>`;
-      return `<section class="evsec"><h2 class="t20">${esc(label)} (${list.length})</h2>${notes[k] ? `<p class="t14">${esc(notes[k])}</p>` : ''}${list.map((p) => (above.has(p) ? shownAbove(p) : personCard(p))).join('')}</section>`;
+      if (k === 'none') return `<section class="evsec"><h2 class="t20">${esc(label)} (${list.length})</h2><p class="t14">${notes.none}</p><ul class="silent">${list.map((p) => { const w = personName(p); return `<li>${esc(w.name)} <span class="t14">${esc(w.tag)}</span>${!above.has(p) && w.m ? tallySlot(ev.key, w.m) : ''}</li>`; }).join('')}</ul></section>`;
+      return `<section class="evsec"><h2 class="t20">${esc(label)} (${list.length})</h2>${notes[k] ? `<p class="t14">${esc(notes[k])}</p>` : ''}${list.map((p) => (above.has(p) ? shownAbove(p) : personCard(p, { ev }))).join('')}</section>`;
     }).join('');
   }
   return `${sharedTakeHTML()}
@@ -2735,7 +2736,8 @@ function prefetch(s) {
     if (z0 && z0.value) S.zip = z0.value.replace(/\D/g, '');
     document.documentElement.classList.remove('deep');
     S.ready = true;
-    render();
+    await render();
+    requestAnimationFrame(() => setTimeout(startTally, 0));
     if (typing) focusZip();
     if (S.view.s) prefetch(S.view.s);
     // The ZIP box shows from the start; the map alone is the way in if the ZIP table is missing.

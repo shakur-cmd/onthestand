@@ -22,8 +22,8 @@ Capitol Lens (iOS, 34 policy areas), MyRepTracker (web, AI issue tags), GovTrack
 ## Hard rules
 
 - **Nothing made up.** Every vote comes from the data files. Every statement and every dodge has a real source URL that was opened and says what we claim. No placeholder people, quotes or numbers on the live page. If a section has little data, say so honestly ("we've only collected statements for N votes so far").
-- **Static site.** Plain HTML/CSS/JS, no framework, no build step for the page itself. Loads `site/data/*.json`. Must work on a phone (390px) and desktop. No external calls at runtime except optional links out.
-- **Reactions stay on the device** (localStorage) and are shared by the user via Web Share API / copy text / a URL that encodes their take. No accounts, no server. Wrap storage in try/catch.
+- **Static site.** Plain HTML/CSS/JS, no framework, no build step for the page itself. Loads `site/data/*.json`. Must work on a phone (390px) and desktop. The optional public tally loads after the page and does not block the local ask flow.
+- **Reactions stay on the device** (localStorage) and are shared by the user via Web Share API / copy text / a URL that encodes their take. No accounts. Wrap storage in try/catch. After marking an ask sent, a voter can opt in to a public count. The tally receives only the question record, member, question type, date, state and House district if applicable, never the message. A voter can also submit a reply and optional link for review. Only approved replies appear, and a missing reply proves nothing.
 - **Nonpartisan presentation.** The tool reports; it doesn't editorialize.
 - Plain language: "Voted yes", not "Yea on the Cloture Motion". Explain procedure votes (cloture, motion to proceed, amendment) in a few words.
 - Data date shown on the page ("votes through 2026-11-20, source Voteview").
