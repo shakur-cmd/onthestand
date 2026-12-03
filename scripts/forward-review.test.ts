@@ -27,3 +27,13 @@ test("public ask events and approved forwards count only in the four-week window
     { ...pending, status: "approved", reviewedAt: end },
   ])).toEqual({ asks: 2, forwards: 1 });
 });
+test("approval requires an exact, viewable proposal and rejects obvious PII", () => {
+  const e = "h119-1", m = "A000001";
+  expect(plan([], [pending]).now[0].options).not.toContain("Approve");
+  expect(plan([], [pending], { test: { e, m, text: "Jane Reader" } }).now[0].options).not.toContain("Approve");
+  const version = (text: string) => plan([], [pending], { test: { e, m, text } });
+  const first = version("We support the bill.");
+  expect(first.now[0].options).toContain("Approve");
+  expect(first.previews.get("wts-forward-test.html")).toContain("Exact proposed public answer");
+  expect(first.now[0].agentDo).not.toBe(version("We oppose the bill.").now[0].agentDo);
+});
