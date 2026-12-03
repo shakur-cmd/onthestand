@@ -15,15 +15,16 @@ type Mail = {
 type Env = { CONVEX_SITE_URL: string; MAIL_SECRET: string };
 
 export async function parseForward(raw: Mail["raw"] | string, sender: string) {
-  const from = emailAddress(sender);
-  if (!from) throw new Error("Invalid envelope sender");
-  const { text, html, subject = "" } = await PostalMime.parse(raw, { maxNestingDepth: 30, maxHeadersSize: 64 * 1024 });
+  const { from: sentBy, text, html, subject = "" } = await PostalMime.parse(raw, { maxNestingDepth: 30, maxHeadersSize: 64 * 1024 });
+  // The envelope is often a bounce or forwarding address; the From header is the person (and what DMARC checks).
+  const from = emailAddress(sentBy?.address) ?? emailAddress(sender);
+  if (!from) throw new Error("Invalid sender");
   const body = (text?.trim() || convert(html ?? "", { wordwrap: false, selectors: [{ selector: "a", options: { ignoreHref: true } }] }))
     .trim().slice(0, MAX_FORWARD_TEXT).replace(/[\uD800-\uDBFF]$/u, "");
   if (!body) throw new Error("No email text");
 
-  // Use the first forward block, not a later sender quoted inside it.
-  const header = /^(?:[ \t]*-+[ \t]*Forwarded message[ \t]*-+[ \t]*\n[ \t]*\n?)?[ \t]*From:[ \t]*([^\n]+)\n[ \t]*(?:Date|Sent):/im
+  // Use the first forward block, not a later sender quoted inside it. Apple Mail puts Subject before Date.
+  const header = /^(?:[ \t]*-+[ \t]*Forwarded message[ \t]*-+[ \t]*\n[ \t]*\n?)?[ \t]*From:[ \t]*([^\n]+)\n[ \t]*(?:Date|Sent|Subject):/im
     .exec(body.replaceAll("\r\n", "\n"));
   const parsed = header ? addressParser(header[1]) : [];
   const officeFrom = parsed.length === 1 ? emailAddress(parsed[0].address) : undefined;

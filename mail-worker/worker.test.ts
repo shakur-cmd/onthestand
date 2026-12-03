@@ -8,7 +8,7 @@ for (const [fixture, officeFrom, officeVerified, sentence] of [
 ] as const) {
   test(`parses the ${fixture} forward without mistaking a nested sender for the office`, async () => {
     const payload = await parseForward(Bun.file(new URL(`fixtures/${fixture}.eml`, import.meta.url)).stream(), "Reader@Example.com");
-    expect(payload).toMatchObject({ from: "reader@example.com", officeFrom, officeVerified });
+    expect(payload).toMatchObject({ from: "header@example.net", officeFrom, officeVerified });
     expect(payload.subject).toEndWith("Your note about rural clinics");
     expect(payload.text).toContain(sentence);
   });
@@ -48,8 +48,18 @@ test("sends an authenticated JSON POST and lets temporary upstream failures retr
     expect(request?.url).toBe("https://test.convex.site/mail/forward");
     expect(request?.method).toBe("POST");
     expect(request?.headers.get("authorization")).toBe("Bearer test-key");
-    expect(await request?.json()).toMatchObject({ from: "reader@example.com", officeVerified: true });
+    expect(await request?.json()).toMatchObject({ from: "header@example.net", officeVerified: true });
   } finally {
     fetch.mockRestore();
   }
+});
+
+test("reads Apple Mail forwards and takes the forwarder from the From header, not a bounce envelope", async () => {
+  const payload = await parseForward(Bun.file(new URL("fixtures/apple.eml", import.meta.url)).stream(), "bounce+x1@mailer.example.com");
+  expect(payload).toMatchObject({ from: "jane@icloud.com", officeFrom: "senator@markey.senate.gov", officeVerified: true });
+});
+
+test("falls back to the envelope sender when the From header has no usable address", async () => {
+  const payload = await parseForward("From: undisclosed\r\nSubject: hi\r\n\r\nThanks", "Reader@Example.com");
+  expect(payload.from).toBe("reader@example.com");
 });
