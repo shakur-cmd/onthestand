@@ -28,7 +28,7 @@ try {
       await titleHeading.waitFor();
       const section = page.getByRole('region', { name: 'From the newsletter' });
       await section.locator('iframe[title="Subscribe to On the Stand"]').waitFor();
-      assert.equal(await section.locator('iframe').getAttribute('src'), publication + '/embed');
+      assert.match(await section.locator('iframe').getAttribute('src'), /^https:\/\/onthestand\.substack\.com\/embed(\?v=\d+)?$/);
       assert.equal(await section.locator('iframe').getAttribute('loading'), 'lazy');
       assert.equal(await section.getByRole('link', { name: 'All posts' }).getAttribute('href'), publication + '/archive');
       await page.getByRole('button', { name: /senate democratic leader/i }).first().waitFor();

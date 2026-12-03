@@ -4,5 +4,5 @@ export async function stubNewsletter(pageOrContext, { status = 200, posts = [] }
     headers: { 'access-control-allow-origin': '*' },
     json: { posts },
   }));
-  await pageOrContext.route('https://onthestand.substack.com/embed', route => route.fulfill({ body: 'Subscribe form' }));
+  await pageOrContext.route(/^https:\/\/onthestand\.substack\.com\/embed(\?.*)?$/, route => route.fulfill({ body: 'Subscribe form' }));
 }

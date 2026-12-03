@@ -1324,6 +1324,7 @@ function issuesPageHTML() {
     ${issuesBlock(false, true)}`;
 }
 const NEWSLETTER_URL = 'https://onthestand.substack.com';
+// Substack's CDN keeps serving an old /embed after a logo or color change; bump v to get the current one.
 let newsletterRequest;
 function loadNewsletter(list) {
   newsletterRequest ??= fetch(CONVEX_SITE_URL + '/posts')
@@ -1364,7 +1365,7 @@ function newsHTML() {
       <p>Longer reads on what Congress did and what members would not say. Free, by email.</p>
       <ul id="newsletter-posts" hidden></ul>
       <p class="after"><a href="${NEWSLETTER_URL}/archive">All posts</a></p>
-      <iframe src="${NEWSLETTER_URL}/embed" width="480" height="320" title="Subscribe to On the Stand" loading="lazy"></iframe>
+      <iframe src="${NEWSLETTER_URL}/embed?v=2" width="480" height="320" title="Subscribe to On the Stand" loading="lazy"></iframe>
     </section>`;
 }
 const howStmts = () => `So far we have statements on ${S.byVote.size} roll-call votes, plus ${[...S.byIssue.values()].reduce((a, l) => a + l.length, 0)} said between votes.`;
