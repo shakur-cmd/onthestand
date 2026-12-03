@@ -1362,8 +1362,8 @@ function newsHTML() {
     <section class="newsletter" aria-labelledby="newsletter-title">
       <h2 class="t20" id="newsletter-title">From the newsletter</h2>
       <p>Longer reads on what Congress did and what members would not say. Free, by email.</p>
-      <p class="after"><a href="${NEWSLETTER_URL}/archive">All posts</a></p>
       <ul id="newsletter-posts" hidden></ul>
+      <p class="after"><a href="${NEWSLETTER_URL}/archive">All posts</a></p>
       <iframe src="${NEWSLETTER_URL}/embed" width="480" height="320" title="Subscribe to On the Stand" loading="lazy"></iframe>
     </section>`;
 }
