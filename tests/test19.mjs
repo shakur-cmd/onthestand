@@ -23,7 +23,7 @@ try {
       await stubNewsletter(page, { status, posts });
       const response = page.waitForResponse(endpoint, { timeout: 5000 });
       response.catch(() => {});
-      await page.goto('http://127.0.0.1:8731/a/#p=news');
+      await page.goto((process.env.BASE || 'http://127.0.0.1:8731/a/') + '#p=news');
       const titleHeading = page.getByRole('heading', { name: 'From the newsletter' });
       await titleHeading.waitFor();
       const section = page.getByRole('region', { name: 'From the newsletter' });
