@@ -94,12 +94,14 @@ main > * + *, .issec > * + *, .mapsec > * + *, .preview > * + *, .how > * + *, .
 .footcols { margin-top: 18px; display: grid; gap: 14px; color: var(--fieldmuted); }
 .footcols a { color: var(--onfield); }
 .footcols p + p { margin-top: 8px; }
+.powered { margin-top: 28px; font-size: 14px; color: var(--fieldmuted); }
+.powered a { color: var(--onfield); }
 .loading { color: var(--muted); }
 .crumb { font-size: 14px; color: var(--muted); }
 .crumb .link { font-size: 14px; }
 .crumb .names { display: inline-block; margin-left: 10px; }
 
-/* the menu: a frosted pill floating at the bottom of the screen, full width on phones and centered on wider screens */
+/* the menu: a frosted pill floating at the bottom of the screen on phones and tablets, and at the top, centered in the header, on desktops */
 .tabbar { position: fixed; z-index: 10; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 5px; border-radius: 28px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 12px 32px -10px var(--shadow), 0 2px 8px -3px var(--shadow); transition: transform .32s cubic-bezier(.2, .8, .2, 1), opacity .2s ease-out; --ink: var(--tabink); --rule: var(--tabink); --mark: var(--tabink); --muted: var(--tabmuted); --focus: var(--tabink); }
 .tabbar.away { transform: translateY(calc(100% + 28px)); opacity: 0; }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border-radius: 23px; font-size: 12.5px; font-weight: 600; color: var(--muted); text-decoration: none; transition: background-color .2s ease-out, color .2s ease-out; }
@@ -596,6 +598,15 @@ dialog.sheet::backdrop { background: rgba(34, 17, 46, .6); }
   .st, .tile.lbl, .tile.so::before, .pick::after { transition: none; }
 }
 
+/* Desktops: the menu moves to the top, centered in the header between the name and its buttons, and slides up out of
+   the way while you read down. Below 1100px it stays at the bottom, where the header has no room and thumbs reach. */
+@media (min-width: 1100px) {
+  .tabbar { top: 6px; bottom: auto; }
+  .tabbar.away { transform: translate(-50%, calc(-100% - 20px)); }
+  body { padding-bottom: 0; }
+  html { scroll-padding-top: 88px; scroll-padding-bottom: 16px; }
+}
+
 /* ---------- header buttons: share this page, light or dark ---------- */
 .topbtns { display: flex; align-items: center; gap: 2px; }
 .iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--onfield); cursor: pointer; border-radius: 50%; transition: background-color .16s ease-out, transform .16s ease-out; }
@@ -616,6 +627,7 @@ dialog.sheet::backdrop { background: rgba(34, 17, 46, .6); }
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 40; max-width: min(92vw, 460px); padding: 13px 18px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 16px; line-height: 1.35; transform: translate(-50%, 24px); opacity: 0; pointer-events: none; transition: transform .28s cubic-bezier(.3, 1.3, .5, 1), opacity .2s ease-out; }
 .toast.on { transform: translate(-50%, 0); opacity: 1; }
 @media (min-width: 900px) { .toast { bottom: 100px; } }
+@media (min-width: 1100px) { .toast { bottom: 32px; } }
 
 /* ---------- the story in the news, on the home page ---------- */
 .livedot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); margin-right: 10px; vertical-align: 1px; box-shadow: 0 0 0 0 rgba(255, 176, 0, .7); animation: live 2s ease-out infinite; flex: none; }

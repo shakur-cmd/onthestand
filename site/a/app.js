@@ -2062,13 +2062,24 @@ const startersFor = (a) => (a.e.startsWith('x:') && !EVENT_FACTS[a.e.slice(2)] &
 const SCRIPTS = ['Latin', 'Cyrillic', 'Greek', 'Arabic', 'Hebrew', 'Han', 'Hiragana', 'Katakana', 'Hangul', 'Devanagari'].map((x) => new RegExp(`^\\p{Script=${x}}+$`, 'u'));
 const wordsOf = (s) => (s.normalize('NFKC').replace(/[\p{Cf}\p{Mn}\p{Me}]/gu, '').toLowerCase().match(/\p{L}+/gu) || [])
   .filter((w) => w.length >= 2 && SCRIPTS.some((r) => r.test(w)));
-function ownOK(a) {
+function wordsNeeded(a) {
   const tones = isVoteId(a.e) ? ['agree', 'disagree', 'missed', 'why'] : [a.tone];
   const opener = new Set(tones.flatMap((t) => wordsOf(openerFor(a, t))));
   // Words from a starter they tapped are ours, not theirs, so they count toward neither number.
   const starter = new Set(tones.flatMap((t) => startersFor({ ...a, tone: t })).flatMap(wordsOf));
   const words = new Set(wordsOf(a.own).filter((w) => !starter.has(w)));
-  return words.size >= 8 && [...words].filter((w) => !opener.has(w)).length >= 4;
+  const fresh = [...words].filter((w) => !opener.has(w)).length;
+  // One new word moves both counts, so the larger shortfall is exactly how many more words it takes.
+  return { total: Math.max(0, 8 - words.size), fresh: Math.max(0, 4 - fresh) };
+}
+const ownOK = (a) => { const n = wordsNeeded(a); return !n.total && !n.fresh; };
+function lockNote(a) {
+  const { total, fresh } = wordsNeeded(a);
+  const n = Math.max(total, fresh);
+  const w = n === 1 ? 'word' : 'words';
+  return total >= fresh
+    ? `${n} more different ${w} of your own to unlock. Offices discount identical messages.`
+    : `${n} more ${w} not already in the message to unlock.`;
 }
 function whereFrom() {
   const { s, d, zip } = S.loc;
@@ -2121,7 +2132,7 @@ function updateLock() {
   const call = $('#call');
   if (call) call.setAttribute('aria-disabled', String(!ok));
   for (const e of document.querySelectorAll('#askpanel .echo')) e.innerHTML = ok ? esc(a.own) : '<span class="t14">[your sentence]</span>';
-  if (!a.status) note.textContent = ok ? `"${$('#askpanel [data-act="sent"]').textContent}" saves this on your device only.` : 'Unlocks after 8 different words of your own. Offices discount identical messages.';
+  if (!a.status) note.textContent = ok ? `"${$('#askpanel [data-act="sent"]').textContent}" saves this on your device only.` : lockNote(a);
   else note.textContent = a.status;
 }
 const saveDraft = () => { try { sessionStorage.setItem('wts-a-draft', JSON.stringify(S.lastOwn)); } catch { /* the draft just won't carry over */ } };
@@ -2769,7 +2780,7 @@ function prefetch(s) {
     $('#app').innerHTML = `<p>Could not load the data (${esc(e.message)}). Reload the page to try again.</p>`;
   }
 })();
-// On phones the floating menu steps aside while you read down the page and comes back as soon as you scroll up,
+// The floating menu steps aside while you read down the page and comes back as soon as you scroll up,
 // reach the end, or move focus into it.
 let lastY = scrollY;
 addEventListener('scroll', () => {

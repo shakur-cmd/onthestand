@@ -35,8 +35,10 @@ async function coveredByMenu(p, tabs) {
       const bar = document.querySelector('#tabbar');
       if (!a || bar.contains(a) || a === document.body) return null;
       const box = a.getBoundingClientRect();
-      const top = bar.getBoundingClientRect().top;
-      return box.height && box.bottom > top + 1 && box.top < innerHeight ? a.textContent.trim().slice(0, 30) || a.tagName : null;
+      const m = bar.getBoundingClientRect();
+      // The menu sits at the bottom on phones and at the top on desktops, so any overlap counts.
+      const under = box.bottom > m.top + 1 && box.top < m.bottom - 1 && box.right > m.left && box.left < m.right;
+      return box.height && under && box.top < innerHeight ? a.textContent.trim().slice(0, 30) || a.tagName : null;
     });
     if (r) hidden.push(r);
   }
@@ -103,8 +105,8 @@ await run('desktop toast clears the menu', async () => {
   await p.click('[data-act="share-page"]');
   await p.waitForSelector('#toast.on', T);
   await p.waitForTimeout(400);
-  const [toast, bar] = await p.evaluate(() => [document.querySelector('#toast').getBoundingClientRect().bottom, document.querySelector('#tabbar').getBoundingClientRect().top]);
-  check(toast <= bar, `the toast sits above the menu (${Math.round(toast)} vs ${Math.round(bar)})`);
+  const [t, b] = await p.evaluate(() => ['#toast', '#tabbar'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.bottom]; }));
+  check(t[1] <= b[0] || b[1] <= t[0], `the toast does not cover the menu (${t.map(Math.round)} vs ${b.map(Math.round)})`);
   await c.close();
 });
 

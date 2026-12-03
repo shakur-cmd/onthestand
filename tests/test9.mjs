@@ -135,7 +135,7 @@ try {
     await c.close();
   }
 
-  // 4. The menu: a floating pill at the bottom on phones and desktop, the current page marked.
+  // 4. The menu: a floating pill at the bottom on phones and at the top on desktop, the current page marked.
   {
     const { c, p } = await context({ loc: { s: 'GA', d: 5 } });
     await p.goto(BASE);
@@ -175,16 +175,16 @@ try {
     const d = await context({ loc: { s: 'GA', d: 5 }, width: 1280 });
     await d.p.goto(BASE);
     await d.p.waitForSelector('#tabbar .tab', T);
-    const hb = await d.p.locator('#tabbar').evaluate((e) => { const r = e.getBoundingClientRect(); return { pos: getComputedStyle(e).position, bottom: Math.round(innerHeight - r.bottom), off: Math.abs(Math.round(r.left - (innerWidth - r.right))), w: Math.round(r.width), oneRow: new Set([...e.querySelectorAll('.tab')].map((t) => Math.round(t.getBoundingClientRect().top))).size === 1 }; });
-    check(hb.pos === 'fixed' && hb.bottom >= 12 && hb.bottom <= 32 && hb.off <= 2 && hb.w < 800 && hb.oneRow, 'desktop: the menu floats centered at the bottom, in one row: ' + JSON.stringify(hb));
+    const hb = await d.p.locator('#tabbar').evaluate((e) => { const r = e.getBoundingClientRect(); return { pos: getComputedStyle(e).position, top: Math.round(r.top), off: Math.abs(Math.round(r.left - (innerWidth - r.right))), w: Math.round(r.width), oneRow: new Set([...e.querySelectorAll('.tab')].map((t) => Math.round(t.getBoundingClientRect().top))).size === 1 }; });
+    check(hb.pos === 'fixed' && hb.top >= 0 && hb.top <= 20 && hb.off <= 2 && hb.w < 800 && hb.oneRow, 'desktop: the menu floats centered at the top, in one row: ' + JSON.stringify(hb));
     const tabsBox = await d.p.locator('#tabbar .tab').evaluateAll((l) => l.map((t) => [Math.round(t.getBoundingClientRect().height), getComputedStyle(t.querySelector('svg')).display !== 'none']));
     check(tabsBox.every(([h, icon]) => h >= 44 && icon), 'desktop: each tab is 44px tall with its icon: ' + JSON.stringify(tabsBox));
     const dTop = () => d.p.locator('#tabbar').evaluate((e) => e.getBoundingClientRect().top);
     await d.p.mouse.move(640, 400);
     await d.p.mouse.wheel(0, 700); await d.p.waitForTimeout(600);
-    check((await dTop()) >= 800, 'desktop: scrolling down moves the menu away');
+    check((await dTop()) < -40, 'desktop: scrolling down moves the menu away');
     await d.p.mouse.wheel(0, -200); await d.p.waitForTimeout(600);
-    check((await dTop()) < 800, 'desktop: scrolling up brings it back');
+    check((await dTop()) >= 0, 'desktop: scrolling up brings it back');
     await d.c.close();
   }
 
