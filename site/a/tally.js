@@ -1,6 +1,7 @@
 'use strict';
 
 const TALLY_URL = 'https://formal-salamander-546.convex.cloud';
+const CONVEX_SITE_URL = TALLY_URL.replace('.convex.cloud', '.convex.site');
 const TALLY_BUNDLE = 'https://cdn.jsdelivr.net/npm/convex@1.50.0/dist/browser.bundle.js';
 
 function tallySlot(e, m, controls = false) {
@@ -85,7 +86,7 @@ function startTally() {
     busy.add(lock);
     button.disabled = true;
     try {
-      const response = await fetch(TALLY_URL.replace('.convex.cloud', '.convex.site') + '/tally/' + kind, {
+      const response = await fetch(CONVEX_SITE_URL + '/tally/' + kind, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
         signal: AbortSignal.timeout(8000),
       });

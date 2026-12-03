@@ -11,6 +11,62 @@ const districts = new Map(roster.map(member => [member.id, member.chamber === "h
 const homeState = new Map(roster.map(member => [member.id, member.state]));
 const states = new Set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY AS GU MP PR VI".split(" "));
 const tones = new Set(["agree", "disagree", "missed", "why", "ballot", "confirm", "chose", "abstain", "stand"]);
+const substack = "https://onthestand.substack.com";
+
+function allowedOrigin(origin: string) {
+  return origin === "http://localhost:8731" || /^https:\/\/(?:www\.)?onthestand\.org$/.test(origin)
+    || /^https:\/\/(?:[a-z0-9-]+\.)?where-they-stand-f6dbe6\.pages\.dev$/.test(origin);
+}
+
+const entities = new Map(Object.entries({
+  amp: "&", apos: "'", quot: '"', lt: "<", gt: ">", nbsp: " ", ndash: "–", mdash: "—",
+  lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", hellip: "…",
+}));
+function decodeEntities(text: string) {
+  return text.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (entity, key: string) => {
+    if (!key.startsWith("#")) return entities.get(key) ?? entity;
+    const hex = key[1].toLowerCase() === "x";
+    const code = parseInt(key.slice(hex ? 2 : 1), hex ? 16 : 10);
+    return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff)
+      ? String.fromCodePoint(code) : "�";
+  });
+}
+const cleanText = (text: string, max: number) => text.replace(/\s+/g, " ").trim().slice(0, max).trimEnd();
+
+export function parseSubstackFeed(xml: string) {
+  // Protect tag-shaped text inside CDATA before looking for RSS item and field tags.
+  const rss = xml.replace(/<!\[CDATA\[([\s\S]*?)\]\]>|<!--[\s\S]*?-->/g, (_, data?: string) =>
+    data?.replace(/</g, "&lt;") ?? "");
+  if (!/<rss(?:\s[^>]*)?>[\s\S]*<\/rss\s*>/.test(rss)) throw new Error("Invalid RSS");
+  const posts = [];
+  for (const [, item] of rss.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item\s*>/g)) {
+    const field = (name: string) => decodeEntities(item.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}\\s*>`))?.[1] ?? "").trim();
+    const title = cleanText(field("title"), 160);
+    const link = field("link");
+    const time = Date.parse(field("pubDate"));
+    if (!title || !Number.isFinite(time) || link.length > 2048) continue;
+    let url: URL;
+    try { url = new URL(link); } catch { continue; }
+    if (url.protocol !== "https:" || url.origin !== substack || url.username || url.password || url.href.length > 2048) continue;
+    const subtitle = cleanText(decodeEntities(field("description"))
+      .replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>|<\/?[a-z](?:"[^"]*"|'[^']*'|[^<>"'])*>/gi, " "), 300);
+    posts.push({ title, url: url.href, date: new Date(time).toISOString(), subtitle });
+  }
+  return posts.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+}
+
+http.route({ path: "/posts", method: "GET", handler: httpAction(async (_ctx, req) => {
+  const origin = req.headers.get("origin") || "";
+  if (!allowedOrigin(origin)) return new Response(null, { status: 403 });
+  const headers = { "Access-Control-Allow-Origin": origin, "Vary": "Origin" };
+  try {
+    const feed = await fetch(substack + "/feed", { signal: AbortSignal.timeout(5000), redirect: "error" });
+    if (feed.ok) return Response.json({ posts: parseSubstackFeed(await feed.text()) }, {
+      headers: { ...headers, "Cache-Control": "public, max-age=600" },
+    });
+  } catch { /* A failed fetch and an unreadable feed share the same response. */ }
+  return new Response(null, { status: 502, headers });
+}) });
 
 function validLink(link: unknown): link is string {
   if (typeof link !== "string" || link.length > 2000) return false;
@@ -25,8 +81,7 @@ for (const kind of ["ask", "answer"] as const) {
   for (const method of ["OPTIONS", "POST"] as const) {
     http.route({ path, method, handler: httpAction(async (ctx, req) => {
       const origin = req.headers.get("origin") || "";
-      if (origin !== "http://localhost:8731" && !/^https:\/\/(?:www\.)?onthestand\.org$/.test(origin)
-        && !/^https:\/\/(?:[a-z0-9-]+\.)?where-they-stand-f6dbe6\.pages\.dev$/.test(origin)) return new Response(null, { status: 403 });
+      if (!allowedOrigin(origin)) return new Response(null, { status: 403 });
       const headers = {
         "Access-Control-Allow-Origin": origin, "Vary": "Origin", "Access-Control-Allow-Methods": "POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type", "Cache-Control": "no-store",

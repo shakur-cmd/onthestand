@@ -2,6 +2,7 @@
 // the home page for states with no senator in the story, the desktop toast, shared-ask wording, the How page,
 // senators already on the record, focus after closing a message, tab order, and 44px standalone links.
 import { chromium } from 'playwright';
+import { stubNewsletter } from './stub-newsletter.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
 const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
@@ -13,6 +14,7 @@ const LEADER = 'x%3Asenate-democratic-leader-election-secret-ballot';
 
 async function context({ loc = null, width = 390 } = {}) {
   const c = await browser.newContext({ viewport: { width, height: width > 900 ? 800 : 844 } });
+  await stubNewsletter(c);
   await c.grantPermissions(['clipboard-read', 'clipboard-write']);
   await c.addInitScript(() => { try { Object.defineProperty(navigator, 'share', { value: undefined }); window.open = () => null; } catch { /* fine */ } });
   // The public count is not under test here.

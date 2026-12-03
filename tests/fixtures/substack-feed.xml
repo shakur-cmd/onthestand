@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title><![CDATA[On the Stand]]></title>
+    <link>https://onthestand.substack.com</link>
+    <description><![CDATA[What Congress did and what members would not say.]]></description>
+    <generator>Substack</generator>
+    <item>
+      <title><![CDATA[What senators said (and didn&#x2019;t)]]></title>
+      <description><![CDATA[<p title="1 > 0">One&nbsp;vote</p><p>Two &amp; three.</p>]]></description>
+      <link>https://onthestand.substack.com/p/what-senators-said</link>
+      <pubDate>Wed, 02 Dec 2026 15:00:00 GMT</pubDate>
+      <content:encoded><![CDATA[<p>This is the full article, not the subtitle.</p><code></item></code>]]></content:encoded>
+    </item>
+    <item>
+      <title>Not our publication</title>
+      <link>https://onthestand.substack.com.other.example/p/external</link>
+      <pubDate>Thu, 03 Dec 2026 14:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Questions &amp; answers</title>
+      <description>&lt;p&gt;What did Congress do &amp;amp; who answered?&lt;/p&gt;</description>
+      <link>https://onthestand.substack.com/p/questions?one=1&amp;two=2</link>
+      <pubDate>Thu, 03 Dec 2026 13:00:00 -0500</pubDate>
+    </item>
+    <item>
+      <title>Bad date</title>
+      <link>https://onthestand.substack.com/p/bad-date</link>
+      <pubDate>not a date</pubDate>
+    </item>
+  </channel>
+</rss>

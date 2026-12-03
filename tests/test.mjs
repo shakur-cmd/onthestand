@@ -1,5 +1,6 @@
 // Core flow: where you live, pick an issue, your members' record, share, everyone, the leader vote.
 import { chromium } from 'playwright';
+import { stubNewsletter } from './stub-newsletter.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
 const errors = [];
@@ -8,6 +9,7 @@ const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? 'PASS '
 
 const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+await stubNewsletter(ctx);
 const page = await ctx.newPage();
 // The search-interest file is optional until the Trends script has run; its 404 is expected.
 page.on('console', (m) => { if (m.type() === 'error' && !/search-interest\.json$/.test(m.location().url || '')) errors.push(m.text()); });

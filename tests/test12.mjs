@@ -3,6 +3,7 @@
 // when they open that link), one-tap share on every vote, the Schumer story on the home page, the light and dark switch,
 // and sections that rise in only below the fold.
 import { chromium } from 'playwright';
+import { stubNewsletter } from './stub-newsletter.mjs';
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
 const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
 let fails = 0; const check = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fails++; };
@@ -14,6 +15,7 @@ const today = new Date().toLocaleDateString('en-CA').replace(/-/g, '');
 
 async function context({ loc = null, dark = false, reduce = false } = {}) {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: dark ? 'dark' : 'light', reducedMotion: reduce ? 'reduce' : 'no-preference' });
+  await stubNewsletter(c);
   await c.grantPermissions(['clipboard-read', 'clipboard-write']);
   // No share sheet here, so every share takes the copy path and can be read back.
   await c.addInitScript(() => { try { Object.defineProperty(navigator, 'share', { value: undefined }); } catch { /* fine */ } });

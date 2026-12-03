@@ -1323,6 +1323,27 @@ function issuesPageHTML() {
     ${S.view.s ? `<p class="t14">Showing votes for ${esc(myMembers().map(fullName).join(', ') || STATES[S.view.s])}.</p>` : ''}
     ${issuesBlock(false, true)}`;
 }
+const NEWSLETTER_URL = 'https://onthestand.substack.com';
+let newsletterRequest;
+function loadNewsletter(list) {
+  newsletterRequest ??= fetch(CONVEX_SITE_URL + '/posts')
+    .then(r => {
+      if (!r.ok) throw new Error('Newsletter unavailable');
+      return r.json();
+    })
+    .then(({ posts }) => posts.filter(p => p?.url?.startsWith(NEWSLETTER_URL + '/')).map(p => `<li class="mcard">
+      <h3>${esc(p.title)}</h3>
+      <time class="t14" datetime="${esc(p.date)}">${esc(fmtDate(p.date.slice(0, 10)))}</time>
+      ${p.subtitle ? `<p>${esc(p.subtitle)}</p>` : ''}
+      <p class="after"><a href="${esc(p.url)}" target="_blank" rel="noopener">Read on Substack</a></p>
+    </li>`).join(''))
+    .catch(() => { newsletterRequest = null; return ''; });
+  newsletterRequest.then(html => {
+    if (!list.isConnected || !html) return;
+    list.innerHTML = html;
+    list.hidden = false;
+  });
+}
 function newsHTML() {
   const topics = new Map();
   for (const [issue, list] of S.byIssue) for (const st of list) {
@@ -1337,7 +1358,14 @@ function newsHTML() {
   return `<div class="pagehead"><h1 class="h1">In the news</h1>${railHTML()}</div>
     <p>Votes with no public record by name, and what members said between votes.</p>
     <ul class="rows">${S.events.map((e) => `<li class="news"><button type="button" data-act="pick-issue" data-i="${esc(e.key)}"><span><b>${esc(e.title)}</b><span class="t14 blk">${esc(fmtDate(e.date))}. ${e.list.length} statements, each with a source.</span></span></button></li>`).join('')}</ul>
-    ${said.length ? `<h2 class="t20">Said between votes</h2><ul class="rows">${said.map((t) => `<li><button type="button" data-act="pick-between" data-i="${esc(t.issue)}"><span><b>${esc(t.title)}</b><span class="t14 blk">${t.n} ${t.n === 1 ? 'statement' : 'statements'}, newest ${esc(fmtDate(t.last))}. Under ${esc(alias(t.issue))}.</span></span></button></li>`).join('')}</ul>` : ''}`;
+    ${said.length ? `<h2 class="t20">Said between votes</h2><ul class="rows">${said.map((t) => `<li><button type="button" data-act="pick-between" data-i="${esc(t.issue)}"><span><b>${esc(t.title)}</b><span class="t14 blk">${t.n} ${t.n === 1 ? 'statement' : 'statements'}, newest ${esc(fmtDate(t.last))}. Under ${esc(alias(t.issue))}.</span></span></button></li>`).join('')}</ul>` : ''}
+    <section class="newsletter" aria-labelledby="newsletter-title">
+      <h2 class="t20" id="newsletter-title">From the newsletter</h2>
+      <p>Longer reads on what Congress did and what members would not say. Free, by email.</p>
+      <p class="after"><a href="${NEWSLETTER_URL}/archive">All posts</a></p>
+      <ul id="newsletter-posts" hidden></ul>
+      <iframe src="${NEWSLETTER_URL}/embed" width="480" height="320" title="Subscribe to On the Stand" loading="lazy"></iframe>
+    </section>`;
 }
 const howStmts = () => `So far we have statements on ${S.byVote.size} roll-call votes, plus ${[...S.byIssue.values()].reduce((a, l) => a + l.length, 0)} said between votes.`;
 function howHTML() {
@@ -2484,6 +2512,7 @@ async function render() {
   if (was && was !== place) window.scrollTo(0, 0);
   if (page === 'record') await renderResults();
   else el.innerHTML = page === 'members' ? membersHTML() : page === 'issues' ? issuesPageHTML() : page === 'news' ? newsHTML() : page === 'how' ? howHTML() : homeHTML();
+  if (page === 'news') loadNewsletter($('#newsletter-posts', el));
   if (page === 'how') $('#app .how-stmts').textContent = howStmts();
   if (page === 'home') countUp();
   // Focus asked for before the draw (the ZIP box after "Ask your own members") goes to the box that is now on screen.

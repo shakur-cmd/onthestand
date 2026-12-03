@@ -168,6 +168,13 @@ main > :not(.hero) + .mapsec { margin-top: 36px !important; padding-top: 28px; m
 #irows li:not(.news) button::before { content: ""; order: 1; flex: 1; min-width: 0; align-self: flex-end; margin-bottom: 13px; border-bottom: 2px dotted var(--line); }
 #irows li:not(.news) button > .t14 { order: 2; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rows .news b { display: block; }
+.newsletter { border-top: 3px solid var(--rule); padding-top: 12px; }
+.newsletter > .t20 + p, .newsletter li > time + p:not(.after) { margin-top: 8px; }
+.newsletter ul { list-style: none; padding: 0; }
+.newsletter li { overflow-wrap: anywhere; padding-bottom: 6px; }
+.newsletter li:first-child { margin-top: 0; }
+.newsletter iframe { display: block; max-width: 100%; border: 1px solid var(--line); background: #fff; }
+.newsletter ul:not([hidden]) + iframe { margin-top: 16px; }
 #irows .later1::before { content: "Nominations and procedure"; display: block; padding: 26px 0 8px; font: 700 23px/1.15 var(--fd82); font-stretch: 82%; border-bottom: 3px solid var(--rule); }
 #irows .later1 { break-before: avoid; }
 .rows .dtile.on { font-weight: 700; }

@@ -2,6 +2,7 @@
 // your own words, the menu bar, one card per member, and self-hosted fonts.
 import { chromium } from 'playwright';
 import fs from 'fs';
+import { stubNewsletter } from './stub-newsletter.mjs';
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
 const DATA = BASE.replace('/a/', '/data/');
 const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
@@ -16,6 +17,7 @@ const noStandout = fs.readFileSync(new URL('./fixtures/search-interest-no-stando
 
 async function context({ loc = null, interest = null, width = 390, scheme = 'light' } = {}) {
   const c = await browser.newContext({ viewport: { width, height: 844 }, colorScheme: scheme });
+  await stubNewsletter(c);
   if (interest) await c.route('**/data/search-interest.json', (r) => r.fulfill({ body: interest, contentType: 'application/json' }));
   if (loc) await c.addInitScript((l) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('wts-a-loc', JSON.stringify(l)); sessionStorage.setItem('seeded', '1'); } } catch { /* about:blank */ } }, loc);
   const p = await c.newPage();
