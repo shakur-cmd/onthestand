@@ -10,9 +10,10 @@ const errors = [];
 const T = { timeout: 8000 };
 const run = async (name, fn) => { try { await fn(); } catch (e) { check(false, name + ': ' + String(e).split('\n')[0]); } };
 
-async function context() {
+async function context(loc = { s: 'MA', d: 7 }, asked = null) {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await c.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('wts-a-loc', JSON.stringify({ s: 'MA', d: 7 })); sessionStorage.setItem('seeded', '1'); } window.open = () => null; } catch { /* about:blank */ } });
+  await c.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await c.addInitScript(([l, a]) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('wts-a-loc', JSON.stringify(l)); if (a) localStorage.setItem('wts-a-asked', JSON.stringify(a)); sessionStorage.setItem('seeded', '1'); } window.open = () => null; Object.defineProperty(navigator, 'share', { value: undefined }); } catch { /* about:blank */ } }, [loc, asked]);
   const p = await c.newPage();
   p.on('pageerror', (e) => errors.push(String(e)));
   // A stand-in for the public count, so the reply form shows without touching the real database.
@@ -47,10 +48,26 @@ await run('your asks on the home page', async () => {
   await items.first().getByText('Did they answer you? Share it').click();
   check(await items.first().locator('textarea[name="text"]').isVisible(), 'the reply form opens right there');
   const href = await items.first().locator('p a').first().getAttribute('href');
-  check(/i=Health/.test(href) && /at=/.test(href) && /s=MA/.test(href), 'the link goes back to that vote on the issue page you asked from: ' + href);
+  const askedVote = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('wts-a-asked')))[0].split('~')[0]);
+  check(/i=Health/.test(href) && href.includes('at=' + askedVote) && /s=MA/.test(href), 'the link goes back to that vote on the issue page you asked from: ' + href);
+  const landed = async () => { await p.waitForSelector('article.bill', T); await p.waitForTimeout(900); return p.evaluate((id) => { const el = document.getElementById("vote-" + id); const r = el && el.getBoundingClientRect(); return r ? Math.round(r.top) : null; }, askedVote); };
   await items.first().locator('p a').first().click();
-  await p.waitForSelector('article.bill', T);
-  check(/i=Health/.test(p.url()), 'and opens it');
+  const first = await landed();
+  check(/i=Health/.test(p.url()) && first !== null && first >= -50 && first < 400, 'and opens it, scrolled to that vote: ' + first);
+  await p.goBack(); await p.waitForSelector('.myasks .myask', T);
+  await p.locator('.myasks .myask p a').first().click();
+  const again = await landed();
+  check(again !== null && again >= -50 && again < 400, 'opening the same ask again scrolls to it again: ' + again);
+  await p.goto(BASE + '#s=MA&d=7');
+  await p.waitForSelector('.myasks .myask', T);
+  await p.locator('.myasks [data-act="share-asked"]').first().click();
+  await p.waitForTimeout(400);
+  const shared = await p.evaluate(() => navigator.clipboard.readText());
+  check(/i=Health/.test(shared), 'Share that you asked, from home, links the issue page you asked from: ' + (shared.match(/#\S*/) || [''])[0]);
+  // A shared link to your own place is someone else's list, not yours.
+  await p.goto(BASE + '#s=MA&d=7&t=' + encodeURIComponent(askedVote + '~P000617~qd20261201'));
+  await p.waitForTimeout(1500);
+  check((await p.locator('.myasks .myask').count()) === 0, 'a shared link shows none of your asks');
   // Another state's page is not yours, so your asks stay off it.
   await p.goto(BASE + '#s=TX&d=12');
   await p.waitForSelector('#irows', T);
@@ -79,7 +96,32 @@ await run('newest first, three shown', async () => {
   await c.close();
 });
 
-check(errors.length === 0, 'no page errors: ' + JSON.stringify(errors.slice(0, 3)));
+await run('a missing vote file drops only its own asks', async () => {
+  const { c, p } = await context({ s: 'MA', d: 7 }, { 'h119-371~P000617': { tone: 'disagree', date: '2026-12-01', i: 'Health' }, 'x:senate-democratic-leader-election-secret-ballot~M000133': { tone: 'chose', date: '2026-12-02' } });
+  await p.route('**/data/votes-house.json', (r) => r.abort('failed'));
+  await p.goto(BASE + '#s=MA&d=7');
+  await p.waitForSelector('#irows', T);
+  await p.waitForTimeout(1500);
+  const t = await p.locator('.myasks').innerText().catch(() => '');
+  check(/leader/i.test(t) && !/H\.R\. 1834/.test(t), 'the story ask still shows when the House file fails');
+  await c.close();
+});
+
+await run('a link from an old location still finds the vote', async () => {
+  // Saved now as Massachusetts with no district, but the ask was to the 7th District's member.
+  const { c, p } = await context({ s: 'MA', d: null }, { 'h119-371~P000617': { tone: 'disagree', date: '2026-12-01', i: 'Health' } });
+  await p.goto(BASE + '#s=MA');
+  await p.waitForSelector('.myasks .myask', T);
+  await p.locator('.myasks .myask p a').first().click();
+  await p.waitForSelector('article.bill', T);
+  await p.waitForTimeout(800);
+  check((await p.locator('[data-e="h119-371"][data-m="P000617"]').count()) > 0 || /You asked Rep\. Ayanna Pressley/.test(await p.locator('#app').innerText()), 'the House vote you asked about is on the page it opens: ' + p.url());
+  await c.close();
+});
+
+// Pages that load an error for a test-aborted file are expected above.
+const real = errors.filter((e) => !/votes-house/.test(e));
+check(real.length === 0, 'no page errors: ' + JSON.stringify(real.slice(0, 3)));
 await browser.close();
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exitCode = fails ? 1 : 0;

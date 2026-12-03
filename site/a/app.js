@@ -770,13 +770,16 @@ function countUp() {
 const teaserHTML = () => (S.events[0] ? `<p class="teaser"><a href="#i=${encodeURIComponent(S.events[0].key)}" data-act="pick-issue" data-i="${esc(S.events[0].key)}"><span class="livedot" aria-hidden="true"></span>In the news: ${esc((EVENT_FACTS[S.events[0].key.slice(2)] || {}).teaser || S.events[0].title)}</a></p>` : '');
 // Your asks, newest first, on your own home page: when an office answers weeks later, the reply form is one tap away
 // instead of back on the vote's page.
+const asksTried = new Set();
 function myAsksHTML() {
-  if (!isOwnView()) return '';
+  if (!isOwnView() || viewingShared()) return '';
   // The home page doesn't wait for the vote files, so this section fills in on its own once they arrive.
   const need = [...new Set(Object.keys(S.asked).map((k) => k.split('~')[0]).filter((e) => !/^[xi]:/.test(e))
-    .map((e) => (e.startsWith('s') ? 'senate' : 'house')))].filter((ch) => !S.votes[ch]);
+    .map((e) => (e.startsWith('s') ? 'senate' : 'house')))].filter((ch) => !S.votes[ch] && !asksTried.has(ch));
   if (need.length) {
-    Promise.all(need.map(loadChamber)).then(() => { const el = $('.myasks'); if (el) el.outerHTML = myAsksHTML(); }).catch(() => {});
+    // A file that fails to load drops only its own asks; the rest still show.
+    need.forEach((ch) => asksTried.add(ch));
+    Promise.allSettled(need.map(loadChamber)).then(() => { const el = $('.myasks'); if (el) el.outerHTML = myAsksHTML(); });
     return '<section class="myasks" hidden></section>';
   }
   const rows = Object.entries(S.asked).map(([k, a]) => {
@@ -787,7 +790,9 @@ function myAsksHTML() {
     if (!v && !e.startsWith('x:') && !e.startsWith('i:')) return null;
     const i = e.startsWith('x:') ? e : e.startsWith('i:') ? issueBySlug(e.slice(2)) : a.i || v.issue;
     const what = v ? 'On ' + phraseFor(v, true) : issueName(i);
-    const href = hashFor({ i, s: S.loc.s, d: S.loc.d, at: v ? v.id : null, t: null, p: null, mode: 'mine' });
+    // The member's own place, so the vote is on the page even if your saved location has changed since.
+    const d = m.chamber === 'house' ? m.district : S.loc.s === m.state ? S.loc.d : null;
+    const href = hashFor({ i, s: m.state, d, at: v ? v.id : null, t: null, p: null, mode: 'mine' });
     return { date: a.date, html: `<li class="myask"><p><a href="${esc(href)}">${esc(what)}</a></p>${askedLine(k, m)}</li>` };
   }).filter(Boolean).sort((x, y) => (x.date < y.date ? 1 : -1));
   if (!rows.length) return '';
@@ -1939,7 +1944,7 @@ function sharedTakeHTML() {
 // vote, issue or event for the person who gets it, so they can ask their own members.
 function askShare(e, m, a) {
   const op = openerFor({ e, m: m.id, tone: a.tone });
-  const i = e.startsWith('x:') ? e : e.startsWith('i:') ? issueBySlug(e.slice(2)) : S.view.i && !S.view.i.startsWith('x:') ? S.view.i : (voteById(e) || {}).issue;
+  const i = e.startsWith('x:') ? e : e.startsWith('i:') ? issueBySlug(e.slice(2)) : a.i || (S.view.i && !S.view.i.startsWith('x:') ? S.view.i : (voteById(e) || {}).issue);
   const t = e + '~' + m.id + '~q' + TONE_CODE[a.tone] + a.date.replace(/-/g, '');
   const url = location.origin + location.pathname + hashFor({ i, s: m.state, d: m.chamber === 'house' ? m.district : null, t, mode: 'mine', p: null, at: null });
   const after = a.tone === 'agree' ? 'Tell yours what you think too:' : 'Ask yours too:';
@@ -2758,7 +2763,8 @@ document.addEventListener('click', async (e) => {
     $('#sharestatus').textContent = ok ? 'Copied. Paste it anywhere.' : 'Select the text above and copy it.';
   }
 });
-window.addEventListener('hashchange', render);
+// Leaving a vote link lets the same link jump to its vote again next time.
+window.addEventListener('hashchange', () => { if (!/[#&]at=/.test(location.hash)) S.atDone = null; render(); });
 
 function prefetch(s) {
   // Start loading what this state needs while the person picks an issue.

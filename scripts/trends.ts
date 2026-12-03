@@ -179,9 +179,15 @@ async function fetchSerpApi(dir: string, groups: string[][], from: string, to: s
   const get = async (ids: string[], kind: "GEO_MAP" | "TIMESERIES", i: number) => {
     const params = new URLSearchParams({ engine: "google_trends", q: ids.join(","), geo: "US", date: `${from} ${to}`, data_type: kind, api_key: key });
     if (kind === "GEO_MAP") params.set("region", "REGION");
-    // The key rides in the URL, and a network error message would print that URL, so it is replaced with our own.
-    const res = await fetch(`https://serpapi.com/search.json?${params}`).catch(() => { throw new Error(`SerpApi ${kind} batch ${i + 1}: network error`); });
-    const body = await res.json();
+    // The key rides in the URL, and a network error (while connecting or while reading the body) would print that
+    // URL, so it is replaced with our own.
+    let res: Response, body: any;
+    try {
+      res = await fetch(`https://serpapi.com/search.json?${params}`);
+      body = await res.json();
+    } catch {
+      throw new Error(`SerpApi ${kind} batch ${i + 1}: network error`);
+    }
     await Bun.write(join(dir, `batch${i + 1}-${kind}.json`), JSON.stringify({ ...body, search_parameters: { ...body.search_parameters, api_key: undefined } }, null, 2));
     if (!res.ok || body.error) throw new Error(`SerpApi ${kind} batch ${i + 1}: ${body.error ?? res.status}`);
     return body;
