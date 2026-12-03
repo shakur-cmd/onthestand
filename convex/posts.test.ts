@@ -40,7 +40,8 @@ test("GET /posts returns the feed with the shared origin policy and ten-minute c
     expect(response.headers.get("vary")).toBe("Origin");
     expect(response.headers.get("cache-control")).toBe("public, max-age=600");
     expect(await response.json()).toEqual({ posts });
-    expect(upstream.mock.calls[0][0]).toBe("https://onthestand.substack.com/feed");
+    // A fresh 10-minute bucket each call window, so a stale CDN copy of /feed is not served for long.
+    expect(upstream.mock.calls[0][0]).toBe("https://onthestand.substack.com/feed?t=" + Math.floor(Date.now() / 600000));
   } finally { upstream.mockRestore(); }
 });
 

@@ -60,7 +60,9 @@ http.route({ path: "/posts", method: "GET", handler: httpAction(async (_ctx, req
   if (!allowedOrigin(origin)) return new Response(null, { status: 403 });
   const headers = { "Access-Control-Allow-Origin": origin, "Vary": "Origin" };
   try {
-    const feed = await fetch(substack + "/feed", { signal: AbortSignal.timeout(5000), redirect: "manual" });
+    // Substack's CDN can serve a stale copy of /feed long after a post goes out;
+    // a 10-minute bucket in the query gets a fresh copy at most once per bucket.
+    const feed = await fetch(substack + "/feed?t=" + Math.floor(Date.now() / 600000), { signal: AbortSignal.timeout(5000), redirect: "manual" });
     if (feed.ok) return Response.json({ posts: parseSubstackFeed(await feed.text()) }, {
       headers: { ...headers, "Cache-Control": "public, max-age=600" },
     });
