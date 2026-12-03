@@ -1,0 +1,1 @@
+Dec 3 test (ends Dec 31, exclusive): 0/50 asks and 0/10 approved forwarded replies in production. Now sync can prepare phone review cards. The only live test forward was already rejected, so no card was due and no live approval was made.

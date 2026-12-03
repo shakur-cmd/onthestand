@@ -56,12 +56,17 @@ sh ~/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh
 
 ### Review a forward
 
-In the Convex dashboard, open **Data → forwards** and look for rows marked `pending`. The queue keeps the delivered email's text (up to 20,000 characters), subject and sender details privately until review, with no automatic expiry. Attachments are not stored. `officeVerified` only means the first recognized forwarded From address ends in `senate.gov` or `house.gov`, including subdomains. Forwarded headers can be edited, so the flag is a clue for review, not proof.
+On mac-mini, pull agent-setup main, then run `bun scripts/forward-review.ts sync` from this project. It reconciles only On the Stand forward cards. Commit/push the Now changes and run `sh stages-map/publish.sh` from the agent-setup main checkout. Run the sync again when new forwards arrive or after a decision. The script does not send email, schedule itself, commit, or publish.
 
-- Run internal mutation `forwards:approve` with `{ "id": "<forward ID>", "e": "<vote or issue key>", "m": "<Bioguide ID>", "text": "<office answer only>" }`. Check the sender and context. Remove the constituent's name, address, phone, email and any quoted message from the edited answer. Include none of the forwarded headers. The mutation publishes only the edited text and links to it from the private record.
-- Run internal mutation `forwards:reject` with `{ "id": "<forward ID>" }` to keep a private record without publishing. Either decision removes the forwarder's name and email fields and strips recognizable personal details, covering notes and quoted original messages from the review copy. The redaction is pattern-based and the record stays private. The separately stored newsletter opt-in is unchanged.
+One-time setup: add `stages-map/see/wts-forward-*` to agent-setup's local Git excludes. Previews contain redacted reply text and must never enter Git or the viewer copy. Publish from the main checkout while any forward cards are active so that the local previews are included. The owner Pages site and its deployment aliases must stay behind Cloudflare Access.
+
+Tap Approve only when the office, issue and publishable text are clear, or choose a rejection reason. Domain matching is only a review clue, not proof of sender. The tap agent calls the existing internal mutation with the exact site issue key and Bioguide ID, and only the reviewed office answer. No mutation runs if those fields cannot be confirmed. Either decision strips sender details from the reviewed record. The separately stored newsletter opt-in is unchanged.
 
 The private record includes `originalSha256`, the SHA-256 of the full decoded, trimmed body text (plain text preferred, otherwise text converted from HTML), before the review copy is capped or redacted. For forwards already pending before this change, the digest can only be made from the text that was stored. A match confirms the text, not the authenticity of the email's headers.
+
+### Four-week test
+
+Run `bun scripts/forward-review.ts count`. The window is Dec 3 through Dec 30, 2026 (New York dates), with targets of 50 asks and 10 forwarded replies. Asks are the opt-in events that increment the public tally. Forwarded replies count once they appear publicly through approval in the window. Unreviewed, rejected and separately submitted answers do not count.
 
 ### Newsletter opt-ins go to Substack daily
 
