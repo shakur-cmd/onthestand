@@ -1,1 +1,1 @@
-Dec 3 test (ends Dec 31, exclusive): 0/50 asks and 0/10 approved forwarded replies in production. Now sync can prepare phone review cards. The only live test forward was already rejected, so no card was due and no live approval was made.
+Dec 3-30 test: 0/50 asks, 0/10 approved forwarded replies. Second Substack post drafted (newsletter/2026-12-04-same-question-three-votes.md), awaiting Shakur's yes to publish. Share plan with 12 rule-checked places and drafts in reports/2026-12-03-share-plan-first-50-asks.html, nothing posted. Reply review cards run every 2h.

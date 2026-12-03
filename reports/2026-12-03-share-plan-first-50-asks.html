@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share plan: first 50 asks</title>
+<style>
+  :root {
+    --fg: var(--foreground, #1a1a1a); --mut: var(--muted-foreground, #666); --line: var(--border, #ddd);
+    --soft: var(--secondary, #f2f2f2); --warnbg: var(--warning-surface, #fff7e0); --warn: var(--warning, #e0a800);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: var(--foreground, #ececec); --mut: var(--muted-foreground, #a0a0a0); --line: var(--border, #3a3a3a);
+      --soft: var(--secondary, #262626); --warnbg: var(--warning-surface, #3a2f0c); --warn: var(--warning, #d9a200); }
+    body { background: var(--background, #161616); }
+  }
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; color: var(--fg); max-width: 760px; margin: 32px auto; padding: 0 20px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .meta { color: var(--mut); font-size: 14px; margin-bottom: 20px; }
+  .decisions { background: var(--warnbg); border-left: 4px solid var(--warn); padding: 12px 16px; margin-bottom: 20px; }
+  .decisions h2 { margin: 0 0 8px; font-size: 16px; text-transform: uppercase; letter-spacing: .04em; }
+  .decisions li { margin: 6px 0; }
+  .status { background: var(--soft); padding: 12px 16px; margin-bottom: 28px; }
+  .status h2 { margin: 0 0 8px; font-size: 16px; }
+  h2 { font-size: 18px; margin: 28px 0 8px; }
+  h3 { font-size: 16px; margin: 22px 0 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  .draft { border: 1px solid var(--line); padding: 10px 14px; white-space: pre-wrap; font-size: 15px; }
+  .note { color: var(--mut); font-size: 14px; }
+  .wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>Share plan: first 50 asks</h1>
+<div class="meta">2026-12-03 · On the Stand four-week test (Dec 3 to Dec 30) · status: drafts only, nothing posted</div>
+
+<div class="decisions">
+<h2>Your calls</h2>
+<ul>
+  <li>Publish the second post, "Same question, three votes" (newsletter/2026-12-04-same-question-three-votes.md)? Publishing emails subscribers.</li>
+  <li>Post the drafts below yourself, under your own accounts. Reddit and Hacker News both want the maker posting and answering comments, so an agent can't do this part.</li>
+  <li>Write the Show HN post in your own words. HN's guidelines ask for no generated or AI-edited comments, so there's a short brief below instead of a draft.</li>
+</ul>
+</div>
+
+<div class="status">
+<h2>Done and proven</h2>
+<ul>
+  <li>Second post drafted around one vote story from the site's own data: the Senate voted three times this year on removing U.S. forces from hostilities with Iran (passed 50-48 June 23, failed 49-50 Sept 24, failed 48-51 Nov 19). Every number was checked against senate.gov roll calls 184, 244 and 269.</li>
+  <li>Of the 95 senators who voted all three times, only Cassidy (LA: yes, no, no) and Tillis (NC: no, yes, no) changed their vote. That is computed from votes-senate.json and matches senate.gov. The site's statements file has no statement from either of them on these votes.</li>
+  <li>The vote links were opened in a headless browser. The Louisiana and North Carolina links show that state's two senators on H.Con.Res. 93, each with I agree and I disagree buttons.</li>
+  <li>More than 20 places were checked against their own rules on 2026-12-03. The 12 that fit are ranked below, and the ones ruled out are listed with the rule that rules them out. Reddit's rules were read through Redlib, a public Reddit mirror, because reddit.com blocks scripted reads.</li>
+</ul>
+</div>
+
+<h2>Why this angle</h2>
+<p>The first 50 asks most likely come from people whose own senator did the thing in the story. Louisiana and North Carolina readers can go from the post straight to the vote with their own two senators on it, then write their senator in a couple of steps. Show HN brings a national burst of readers, and any ZIP works for them. The rest are slow, steady listings.</p>
+<p>Each post names a vote and asks a question. None of them takes a side on Iran. That keeps them inside the site's own nonpartisan rule and makes them less likely to read as spam, but it doesn't guarantee a mod will allow a maker's link. Read the sub's current rules once more just before posting.</p>
+
+<h2>The places, ranked</h2>
+<div class="wrap"><table>
+<tr><th>#</th><th>Place</th><th>Size</th><th>Rule checked (read 2026-12-03)</th><th>Fit</th></tr>
+<tr><td>1</td><td><a href="https://www.reddit.com/r/Louisiana/">r/Louisiana</a></td><td>117k</td><td>"4. No Advertising. Commercial Advertising is not allowed." Rules 1-2 ask people to keep it civil.</td><td>Fits. The site is free and not commercial. Keep it local and neutral.</td></tr>
+<tr><td>2</td><td><a href="https://www.reddit.com/r/ncpolitics/">r/ncpolitics</a></td><td>11k</td><td>Posts should concern NC politics "(i.e. the state's congressional delegation)". Self-posts "must be good-faith discussion attempts... refrain from soapboxing."</td><td>Fits. Lead with the Tillis votes, not the product.</td></tr>
+<tr><td>3</td><td><a href="https://news.ycombinator.com/showhn.html">Show HN</a></td><td>national</td><td>"something you've made that other people can play with", "ideally without barriers such as signups". The guidelines say most politics is off-topic.</td><td>Fits if it's framed as a tool and its data, not an argument. You post it and answer comments. Never ask anyone for upvotes.</td></tr>
+<tr><td>4</td><td><a href="https://www.reddit.com/r/LouisianaPolitics/">r/LouisianaPolitics</a></td><td>4.1k</td><td>"6. Self-promotion should be kept to a minimum and must be relevant." "4. Be Specific: specific individuals must be named."</td><td>Fits for one post that names the senators.</td></tr>
+<tr><td>5</td><td>League of Women Voters of NC (communications@lwvnc.org) and <a href="https://lwvofla.org/?p=53">LWV Louisiana</a></td><td>state chapters</td><td>There are no public submission rules. LWVNC calls itself "a nonpartisan organization encouraging informed and active participation in government."</td><td>Fits as a short email that pitches the site as a companion to their own VOTE411 guide.</td></tr>
+<tr><td>6</td><td><a href="https://www.reddit.com/r/Congress/">r/Congress</a></td><td>4.4k</td><td>"2. Don't spam, solicit, or submit low-effort posts."</td><td>Fits as a substantive post about votes vs. statements, without a call-to-action tone.</td></tr>
+<tr><td>7</td><td><a href="https://www.reddit.com/r/civictech/">r/civictech</a></td><td>4.0k</td><td>No rules are set. The sidebar invites new civic projects.</td><td>Fits. Mostly builders, so expect shares more than asks.</td></tr>
+<tr><td>8</td><td><a href="https://app.civictech.guide/add">Civic Tech Field Guide</a></td><td>13,537+ listed projects</td><td>Open "Submit Project" form for "projects using tech for the common good"</td><td>Fits. A permanent listing that might get picked up by their weekly recap.</td></tr>
+<tr><td>9</td><td><a href="https://www.reddit.com/r/webdev/">r/webdev</a> Showoff Saturday</td><td>3.3m</td><td>Rule 5: projects only on Showoff Saturday, with the right flair, "Think project, not product."</td><td>Fits on Saturday, Dec 5, as a technical post.</td></tr>
+<tr><td>10</td><td><a href="https://www.reddit.com/r/SideProject/">r/SideProject</a></td><td>927k</td><td>The sidebar asks for titles like "[Project name] - [Short description]". The full rules page couldn't be read.</td><td>Fits as a request for feedback. Few asks expected.</td></tr>
+<tr><td>11</td><td><a href="https://www.reddit.com/r/indiehackers/">r/indiehackers</a></td><td>204k</td><td>"Users can self promote their product 1 time using the Self Promotion flair"</td><td>Fits once, with the flair.</td></tr>
+<tr><td>12</td><td><a href="https://www.producthunt.com/">Product Hunt</a></td><td>national</td><td>Excludes directories, off-topic (non-tech) posts and waitlists (<a href="https://help.producthunt.com/en/articles/9883485">help article</a>)</td><td>Fits as a post. Good for credibility, unlikely to bring asks.</td></tr>
+</table></div>
+
+<h3>Checked and ruled out</h3>
+<p class="note">r/NorthCarolina ("No spam or self promotion. No surveys, polls, petitions"), r/InternetIsBeautiful ("No Politics"), r/PoliticalDiscussion ("not a link subreddit", "No surveys, ads"), r/uspolitics (no posts from blogs or social media), r/Voting (about voting methods, not records), r/NewOrleans (no self-promotion; political posts only from active members), r/Acadiana (no advertising of any kind), r/Charlotte (self-promotion only with mod approval, so possible later if you message the mods), r/raleigh (projects only in a weekly thread), r/NeutralPolitics (rules unreadable, strict moderation). Code for America's Slack is closing and not taking members. Mastodon has no clear civic-tech home.</p>
+
+<h2>Order</h2>
+<ol>
+  <li>Day 1, after the second post is out: r/Louisiana and r/ncpolitics. Stay around for an hour to answer comments.</li>
+  <li>Day 3: r/LouisianaPolitics, only if the r/Louisiana post wasn't removed. Two near-identical Louisiana posts on the same day would look promotional.</li>
+  <li>Day 2: Show HN on a weekday morning, US Eastern time.</li>
+  <li>Day 2: email the two LWV chapters.</li>
+  <li>Saturday, Dec 5: r/webdev Showoff Saturday. After that, r/civictech, the Field Guide listing, r/SideProject and r/indiehackers, one a day.</li>
+  <li>Check progress with <code>bun scripts/forward-review.ts count</code> after each wave. If Louisiana and North Carolina bring asks and Show HN doesn't, look for the next vote where a senator changed sides and repeat in that state.</li>
+</ol>
+
+<h2>Drafts for the top five</h2>
+<p class="note">In your voice, no em-dashes. Every number traces to senate.gov roll calls 184, 244 and 269 and to site/data/votes-senate.json. Not posted.</p>
+
+<h3>1. r/Louisiana</h3>
+<p><strong>Title:</strong> Sen. Cassidy voted yes, then no, then no on the same Iran war powers question this year</p>
+<div class="draft">The Senate voted three times this year on the same question: should the President remove U.S. forces from hostilities with Iran unless Congress authorizes it?
+
+Sen. Cassidy voted yes on June 23, then no on Sept 24 and no on Nov 19. Sen. Kennedy voted no all three times.
+
+Roll calls on senate.gov:
+June 23 (passed 50-48): https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00184.htm
+Sept 24 (failed 49-50): https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00244.htm
+Nov 19 (failed 48-51): https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00269.htm
+
+I haven't found a public statement from him explaining the change. If you know of one, please post it. Changing your mind is fine. I'd just like to hear why.
+
+Disclosure: I built a free site called On the Stand that shows these votes for Louisiana and lets you send your senator a note about this exact vote through their official contact form. There are no ads and no accounts, and it doesn't tell you what to think. Here's the vote for Louisiana: https://onthestand.org/a/#s=LA&i=International+Affairs&at=s119-928</div>
+
+<h3>2. r/ncpolitics</h3>
+<p><strong>Title:</strong> Sen. Tillis voted no, then yes, then no on the same Iran war powers question this year</p>
+<div class="draft">The Senate voted three times this year on whether the President should remove U.S. forces from hostilities with Iran unless Congress authorizes it.
+
+Sen. Tillis voted no on June 23, yes on Sept 24, then no on Nov 19. Sen. Budd voted no all three times.
+
+Roll calls on senate.gov:
+June 23 (passed 50-48): https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00184.htm
+Sept 24 (failed 49-50): https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00244.htm
+Nov 19 (failed 48-51): https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00269.htm
+
+Has he said anything about why he switched, and then switched back? I haven't found a statement. Genuinely asking, not trying to score a point either way.
+
+I made a free tool that shows these votes by ZIP and lets you ask your senator about a specific vote through their official contact form. The NC page for this vote is here if it's useful: https://onthestand.org/a/#s=NC&i=International+Affairs&at=s119-928</div>
+
+<h3>3. Show HN: a brief for you to write from</h3>
+<p><strong>Title format:</strong> Show HN: On the Stand, how your members of Congress voted, by ZIP code · <strong>URL:</strong> https://onthestand.org/a/</p>
+<p class="note">HN asks that posts and comments be the poster's own words, not generated or AI-edited, so this is only the material. Write it yourself, a few short paragraphs.</p>
+<ul>
+  <li>Why you built it: the Dec 1 secret-ballot leader vote and the podcast where people were angry about not being told. That's your first Substack post.</li>
+  <li>What HN will try first: ZIP to district matching (Census 2020 ZCTA file, it asks when a ZIP spans districts) and how procedure votes like cloture fold under their bill. Ask for feedback on those two.</li>
+  <li>Data: Voteview roll call CSVs, govinfo BILLSTATUS (policy areas, CRS summaries), the congress-legislators roster. Static HTML/CSS/JS, no framework, no build step for the page.</li>
+  <li>Statements and refusals are hand-collected with sources, about 200 so far, and the site says coverage is thin.</li>
+  <li>Privacy: no accounts, ZIP and takes stay in localStorage, and the opt-in public count gets the vote, member, kind of question, date and state (plus district for House), never the message.</li>
+  <li>Be there for the first two hours to answer comments, and never ask anyone to upvote.</li>
+</ul>
+
+<h3>4. r/LouisianaPolitics</h3>
+<p><strong>Title:</strong> Cassidy and Kennedy on the three Iran war powers votes (June, Sept, Nov)</p>
+<div class="draft">Cassidy: yes (June 23), no (Sept 24), no (Nov 19).
+Kennedy: no, no, no.
+
+Each vote asked whether the President should remove U.S. forces from hostilities with Iran unless Congress authorizes it. It passed 50-48 in June and failed 49-50 and 48-51 after that. Roll calls: senate.gov votes 184, 244 and 269 of the 119th Congress, 2nd session.
+
+I haven't found Cassidy explaining why he changed. Has anyone seen a statement?
+
+If you want to ask him directly, I made a free site that opens this vote for Louisiana and hands you off to his official contact form: https://onthestand.org/a/#s=LA&i=International+Affairs&at=s119-928 (I'm the maker; no ads, no sign-up.)</div>
+
+<h3>5. Email to the League of Women Voters of North Carolina</h3>
+<p><strong>To:</strong> communications@lwvnc.org · <strong>Subject:</strong> A free, nonpartisan voting-record tool for NC voters</p>
+<div class="draft">Hi,
+
+I made a free site called On the Stand (onthestand.org). You put in a ZIP code and see how your two senators and your House member voted, issue by issue, in plain words, from the official roll calls. From each vote, you can write or call your own member about it.
+
+Here's one example for North Carolina, the three Senate votes this year on Iran war powers: https://onthestand.org/a/#s=NC&i=International+Affairs&at=s119-928
+
+It's nonpartisan by design. It never tells anyone who to vote for, and it doesn't collect accounts or show ads. I think it pairs well with VOTE411: VOTE411 helps people get ready to vote, and On the Stand shows what their members did once they're in office.
+
+Would you take a look and tell me what you think? If it seems useful to your members after that, I'd be glad to have it mentioned in a newsletter. I'd also like to hear what would make it more useful for the League.
+
+Thank you,
+Shakur</div>
+<p class="note">For LWV Louisiana, send the same note through their contact form (lwvofla.org/?p=53) with "NC" changed to "Louisiana".</p>
+
+<h2>Review</h2>
+<p>Codex (GPT-6.2) reviewed the post and this plan once, read-only, as each reader would read them. It confirmed the three tallies, the 95 senators who voted all three times, the two switches, the deep links and the forwarding disclosure. It found no em-dashes. It did not independently verify the Reddit rules or member counts. What it found and what changed:</p>
+<ul>
+  <li>The post said "add your own words if you want." The site requires a few, so the post now says to add a sentence, then tap Send, paste the message into the form and submit it (app.js 2155-2165, 2770-2775).</li>
+  <li>The post said the count sends "which vote, which member and your state." It now lists the kind of question and the date too. The goal now says "asks people tell the site they sent," because the count is self-reported.</li>
+  <li>The Show HN draft became a brief (above), because HN's guidelines ask for your own words.</li>
+  <li>"A ready-made ask in one tap" and "a button to send a note through their contact form" overstated the flow. House asks lead with a phone call. Both are reworded.</li>
+  <li>"Neither has said why" became "we haven't found." Our statements file shows what we collected, not a full search.</li>
+  <li>The Louisiana posts were spread across days. "So his vote mattered" was cut. The LWV email now offers an example to try before asking for a mention.</li>
+</ul>
+</body>
+</html>
