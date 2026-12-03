@@ -28,13 +28,12 @@ async function context({ loc = null, interest = null, width = 390, scheme = 'lig
 try {
   // 1. The map, plain by default. With no search data file, there is no Searches tab at all.
   {
-    const { c, p } = await context();
+    // Served as null, as the file was before the first Trends pull.
+    const { c, p } = await context({ interest: 'null' });
     await p.goto(BASE);
     await p.waitForSelector('.map .tile', T);
     await p.waitForTimeout(400);
-    // Until scripts/trends.ts has run, the published file holds null (so the site never requests a missing file).
-    const published = fs.existsSync(new URL('../site/data/search-interest.json', import.meta.url)) ? JSON.parse(fs.readFileSync(new URL('../site/data/search-interest.json', import.meta.url), 'utf8')) : null;
-    check(!published ? (await p.locator('[data-act="map-mode"]').count()) === 0 : true, 'no search data yet: no Searches tab');
+    check((await p.locator('[data-act="map-mode"]').count()) === 0, 'no search data: no Searches tab');
     check((await p.locator('.map .tile').count()) === 56 && (await p.locator('.map .tile svg').count()) === 0, 'plain map: 56 tiles (50 states, DC, 5 territories), no topic colors');
     const order = await p.evaluate(() => ['#zip', '.map', '#irows'].map((s) => document.querySelector(s).getBoundingClientRect().top));
     check(order[0] < order[1] && order[1] < order[2], 'home order: ZIP box, then the map, then the issue list');
@@ -86,7 +85,7 @@ try {
     // Standout: a sub-toggle with one line each.
     check((await p.locator('[data-act="map-sub"]').count()) === 2 && /most-searched topic of the 12/.test(await p.locator('#mapsec').innerText()), 'Most searched | Stands out toggle, with its one-line explanation');
     await p.click('[data-act="map-sub"][data-m="standout"]');
-    check((await p.locator('.tile[data-s="MA"]').getAttribute('aria-label')) === 'MA, Massachusetts, stands out: Climate change' && /bigger share of the state's searches, among these 12, than it does nationally/.test(await p.locator('#mapsec').innerText()), 'Stands out recolors MA by its standout topic and explains it');
+    check((await p.locator('.tile[data-s="MA"]').getAttribute('aria-label')) === 'MA, Massachusetts, stands out: Climate change' && /bigger share of the state's search interest, among these 12, than it does nationally/.test(await p.locator('#mapsec').innerText()), 'Stands out recolors MA by its standout topic and explains it');
     await p.click('[data-act="map-sub"][data-m="top"]');
     // The preview names the topic in words and offers its votes.
     await p.click('.tile[data-s="MA"]');

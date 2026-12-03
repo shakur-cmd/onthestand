@@ -62,7 +62,7 @@ Missing shares, zero shares, and an anchor share below five points leave a
 state unranked. A share Google reports as `<1%` counts as 0.5: it cannot lead
 or change which topic leads, so it no longer blanks out the state (in the
 first SerpApi pull it had grayed out 23 states, including CA, TX, NY and FL),
-but it is never a state's standout, since a ratio of two sub-1% shares is noise. The leading pair is tied if the second score is within
+but it is never a state's standout, since a ratio of two sub-1% shares is noise. The national baseline averages only weeks that start inside the window, so a first week that begins before it does not count. The leading pair is tied if the second score is within
 5% of the first. Ties don't count as wins. If one topic wins at least 80% of
 rankable states, the national baseline comes from the US **Interest over time**
 CSVs. In each batch, divide each topic's arithmetic mean across time buckets

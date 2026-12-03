@@ -5,7 +5,7 @@
     "from": "2025-11-28",
     "to": "2026-11-28"
   },
-  "fetched": "2026-12-03T11:49:08.220Z",
+  "fetched": "2026-12-03T12:10:08.391Z",
   "exportDates": [
     "2026-12-03"
   ],
@@ -545,7 +545,7 @@
       "top": "/m/07g82",
       "runnerUp": "Education",
       "tie": false,
-      "standout": "/m/07g82"
+      "standout": null
     },
     "MI": {
       "scores": {

@@ -89,7 +89,7 @@ await run('stands out wording', async () => {
   await p.click('[data-act="map-mode"][data-m="search"]');
   await p.click('[data-act="map-sub"][data-m="standout"]');
   const sec = await p.locator('#mapsec').innerText();
-  check(/The topic that takes a bigger share of the state's searches, among these 12, than it does nationally\./.test(sec) && !/more than the country/.test(sec), 'Stands out line describes the share comparison');
+  check(/The topic that takes a bigger share of the state's search interest, among these 12, than it does nationally, by Google Trends estimates\./.test(sec) && !/more than the country/.test(sec), 'Stands out line describes the share comparison');
   check(!/Most-searched/i.test(sec) && /These are searches, not votes or polls\./.test(sec), 'Stands out footer does not say "Most-searched"');
   await p.click('.tile[data-s="MA"]');
   check(/Stands out:\s*Climate change/.test(await p.locator('#preview').innerText()), 'preview in Stands out names the standout topic');

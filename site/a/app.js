@@ -942,7 +942,7 @@ function mapHTML(title) {
     subTabs = standout ? `<div class="seg sub" role="group" aria-label="Which topic each state shows">
         <button type="button" data-act="map-sub" data-m="top" aria-pressed="${sub === 'top'}">Most searched</button>
         <button type="button" data-act="map-sub" data-m="standout" aria-pressed="${sub === 'standout'}">Stands out</button></div>
-      <p class="t14">${sub === 'top' ? `Each state's most-searched topic of the ${I.topics.length}.` : `The topic that takes a bigger share of the state's searches, among these ${I.topics.length}, than it does nationally. Where several do, the one whose share is the largest multiple of its national share.`}</p>` : '';
+      <p class="t14">${sub === 'top' ? `Each state's most-searched topic of the ${I.topics.length}.` : `The topic that takes a bigger share of the state's search interest, among these ${I.topics.length}, than it does nationally, by Google Trends estimates. Where several do, the one whose share is the largest multiple of its national share. If the top two are within 5%, no single topic stands out.`}</p>` : '';
     const kinds = new Set(TILES.map((t) => info(t.s).kind).filter(Boolean));
     const legend = [...fills.keys()].map((id) => { const t = topicById(I, id); return `<li><button type="button" data-act="pick-issue" data-i="${esc(t.issue)}"><i class="sw c${fills.get(id).fill}">${topicIcon(t.label, 12)}</i><span>${esc(t.label)}</span></button></li>`; }).join('')
       + Object.entries(NEUTRAL).filter(([k]) => kinds.has(k)).map(([k, [text, icon]]) => `<li><span class="lg"><i class="sw ${k === 'tie' || k === 'flat' ? 'tie' : 'nd'}">${svg(icon, 12)}</i><span>${esc(text)}</span></span></li>`).join('');

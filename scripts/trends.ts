@@ -46,6 +46,25 @@ export function anchorScores(batches: Batch[], geoCode: string, minAnchor = 5) {
   return { scores, lowData, small };
 }
 
+// A state's standout: the topic whose share of the fixed set is the largest multiple of its national share, above 1,
+// and at least 5% clear of the next. A topic under 1% in the state is left out: a ratio of tiny shares is noise.
+export function standout(r: { scores: Record<string, number>; small: string[]; lowData: boolean }, national: Record<string, number>) {
+  if (r.lowData) return null;
+  const total = Object.values(r.scores).reduce((a, b) => a + b, 0);
+  const nationalTotal = Object.values(national).reduce((a, b) => a + b, 0);
+  const ranked = Object.keys(r.scores).filter(id => !r.small.includes(id))
+    .map(id => [id, (r.scores[id] / total) / (national[id] / nationalTotal)] as const).sort((a, b) => b[1] - a[1]);
+  const [best, next] = ranked;
+  return best && best[1] > 1 && (!next || next[1] < best[1] * 0.95) ? best[0] : null;
+}
+
+// The national baseline: each topic's mean over the timeline. A first week that starts before the window holds days
+// outside it, so only weeks starting inside the window count.
+export function meanFrom(points: [number, number[]][], from: string) {
+  const inside = points.filter(([date]) => date >= Date.parse(from)).map(([, values]) => values);
+  return inside[0].map((_, i) => inside.reduce((sum, values) => sum + values[i], 0) / inside.length);
+}
+
 export function rank(batches: Batch[], geoCode: string) {
   const { scores, lowData, small } = anchorScores(batches, geoCode);
   const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
@@ -138,8 +157,7 @@ async function readExports(dir: string, groups: string[][], labels: Record<strin
         || dates.at(-1)! <= Date.parse(to) - step || dates.at(-1)! > Date.parse(to)) {
         throw new Error(`${name}: timeline dates do not cover ${from} through ${to}.`);
       }
-      rows.push({ geoCode: "US", value: ids.map((_, i) =>
-        [...byDate.values()].reduce((sum, values) => sum + values[i], 0) / dates.length) });
+      rows.push({ geoCode: "US", value: meanFrom([...byDate], from) });
     }
     if (!rows.length) throw new Error(`${name}: no matching rows.`);
     collection.set(index, { ids, rows });
@@ -161,7 +179,8 @@ async function fetchSerpApi(dir: string, groups: string[][], from: string, to: s
   const get = async (ids: string[], kind: "GEO_MAP" | "TIMESERIES", i: number) => {
     const params = new URLSearchParams({ engine: "google_trends", q: ids.join(","), geo: "US", date: `${from} ${to}`, data_type: kind, api_key: key });
     if (kind === "GEO_MAP") params.set("region", "REGION");
-    const res = await fetch(`https://serpapi.com/search.json?${params}`);
+    // The key rides in the URL, and a network error message would print that URL, so it is replaced with our own.
+    const res = await fetch(`https://serpapi.com/search.json?${params}`).catch(() => { throw new Error(`SerpApi ${kind} batch ${i + 1}: network error`); });
     const body = await res.json();
     await Bun.write(join(dir, `batch${i + 1}-${kind}.json`), JSON.stringify({ ...body, search_parameters: { ...body.search_parameters, api_key: undefined } }, null, 2));
     if (!res.ok || body.error) throw new Error(`SerpApi ${kind} batch ${i + 1}: ${body.error ?? res.status}`);
@@ -193,8 +212,8 @@ async function fetchSerpApi(dir: string, groups: string[][], from: string, to: s
       || dates.at(-1)! <= Date.parse(to) - step || dates.at(-1)! > Date.parse(to)) {
       throw new Error(`batch ${i + 1}: weekly timeline does not cover ${from} through ${to}.`);
     }
-    const values = points.map((p, j) => valuesFor(ids, p.values, `batch ${i + 1} week ${j + 1}`));
-    timelineBatches.push({ ids, rows: [{ geoCode: "US", value: ids.map((_, k) => values.reduce((sum, v) => sum + v[k], 0) / values.length) }] });
+    const weeks = points.map((p, j) => [dates[j], valuesFor(ids, p.values, `batch ${i + 1} week ${j + 1}`)] as [number, number[]]);
+    timelineBatches.push({ ids, rows: [{ geoCode: "US", value: meanFrom(weeks, from) }] });
   }
   return { batches, timelineBatches, exportDates: [new Date().toISOString().slice(0, 10)] };
 }
@@ -236,15 +255,8 @@ async function main() {
   if (national && Object.keys(national.scores).length !== topics.length) {
     throw new Error("Timeline exports lack enough data to compute standout. No map written.");
   }
-  const stateData = Object.fromEntries(regions.map(([state, { small, ...r }]) => {
-    if (!national) return [state, r];
-    const total = Object.values(r.scores).reduce((a, b) => a + b, 0);
-    const nationalTotal = Object.values(national.scores).reduce((a, b) => a + b, 0);
-    const ranked = r.lowData ? [] : Object.keys(r.scores).filter(id => !small.includes(id)).map(id =>
-      [id, (r.scores[id] / total) / (national.scores[id] / nationalTotal)] as const).sort((a, b) => b[1] - a[1]);
-    const [best, next] = ranked;
-    return [state, { ...r, standout: best && best[1] > 1 && (!next || next[1] < best[1] * 0.95) ? best[0] : null }];
-  }));
+  const stateData = Object.fromEntries(regions.map(([state, { small, ...r }]) =>
+    [state, national ? { ...r, standout: standout({ ...r, small }, national.scores) } : r]));
   const url = exploreUrl(groups[0], "US", time);
   const data = {
     source: "Google Trends", url, window: { from, to }, fetched: new Date().toISOString(),

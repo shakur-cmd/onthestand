@@ -9,10 +9,13 @@ echo "== $(date) =="
 GIT_TERMINAL_PROMPT=0 git pull --rebase -q
 SERPAPI_KEY=$(security find-generic-password -a onthestand -s serpapi -w)
 export SERPAPI_KEY
-to=$(bun -e 'const d = new Date(); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 1) % 7 || 7)); console.log(d.toISOString().slice(0, 10))')
+# Last Saturday on the local (Eastern) calendar, never today: Saturday's own run takes the week before.
+to=$(bun -e 'const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 1) % 7 || 7)); console.log(d.toLocaleDateString("en-CA"))')
 bun test scripts/trends.test.ts
 bun scripts/trends.ts "$to" --from-serpapi ".cache/trends/$to" > /dev/null
+# A failed commit or push must not leave the file staged or changed, or next week's pull --rebase stops.
+undo() { git reset -q HEAD -- site/data/search-interest.json; git checkout -q -- site/data/search-interest.json; }
 git add site/data/search-interest.json
-git commit -qm "Searches map: Google Trends for the year ending $to"
-git push -q
+git commit -qm "Searches map: Google Trends for the year ending $to" || { undo; exit 1; }
+git push -q || { git reset -q --soft HEAD~1; undo; exit 1; }
 sh "$HOME/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh" site where-they-stand-f6dbe6 --unlisted
