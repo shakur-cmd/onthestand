@@ -50,21 +50,24 @@ function openSheet(s) {
   box.scrollTop = 0;
 }
 // Cut at a word, so a post never goes over a network's limit mid-word.
-const clip = (t, max) => (t.length <= max ? t : t.slice(0, max - 1).replace(/\s+\S*$/, '') + '…');
+const clip = (t, max) => (t.length <= max ? t : max < 2 ? '' : t.slice(0, max - 1).replace(/\s+\S*$/, '') + '…');
 function netLinks({ title = 'On the Stand', text, short, url }) {
   const e = encodeURIComponent;
   const fit = (max) => (text.length <= max ? text : clip(short || text, max));
+  // Bluesky and Threads count the link as written, and a take with many votes makes a long link: when the link
+  // alone leaves no room for a sentence, that network is left out rather than handed a post it would refuse.
+  const room = (limit) => limit - url.length - 1;
   return [
-    // X counts any link as 23 characters; Bluesky and Threads count it as written.
+    // X counts any link as 23 characters.
     ['X', `https://x.com/intent/tweet?text=${e(fit(280 - 24))}&url=${e(url)}`],
     ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`],
-    ['Bluesky', `https://bsky.app/intent/compose?text=${e(fit(300 - url.length - 1) + ' ' + url)}`],
-    ['Threads', `https://www.threads.net/intent/post?text=${e(fit(500 - url.length - 1) + ' ' + url)}`],
+    room(300) >= 40 && ['Bluesky', `https://bsky.app/intent/compose?text=${e(fit(room(300)) + ' ' + url)}`],
+    room(500) >= 40 && ['Threads', `https://www.threads.net/intent/post?text=${e(fit(room(500)) + ' ' + url)}`],
     ['Reddit', `https://www.reddit.com/submit?url=${e(url)}&title=${e(clip(short || text, 300))}`],
     ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${e(url)}`],
     ['WhatsApp', `https://wa.me/?text=${e(text + ' ' + url)}`],
     ['Email', `mailto:?subject=${e(title)}&body=${e(text + '\n\n' + url)}`],
-  ];
+  ].filter(Boolean);
 }
 const netLinksHTML = (s) => netLinks(s).map(([n, u]) => `<a class="sbtn" href="${esc(u)}"${n === 'Email' ? '' : ' target="_blank" rel="noopener"'} data-share="${n}">${n}</a>`).join('');
 const SHARE_ICON = '<path d="M8 10V2.5M5 5.2L8 2.2l3 3M4 7.5H3v6h10v-6h-1"/>';
@@ -2373,7 +2376,8 @@ function messageText(a) {
 }
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {
-    try { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } catch { return false; }
+    // Inside an open dialog the rest of the page is inert, so the helper box has to live in the dialog to be selected.
+    try { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; (document.querySelector('dialog[open]') || document.body).appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } catch { return false; }
   }
 }
 
@@ -2770,9 +2774,11 @@ document.addEventListener('click', async (e) => {
   }
   else if (act === 'open-share') openShare();
   else if (act === 'do-share') {
+    // The note belongs to this share only: by the time the phone answers, the sheet may hold a different one.
     const s = S.sheet;
-    try { await navigator.share({ title: s.title, text: s.text, url: s.url }); $('#sharestatus').textContent = 'Shared.'; }
-    catch (err) { if (err && err.name !== 'AbortError') $('#sharestatus').textContent = 'Sharing did not work here. Use a button above or Copy.'; }
+    const note = (t) => { if (S.sheet === s) $('#sharestatus').textContent = t; };
+    try { await navigator.share({ title: s.title, text: s.text, url: s.url }); note('Shared.'); }
+    catch (err) { if (err && err.name !== 'AbortError') note('Sharing did not work here. Use a button above or Copy.'); }
   }
   else if (act === 'do-copy') {
     const ok = await copyText(S.sheet.text + ' ' + S.sheet.url);
