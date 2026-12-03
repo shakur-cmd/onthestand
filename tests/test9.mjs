@@ -142,8 +142,19 @@ try {
     await p.waitForSelector('#tabbar .tab', T);
     const tabs = await p.locator('#tabbar .tab').allInnerTexts();
     check(tabs.join('|') === 'Map|Members|Issues|News|How', 'five tabs: ' + tabs.join(', '));
-    const bar = await p.locator('#tabbar').evaluate((e) => ({ pos: getComputedStyle(e).position, bottom: Math.round(innerHeight - e.getBoundingClientRect().bottom) }));
-    check(bar.pos === 'fixed' && bar.bottom === 0, 'phone: the bar sits at the bottom of the screen');
+    const bar = await p.locator('#tabbar').evaluate((e) => { const r = e.getBoundingClientRect(); return { pos: getComputedStyle(e).position, bottom: Math.round(innerHeight - r.bottom), left: Math.round(r.left), right: Math.round(innerWidth - r.right), radius: parseFloat(getComputedStyle(e).borderTopLeftRadius) }; });
+    check(bar.pos === 'fixed' && bar.bottom >= 8 && bar.bottom <= 24 && bar.left >= 8 && bar.right >= 8 && bar.radius >= 16, 'phone: the menu floats near the bottom, clear of the edges: ' + JSON.stringify(bar));
+    // It steps aside when you scroll down and comes back when you scroll up.
+    const barTop = () => p.locator('#tabbar').evaluate((e) => e.getBoundingClientRect().top);
+    await p.mouse.wheel(0, 700); await p.waitForTimeout(600);
+    check((await barTop()) >= 844, 'scrolling down moves the menu off screen (top ' + Math.round(await barTop()) + ')');
+    await p.mouse.wheel(0, -200); await p.waitForTimeout(600);
+    check((await barTop()) < 844, 'scrolling up brings it back (top ' + Math.round(await barTop()) + ')');
+    await p.mouse.wheel(0, 700); await p.waitForTimeout(600);
+    await p.evaluate(() => document.querySelector('#tabbar .tab').focus());
+    await p.waitForTimeout(600);
+    check((await barTop()) < 844, 'moving keyboard focus into the hidden menu brings it back');
+    await p.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); }); await p.waitForTimeout(300);
     check((await p.locator('#tabbar [aria-current="page"]').innerText()) === 'Map', 'Map marked on the home page');
     await p.click('#tabbar [data-p="members"]');
     await p.waitForSelector('h1:has-text("My members")', T);

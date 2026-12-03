@@ -121,7 +121,9 @@ try {
   await page.locator('.names li').first().waitFor();
   check((await page.locator('.names li').count()) > 50, 'all names list renders');
 
-  // Leader vote, secret ballot, from "In the news".
+  // Leader vote, secret ballot, from "In the news". The menu hides while reading down the page, so scroll up to it as a person would.
+  await page.mouse.wheel(0, -300);
+  await page.waitForTimeout(500);
   await page.click('[data-act="tab"][data-p="news"]');
   await page.click('.news button');
   await page.waitForSelector('.sidetally');

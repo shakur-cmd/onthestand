@@ -2347,6 +2347,7 @@ function tabNow(page) {
 }
 function chrome(page) {
   const cur = tabNow(page);
+  $('#tabbar').classList.remove('away');
   $('#tabbar').innerHTML = TABS.map(([p, label, icon]) => `<a class="tab" href="${hashFor({ p: p || null, i: null, t: null, mode: 'mine' })}" data-act="tab" data-p="${p}"${cur === p ? ' aria-current="page"' : ''}>${svg(icon, 22).replace('stroke-width="1.7"', 'stroke-width="1.5"')}<span>${label}</span></a>`).join('');
   const l = S.loc;
   $('#topact').innerHTML = l && STATES[l.s] ? `<button type="button" class="loc-chip" data-act="edit-where" aria-label="Where you live: ${esc(placeName(l.s, l.d))}. Change">${l.s}${repOf(l.s, l.d) && houseOf(l.s).length > 1 ? '-' + l.d : ''} <u>Change</u></button>` : '';
@@ -2746,3 +2747,15 @@ function prefetch(s) {
     $('#app').innerHTML = `<p>Could not load the data (${esc(e.message)}). Reload the page to try again.</p>`;
   }
 })();
+// On phones the floating menu steps aside while you read down the page and comes back as soon as you scroll up,
+// reach the end, or move focus into it.
+let lastY = scrollY;
+addEventListener('scroll', () => {
+  const bar = $('#tabbar');
+  const y = scrollY;
+  if (Math.abs(y - lastY) < 8) return;
+  const end = innerHeight + y >= document.documentElement.scrollHeight - 40;
+  bar.classList.toggle('away', y > lastY && y > 160 && !end && !bar.contains(document.activeElement));
+  lastY = y;
+}, { passive: true });
+document.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('#tabbar')) $('#tabbar').classList.remove('away'); });
