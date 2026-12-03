@@ -1,6 +1,6 @@
 import PostalMime, { addressParser } from "postal-mime";
 import { convert } from "html-to-text";
-import { emailAddress, MAX_FORWARD_TEXT, MAX_SUBJECT, officeDomain } from "../shared/mail";
+import { emailAddress, forwardedHeader, MAX_FORWARD_TEXT, MAX_FROM_NAME, MAX_SUBJECT, officeDomain, sha256 } from "../shared/mail";
 
 const recipient = "replies@onthestand.org";
 const maxBytes = 2 ** 20;
@@ -19,18 +19,17 @@ export async function parseForward(raw: Mail["raw"] | string, sender: string) {
   // The envelope is often a bounce or forwarding address; the From header is the person (and what DMARC checks).
   const from = emailAddress(sentBy?.address) ?? emailAddress(sender);
   if (!from) throw new Error("Invalid sender");
-  const body = (text?.trim() || convert(html ?? "", { wordwrap: false, selectors: [{ selector: "a", options: { ignoreHref: true } }] }))
-    .trim().slice(0, MAX_FORWARD_TEXT).replace(/[\uD800-\uDBFF]$/u, "");
+  const fullText = (text?.trim() || convert(html ?? "", { wordwrap: false, selectors: [{ selector: "a", options: { ignoreHref: true } }] })).trim();
+  const body = fullText.slice(0, MAX_FORWARD_TEXT).replace(/[\uD800-\uDBFF]$/u, "");
   if (!body) throw new Error("No email text");
 
-  // Use the first forward block, not a later sender quoted inside it. Apple Mail puts Subject before Date.
-  const header = /^(?:[ \t]*-+[ \t]*Forwarded message[ \t]*-+[ \t]*\n[ \t]*\n?)?[ \t]*From:[ \t]*([^\n]+)\n[ \t]*(?:Date|Sent|Subject):/im
-    .exec(body.replaceAll("\r\n", "\n"));
+  const header = forwardedHeader(body.replaceAll("\r\n", "\n"));
   const parsed = header ? addressParser(header[1]) : [];
   const officeFrom = parsed.length === 1 ? emailAddress(parsed[0].address) : undefined;
   return {
-    from, subject: subject.slice(0, MAX_SUBJECT).replace(/[\uD800-\uDBFF]$/u, ""), text: body,
-    officeFrom, officeVerified: officeDomain(officeFrom),
+    from, fromName: sentBy?.name?.replace(/[\x00-\x1f\x7f]/g, " ").trim().slice(0, MAX_FROM_NAME).replace(/[\uD800-\uDBFF]$/u, "") || undefined,
+    subject: subject.slice(0, MAX_SUBJECT).replace(/[\uD800-\uDBFF]$/u, ""), text: body,
+    officeFrom, officeVerified: officeDomain(officeFrom), originalSha256: await sha256(fullText),
   };
 }
 

@@ -2,7 +2,7 @@ import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { replyText, validPair } from "./reply";
-import { emailAddress, MAX_FORWARD_TEXT, MAX_SUBJECT, officeDomain } from "../../shared/mail";
+import { emailAddress, MAX_FORWARD_TEXT, MAX_FROM_NAME, MAX_SUBJECT, officeDomain } from "../../shared/mail";
 import roster from "../../site/data/members.json";
 
 const http = httpRouter();
@@ -90,17 +90,20 @@ http.route({ path: "/mail/forward", method: "POST", handler: httpAction(async (c
     if (body.length > 128_000) return fail(413);
     b = JSON.parse(body);
   } catch { return fail(400); }
-  if (!b || typeof b !== "object" || Object.keys(b).some(key => !["from", "subject", "text", "officeFrom", "officeVerified"].includes(key))) return fail(400);
+  if (!b || typeof b !== "object" || Object.keys(b).some(key => !["from", "fromName", "subject", "text", "officeFrom", "officeVerified", "originalSha256"].includes(key))) return fail(400);
   const from = emailAddress(b.from);
   const officeFrom = emailAddress(b.officeFrom);
   if (!from || (b.officeFrom !== undefined && !officeFrom) || b.officeVerified !== officeDomain(officeFrom) ||
+      (b.fromName !== undefined && (typeof b.fromName !== "string" || b.fromName.length > MAX_FROM_NAME || /[\x00-\x1f\x7f]/.test(b.fromName))) ||
+      (b.originalSha256 !== undefined && (typeof b.originalSha256 !== "string" || !/^[a-f0-9]{64}$/.test(b.originalSha256))) ||
       typeof b.subject !== "string" || b.subject.length > MAX_SUBJECT ||
       typeof b.text !== "string" || b.text.length > MAX_FORWARD_TEXT || !b.text.trim()) return fail(400);
 
   const digest = await crypto.subtle.sign("HMAC", key, encode.encode("mail:sender:" + from));
   const hash = [...new Uint8Array(digest)].map(n => n.toString(16).padStart(2, "0")).join("");
   const received = await ctx.runMutation(internal.forwards.receive, {
-    hash, from, subject: b.subject, text: b.text, officeFrom, officeVerified: b.officeVerified,
+    hash, from, fromName: b.fromName?.trim() || undefined, subject: b.subject, text: b.text,
+    officeFrom, officeVerified: b.officeVerified, originalSha256: b.originalSha256,
   });
   return fail(received ? 204 : 429);
 }) });

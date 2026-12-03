@@ -56,10 +56,12 @@ sh ~/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh
 
 ### Review a forward
 
-In the Convex dashboard, open **Data → forwards**. The queue keeps the delivered email's text (up to 20,000 characters), subject and sender details privately. Attachments are not stored. `officeVerified` only means the first recognized forwarded From address ends in `senate.gov` or `house.gov`, including subdomains. Forwarded headers can be edited, so the flag is a clue for review, not proof.
+In the Convex dashboard, open **Data → forwards** and look for rows marked `pending`. The queue keeps the delivered email's text (up to 20,000 characters), subject and sender details privately until review, with no automatic expiry. Attachments are not stored. `officeVerified` only means the first recognized forwarded From address ends in `senate.gov` or `house.gov`, including subdomains. Forwarded headers can be edited, so the flag is a clue for review, not proof.
 
-- Run internal mutation `forwards:approve` with `{ "id": "<forward ID>", "e": "<vote or issue key>", "m": "<Bioguide ID>", "text": "<office answer only>" }`. Check the sender and context. Remove the constituent's name, address, phone, email and any quoted message from the edited answer. Include none of the forwarded headers. The mutation publishes only the edited text and deletes the private forward in the same transaction.
-- Run `forwards:reject` with `{ "id": "<forward ID>" }` to delete it without publishing. An hourly job deletes pending forwards older than 30 days. Neither decision removes the separately stored newsletter opt-in.
+- Run internal mutation `forwards:approve` with `{ "id": "<forward ID>", "e": "<vote or issue key>", "m": "<Bioguide ID>", "text": "<office answer only>" }`. Check the sender and context. Remove the constituent's name, address, phone, email and any quoted message from the edited answer. Include none of the forwarded headers. The mutation publishes only the edited text and links to it from the private record.
+- Run internal mutation `forwards:reject` with `{ "id": "<forward ID>" }` to keep a private record without publishing. Either decision removes the forwarder's name and email fields and strips recognizable personal details, covering notes and quoted original messages from the review copy. The redaction is pattern-based and the record stays private. The separately stored newsletter opt-in is unchanged.
+
+The private record includes `originalSha256`, the SHA-256 of the full decoded, trimmed body text (plain text preferred, otherwise text converted from HTML), before the review copy is capped or redacted. For forwards already pending before this change, the digest can only be made from the text that was stored. A match confirms the text, not the authenticity of the email's headers.
 
 ### Import newsletter opt-ins
 
