@@ -1,0 +1,21 @@
+From: Constituent <header@example.net>
+To: replies@onthestand.org
+Subject: Fwd: Your note about rural clinics
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+---------- Forwarded message ---------
+From: Office Correspondence <casework@senate.gov.example.net>
+Date: Tue, 1 Dec 2026 at 14:30
+Subject: Your note about rural clinics
+To: Constituent <header@example.net>
+
+This is an outside organization quoting an office.
+
+---------- Forwarded message ---------
+From: Office Correspondence <casework@warren.senate.gov>
+Date: Mon, 30 Nov 2026 at 14:30
+Subject: Clinics
+To: Constituent <header@example.net>
+
+A quoted earlier email should not set the sender for the outer forward.

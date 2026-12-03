@@ -1,6 +1,8 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { internal } from "./_generated/api";
+import { replyText, validPair } from "./reply";
+import { emailAddress, MAX_FORWARD_TEXT, MAX_SUBJECT, officeDomain } from "../../shared/mail";
 import roster from "../../site/data/members.json";
 
 const http = httpRouter();
@@ -38,9 +40,7 @@ for (const kind of ["ask", "answer"] as const) {
         if (body.length > 16000) return fail(413);
         b = JSON.parse(body);
       } catch { return fail(400); }
-      if (!b || typeof b.e !== "string" || b.e.length > 120 ||
-          !/^(?:[sh][1-9]\d{0,2}-[1-9]\d{0,4}|[ix]:[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(b.e) ||
-          typeof b.m !== "string" || !/^[A-Z]\d{6}$/.test(b.m)) return fail(400);
+      if (!b || !validPair(b.e, b.m)) return fail(400);
       if (kind === "ask") {
         if (Object.keys(b).some(key => !["e", "m", "tone", "day", "state", "district"].includes(key)) ||
             !tones.has(b.tone) || !states.has(b.state) || typeof b.day !== "string" || !/^20\d{6}$/.test(b.day) ||
@@ -51,10 +51,10 @@ for (const kind of ["ask", "answer"] as const) {
         const ms = Date.parse(date);
         if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== date || ms > Date.now() + 86400000) return fail(400);
       } else {
+        const text = replyText(b.text);
         if (Object.keys(b).some(key => !["e", "m", "text", "link"].includes(key)) ||
-            typeof b.text !== "string" || !b.text.trim() || b.text.length > 2000 ||
-            (b.link !== undefined && !validLink(b.link))) return fail(400);
-        b.text = b.text.trim();
+            !text || (b.link !== undefined && !validLink(b.link))) return fail(400);
+        b.text = text;
       }
       // Use Convex's client metadata so caller-controlled forwarding headers cannot reset the limit.
       const { ip } = await ctx.meta.getRequestMetadata();
@@ -69,4 +69,39 @@ for (const kind of ["ask", "answer"] as const) {
     }) });
   }
 }
+
+http.route({ path: "/mail/forward", method: "POST", handler: httpAction(async (ctx, req) => {
+  const fail = (status: number) => new Response(null, { status });
+  const secret = process.env.MAIL_SECRET;
+  if (!secret) return fail(503);
+  const token = req.headers.get("authorization")?.match(/^Bearer (\S{1,512})$/i)?.[1];
+  if (!token) return fail(401);
+  const encode = new TextEncoder();
+  const hmac = { name: "HMAC", hash: "SHA-256" };
+  const key = await crypto.subtle.importKey("raw", encode.encode(secret), hmac, false, ["sign", "verify"]);
+  // Native verification compares fixed-size tags without a content-dependent early exit.
+  const tag = await crypto.subtle.sign("HMAC", key, encode.encode("mail:bearer:" + secret));
+  if (!await crypto.subtle.verify("HMAC", key, tag, encode.encode("mail:bearer:" + token))) return fail(401);
+
+  if (req.headers.get("content-type")?.split(";")[0] !== "application/json") return fail(415);
+  let b;
+  try {
+    const body = await req.text();
+    if (body.length > 128_000) return fail(413);
+    b = JSON.parse(body);
+  } catch { return fail(400); }
+  if (!b || typeof b !== "object" || Object.keys(b).some(key => !["from", "subject", "text", "officeFrom", "officeVerified"].includes(key))) return fail(400);
+  const from = emailAddress(b.from);
+  const officeFrom = emailAddress(b.officeFrom);
+  if (!from || (b.officeFrom !== undefined && !officeFrom) || b.officeVerified !== officeDomain(officeFrom) ||
+      typeof b.subject !== "string" || b.subject.length > MAX_SUBJECT ||
+      typeof b.text !== "string" || b.text.length > MAX_FORWARD_TEXT || !b.text.trim()) return fail(400);
+
+  const digest = await crypto.subtle.sign("HMAC", key, encode.encode("mail:sender:" + from));
+  const hash = [...new Uint8Array(digest)].map(n => n.toString(16).padStart(2, "0")).join("");
+  const received = await ctx.runMutation(internal.forwards.receive, {
+    hash, from, subject: b.subject, text: b.text, officeFrom, officeVerified: b.officeVerified,
+  });
+  return fail(received ? 204 : 429);
+}) });
 export default http;

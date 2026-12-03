@@ -42,6 +42,7 @@ function startTally() {
       <div class="tally-consent">${a.tone === 'agree' ? '' : counted[k] ? '<p class="t14">Counted.</p>' : `<button type="button" class="link tally-count">Add me to the public count</button>
         <p class="t14">Sends the vote or issue, member, question type, date and your state${member.chamber === 'house' ? ' and House district' : ''}. Never your words.</p>`}</div>
       ${pending.has(k) ? '<p class="t14">Your reply is waiting for review.</p>' : `<details class="tally-answer"><summary>Did they answer you? Share it</summary>
+        <p class="t14">Got it by email? Forward it to <a href="mailto:replies@onthestand.org">replies@onthestand.org</a>. Forwarding adds you to the On the Stand newsletter (unsubscribe anytime). Only the office's answer is published.</p>
         <form class="stack"><label>Their reply<textarea name="text" maxlength="2000" required></textarea></label>
           <label>Link (optional)<input name="link" type="url" maxlength="2000"></label>
           <p class="t14">Share only the reply and any public link. Leave out names and private details. We review it before publishing.</p>

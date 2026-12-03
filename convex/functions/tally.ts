@@ -2,6 +2,7 @@ import { internalMutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { ask, pair } from "./schema";
 import { internal } from "./_generated/api";
+import { utcDay } from "./reply";
 
 const retention = 2 * 86400000;
 
@@ -23,7 +24,7 @@ export const record = internalMutation({
   },
   handler: async (ctx, { hash, entry }) => {
     const { kind, e, m } = entry;
-    const day = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+    const day = utcDay();
     const daily = await ctx.db.query("limits").withIndex("daily", q => q.eq("hash", hash).eq("kind", kind).eq("day", day)).take(kind === "ask" ? 30 : 5);
     if (kind === "ask") {
       const counter = await ctx.db.query("counters").withIndex("pair", q => q.eq("e", e).eq("m", m)).unique();

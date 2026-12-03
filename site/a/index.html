@@ -54,7 +54,7 @@ try { var th = localStorage.getItem('wts-a-theme'); if (th === 'dark' || th === 
 <footer class="foot">
   <p class="end">End of ballot</p>
   <div class="footcols">
-    <div><p>Every vote here comes from the public record. Your takes and messages stay on this device. The public count is optional.</p>
+    <div><p>Every vote here comes from the public record. Your takes and draft messages stay on this device. The public count is optional.</p>
       <p><a href="#p=how" data-act="how">How this works</a></p>
       <p><a href="https://onthestand.substack.com">Get the newsletter on Substack</a></p></div>
     <div><p id="dataline">Loading the dates of the newest votes.</p>
@@ -77,6 +77,8 @@ try { var th = localStorage.getItem('wts-a-theme'); if (th === 'dark' || th === 
   <p>Senators get your message through their official contact form; House members by phone or their own site. You send it yourself, so the office can see it comes from a constituent. Offices often take months to reply, if they do. "I sent it" is saved only on this device.</p>
   <p>Once you have asked, you can share that you did. The link opens the same vote or issue for whoever gets it, with your question as you sent it but never your own words, so they can ask their own members the same. It says you asked, not that the office answered. After you mark an ask sent, you can add it to the public count. That sends the question record, member, question type, date and state (and House district for House asks), never your message. The count reflects what people say they sent, not what offices confirm they received.</p>
   <p>If you get a reply, you can submit the reply and an optional public link for review. Only approved replies appear. No reply shown does not mean the member did not answer.</p>
+  <p>Got it by email? Forward it to <a href="mailto:replies@onthestand.org">replies@onthestand.org</a>. Forwarding adds you to the On the Stand newsletter (unsubscribe anytime). Only the office's answer is published.</p>
+  <p>We keep the forwarded email text and sender details private while we review it. We never publish your name, address, phone number, email, or quoted message. We delete the private copy after approval or rejection, or once it has been pending for 30 days. We keep your email separately to add you to the newsletter on Substack.</p>
   <h2 class="t20">Sharing</h2>
   <p>Every vote has a Share button. It sends the vote, how the members on screen voted and the result, with a link that opens that vote. Your phone's share sheet opens where there is one; elsewhere the text is copied for you to paste.</p>
   <h2 class="t20">Share cards</h2>
@@ -86,7 +88,7 @@ try { var th = localStorage.getItem('wts-a-theme'); if (th === 'dark' || th === 
   <p>The Searches map shows Google Trends interest in a fixed list of topics, state by state. It measures search interest from Google's estimates, not search counts, votes, opinions or polls. When the top two topics are within 5% of each other, the state shows as a tie. Stands out shows, for each state, the topic that takes a bigger share of that state's search interest, among these topics, than it does nationally. Where several do, it is the one whose share is the largest multiple of its national share. If the top two are within 5%, no single topic stands out. States with too little data show as not enough data.</p>
   <!-- /searches -->
   <h2 class="t20">Where you live</h2>
-  <p>ZIP codes are matched to House districts with Census ZIP areas, which are close to but not exactly postal ZIP codes. When a ZIP spans more than one district, you pick yours. Your ZIP, takes and message stay on this device. Your state and House district are sent only if you add an ask to the public count.</p>
+  <p>ZIP codes are matched to House districts with Census ZIP areas, which are close to but not exactly postal ZIP codes. When a ZIP spans more than one district, you pick yours. Your ZIP, takes and draft messages stay on this device. Adding an ask to the public count sends your state and, for a House ask, your district.</p>
   <p class="t14">Sources: <a href="https://voteview.com/data">Voteview</a>, <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119">govinfo</a> (policy areas and CRS summaries), <a href="https://github.com/unitedstates/congress-legislators">congress-legislators</a> (members, phones and contact forms), the Census Bureau (ZIP areas) and Google Trends (searches). State shapes: us-atlas (Census Bureau boundaries). Fonts: Archivo and Libre Caslon Text, under the SIL Open Font License.</p>
 </template>
 

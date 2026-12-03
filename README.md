@@ -34,3 +34,39 @@ The statement checker verifies member, vote, and issue references. It also check
 ## Deploy
 
 `sh ~/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh site where-they-stand-f6dbe6` (Cloudflare Pages, public since 2026-12-03). Live: https://onthestand.org/a/ (www and where-they-stand-f6dbe6.pages.dev serve the same site; the canonical link points at onthestand.org). The early drafts in b/, c/ and d1-d3/ stay noindex. Newsletter: https://onthestand.substack.com
+
+## Forwarded office replies
+
+Deploy the backend and mail handler before publishing the Pages copy. From the repo root, with the existing Convex project selected and Wrangler authenticated:
+
+```sh
+(cd convex && bun install --frozen-lockfile && bunx --no-install convex deploy)
+(cd convex && bunx --no-install convex env set --prod MAIL_SECRET)
+(cd mail-worker && bun install --frozen-lockfile && bunx wrangler deploy)
+(cd mail-worker && bunx wrangler secret put MAIL_SECRET)
+```
+
+Use the same random 64-character hex value at both secret prompts (generate one with `openssl rand -hex 32`). Leave the existing Convex `TALLY_IP_SALT` in place. The Worker's `CONVEX_SITE_URL` var in `mail-worker/wrangler.toml` is set to the production tally's `.convex.site` URL, not `.convex.cloud`. Change it before deploying to another environment.
+
+In the Cloudflare zone for `onthestand.org`, enable Email Routing if it is not already enabled. Check existing MX records before doing so, because enabling routing can affect any existing mail service for the domain. Add a named address rule for `replies@onthestand.org` with action **Send to a Worker** and destination **onthestand-mail**. Test a synthetic inline forward through that rule, confirm it arrived privately in Convex, and reject it. Then publish the site:
+
+```sh
+sh ~/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh site where-they-stand-f6dbe6
+```
+
+### Review a forward
+
+In the Convex dashboard, open **Data → forwards**. The queue keeps the delivered email's text (up to 20,000 characters), subject and sender details privately. Attachments are not stored. `officeVerified` only means the first recognized forwarded From address ends in `senate.gov` or `house.gov`, including subdomains. Forwarded headers can be edited, so the flag is a clue for review, not proof.
+
+- Run internal mutation `forwards:approve` with `{ "id": "<forward ID>", "e": "<vote or issue key>", "m": "<Bioguide ID>", "text": "<office answer only>" }`. Check the sender and context. Remove the constituent's name, address, phone, email and any quoted message from the edited answer. Include none of the forwarded headers. The mutation publishes only the edited text and deletes the private forward in the same transaction.
+- Run `forwards:reject` with `{ "id": "<forward ID>" }` to delete it without publishing. An hourly job deletes pending forwards older than 30 days. Neither decision removes the separately stored newsletter opt-in.
+
+### Import newsletter opt-ins
+
+Using the authenticated Convex CLI for the project, run from the repo root:
+
+```sh
+(umask 077; bun scripts/newsletter-export.ts --prod > /path/to/private/onthestand-newsletter.csv)
+```
+
+In an environment with `CONVEX_DEPLOY_KEY` holding a production deployment key, omit `--prod` and the CLI will use the key's deployment. The CSV contains only not-yet-exported addresses. Keep it private and outside the repo. Upload it in [Substack's Add subscribers flow](https://support.substack.com/hc/en-us/articles/360037829931-How-do-I-import-my-mailing-list-from-another-platform-such-as-Mailchimp-Ghost-or-Beehiiv). Once the import is confirmed, run internal mutation `newsletter:markExported` with `{ "emails": ["<successfully imported or already subscribed address>"] }`, up to 500 per call. Failed imports remain eligible for the next export. Later forwards from an exported address do not put it back in the import queue.

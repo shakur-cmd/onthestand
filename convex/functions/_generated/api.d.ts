@@ -9,7 +9,10 @@
  */
 
 import type * as crons from "../crons.js";
+import type * as forwards from "../forwards.js";
 import type * as http from "../http.js";
+import type * as newsletter from "../newsletter.js";
+import type * as reply from "../reply.js";
 import type * as tally from "../tally.js";
 
 import type {
@@ -20,7 +23,10 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   crons: typeof crons;
+  forwards: typeof forwards;
   http: typeof http;
+  newsletter: typeof newsletter;
+  reply: typeof reply;
   tally: typeof tally;
 }>;
 
