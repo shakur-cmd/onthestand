@@ -97,22 +97,13 @@ main > * + *, .issec > * + *, .mapsec > * + *, .preview > * + *, .how > * + *, .
 .crumb .link { font-size: 14px; }
 .crumb .names { display: inline-block; margin-left: 10px; }
 
-/* the menu: a bar at the bottom on phones, links in the header on wider screens */
-.tabbar { display: grid; grid-template-columns: repeat(5, 1fr); }
-.tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; font-size: 12.5px; font-weight: 600; color: var(--muted); text-decoration: none; }
-.tab[aria-current="page"] { color: var(--ink); font-weight: 800; }
-.tab::after { content: ""; position: absolute; left: 10px; right: 10px; top: 0; height: 4px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform .16s ease-out; }
-.tab:hover::after, .tab:focus-visible::after, .tab[aria-current="page"]::after { transform: scaleX(1); }
-.tab:hover { color: var(--ink); }
-.tab[aria-current="page"]:hover::after { transform: scaleX(1) scaleY(2); }
-@media (max-width: 899px) {
-  .tabbar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10; gap: 2px; padding: 5px; border-radius: 28px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 12px 32px -10px var(--shadow), 0 2px 8px -3px var(--shadow); transition: transform .32s cubic-bezier(.2, .8, .2, 1), opacity .2s ease-out; --ink: var(--tabink); --rule: var(--tabink); --mark: var(--tabink); --muted: var(--tabmuted); --focus: var(--tabink); }
-  .tabbar.away { transform: translateY(calc(100% + 28px)); opacity: 0; }
-  .tab { min-height: 52px; border-radius: 23px; transition: background-color .2s ease-out, color .2s ease-out; }
-  .tab::after { display: none; }
-  .tab[aria-current="page"] { background: color-mix(in srgb, var(--tabink) 14%, transparent); }
-  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-}
+/* the menu: a frosted pill floating at the bottom of the screen, full width on phones and centered on wider screens */
+.tabbar { position: fixed; z-index: 10; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 5px; border-radius: 28px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 12px 32px -10px var(--shadow), 0 2px 8px -3px var(--shadow); transition: transform .32s cubic-bezier(.2, .8, .2, 1), opacity .2s ease-out; --ink: var(--tabink); --rule: var(--tabink); --mark: var(--tabink); --muted: var(--tabmuted); --focus: var(--tabink); }
+.tabbar.away { transform: translateY(calc(100% + 28px)); opacity: 0; }
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border-radius: 23px; font-size: 12.5px; font-weight: 600; color: var(--muted); text-decoration: none; transition: background-color .2s ease-out, color .2s ease-out; }
+.tab:hover { color: var(--ink); background: color-mix(in srgb, var(--tabink) 7%, transparent); }
+.tab[aria-current="page"] { color: var(--ink); font-weight: 800; background: color-mix(in srgb, var(--tabink) 14%, transparent); }
+body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 :root { --tabink: #22112E; --tabmuted: #5E5068; --sun: none; --moon: block; --shadow: rgba(34, 17, 46, .28); }
 .loc-chip { font: 700 15px/1 var(--fb); color: var(--onfield); background: none; border: 0; padding: 0 0 0 4px; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
 .loc-chip u { font-weight: 400; text-underline-offset: 3px; }
@@ -480,11 +471,10 @@ dialog.sheet::backdrop { background: rgba(34, 17, 46, .6); }
   .top::after { background-position: max(var(--pad), calc((100vw - 1240px) / 2 + var(--pad))) 0; }
   .mark { font-size: 30px; }
   .mark::before { width: 32px; height: 19px; }
-  .tabbar { display: flex; gap: 6px; margin-left: auto; }
-  .tab { flex-direction: row; gap: 7px; font-size: 16px; padding: 0 12px; min-height: 44px; color: var(--fieldmuted); }
+  .tabbar { display: flex; left: 50%; right: auto; bottom: 20px; transform: translateX(-50%); padding: 6px; border-radius: 32px; }
+  .tabbar.away { transform: translate(-50%, calc(100% + 36px)); }
+  .tab { flex-direction: row; gap: 8px; font-size: 15.5px; padding: 0 18px; min-height: 46px; }
   .tab svg { width: 18px; height: 18px; }
-  .tab[aria-current="page"], .tab:hover { color: var(--onfield); }
-  .tab::after { top: auto; bottom: 0; height: 3px; }
   main { max-width: 1240px; }
   .foot { padding: 64px max(var(--pad), calc((100vw - 1240px) / 2 + var(--pad))) 72px; }
   .foot::before { background-position: max(var(--pad), calc((100vw - 1240px) / 2 + var(--pad))) 0; }
@@ -597,7 +587,7 @@ dialog.sheet::backdrop { background: rgba(34, 17, 46, .6); }
   .recnums b { font-size: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tabbar, .tab, .btn, .sbtn, .link, main a, .foot a, .tab::after, .tile, .rows button::after, .rows button > span:first-child, .mark, .mark::before, .take .btn::before, .qbtn::before, details > summary, .loc-chip u { transition: none; }
+  .tabbar, .tab, .btn, .sbtn, .link, main a, .foot a, .tile, .rows button::after, .rows button > span:first-child, .mark, .mark::before, .take .btn::before, .qbtn::before, details > summary, .loc-chip u { transition: none; }
   .rows button:hover::after, .mark:hover::before { transform: none; }
   .st, .tile.lbl, .tile.so::before, .pick::after { transition: none; }
 }
