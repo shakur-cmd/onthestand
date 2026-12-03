@@ -157,6 +157,55 @@ await run('tab order and targets', async () => {
   await c.close();
 });
 
+// Review round: an old "confirm" link is not requoted as a different question, Close keeps focus on screen,
+// the all-senators view says link, and a thank-you can still share a reply.
+await run('review fixes', async () => {
+  const { c, p } = await context();
+  const ev = 'x:senate-democratic-leader-election-secret-ballot';
+  await p.goto(BASE + '#s=MA&i=' + LEADER + '&t=' + encodeURIComponent(ev + '~M000133~qc20261201'));
+  await p.waitForSelector('.sidetally', T);
+  check((await p.locator('aside.shared').count()) === 0, 'a confirm link for a senator now asked why is dropped, not requoted');
+  await p.goto('about:blank');
+  await p.goto(BASE + '#s=MA&i=' + LEADER + '&t=' + encodeURIComponent(ev + '~M000133~qh20261202'));
+  await p.waitForSelector('aside.shared', T);
+  check(/Why did you choose Van Hollen\?/.test(await p.locator('aside.shared').innerText()), 'the why link quotes the why question');
+  await p.locator('[data-act="mode"][data-m="all"]').first().click();
+  await p.waitForSelector('[data-act="mode"][data-m="mine"]', T);
+  check(/members in this link/.test(await p.locator('[data-act="mode"][data-m="mine"]').first().innerText()), 'the all-senators view says link too');
+  await c.close();
+});
+await run('close keeps focus on screen', async () => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 600 } });
+  await c.route('https://cdn.jsdelivr.net/**', (r) => r.abort('aborted'));
+  await c.addInitScript(() => { try { localStorage.setItem('wts-a-loc', JSON.stringify({ s: 'MA', d: 7 })); } catch { /* fine */ } });
+  const p = await c.newPage();
+  await p.goto(BASE + '#s=MA&d=7&i=' + LEADER);
+  await p.waitForSelector('#evmine', T);
+  await p.locator('.evmine .pcard', { hasText: 'Markey' }).locator('[data-act="ask"]').click();
+  await p.waitForSelector('#askpanel', T);
+  await p.locator('#askpanel [data-act="close-ask"]').click();
+  await p.waitForTimeout(400);
+  const r = await p.evaluate(() => { const b = document.activeElement.getBoundingClientRect(); return [b.top, b.bottom, innerHeight, document.activeElement.dataset.act]; });
+  check(r[3] === 'ask' && r[0] >= 0 && r[1] <= r[2], 'after Close the focused ask button is on screen: ' + JSON.stringify(r));
+  await c.close();
+});
+await run('thank-you keeps reply sharing', async () => {
+  const { c, p } = await context({ loc: { s: 'MA', d: 7 } });
+  await c.unroute('https://cdn.jsdelivr.net/**');
+  await p.route('**/a/tally.js', async (route) => { const real = await route.fetch(); await route.fulfill({ response: real, body: (await real.text()).replace(/^\s*script\.integrity = .*$/m, '') }); });
+  await p.route('https://cdn.jsdelivr.net/**', (route) => route.fulfill({ contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' }, body: 'window.convex = { ConvexClient: class { onUpdate(n, a, cb) { cb({ n: 0, answers: [] }); return () => {}; } } };' }));
+  await p.goto(BASE + '#s=MA&d=7&i=Health');
+  await p.waitForSelector('article.bill', T);
+  const row = p.locator('.vote-row:has(.take [data-tone="agree"])').first();
+  await row.locator('.take [data-tone="agree"]').click();
+  await p.waitForSelector('#askpanel', T);
+  await p.fill('#own', 'I live in Chelsea and my family depends on this coverage every single month.');
+  await p.locator('#askpanel [data-act="sent"]').click();
+  await p.waitForSelector('.askedrow', T);
+  await p.locator('.askedrow').getByText('Did they answer you? Share it').waitFor({ timeout: 8000 });
+  check((await p.locator('.askedrow .tally-count').count()) === 0, 'a thank-you is not offered for the asked count but can still share a reply');
+  await c.close();
+});
 check(errors.length === 0, 'no page errors: ' + JSON.stringify(errors.slice(0, 3)));
 await browser.close();
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');

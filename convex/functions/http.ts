@@ -8,7 +8,7 @@ const districts = new Map(roster.map(member => [member.id, member.chamber === "h
 // A count is only for a voter's own member, so the state sent has to be that member's state.
 const homeState = new Map(roster.map(member => [member.id, member.state]));
 const states = new Set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY AS GU MP PR VI".split(" "));
-const tones = new Set(["agree", "disagree", "missed", "why", "ballot", "confirm", "abstain", "stand"]);
+const tones = new Set(["agree", "disagree", "missed", "why", "ballot", "confirm", "chose", "abstain", "stand"]);
 
 function validLink(link: unknown): link is string {
   if (typeof link !== "string" || link.length > 2000) return false;

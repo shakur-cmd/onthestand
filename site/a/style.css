@@ -107,7 +107,7 @@ main > * + *, .issec > * + *, .mapsec > * + *, .preview > * + *, .how > * + *, .
 .tab[aria-current="page"] { color: var(--ink); font-weight: 800; background: color-mix(in srgb, var(--tabink) 14%, transparent); }
 body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 /* Anything the keyboard or a jump brings into view stops above the floating menu, never under it. */
-html { scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+html { scroll-padding-top: 16px; scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 :root { --tabink: #22112E; --tabmuted: #5E5068; --sun: none; --moon: block; --shadow: rgba(34, 17, 46, .28); }
 .loc-chip { font: 700 15px/1 var(--fb); color: var(--onfield); background: none; border: 0; padding: 0 0 0 4px; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
 .loc-chip u { font-weight: 400; text-underline-offset: 3px; }

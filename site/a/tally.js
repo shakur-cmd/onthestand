@@ -39,7 +39,7 @@ function startTally() {
     const payload = { e, m, tone: a.tone, day: a.date.replaceAll('-', ''), state: member.state,
       ...(member.chamber === 'house' ? { district: member.district } : {}) };
     controls.innerHTML = `
-      <div class="tally-consent">${counted[k] ? '<p class="t14">Counted.</p>' : `<button type="button" class="link tally-count">Add me to the public count</button>
+      <div class="tally-consent">${a.tone === 'agree' ? '' : counted[k] ? '<p class="t14">Counted.</p>' : `<button type="button" class="link tally-count">Add me to the public count</button>
         <p class="t14">Sends the vote or issue, member, question type, date and your state${member.chamber === 'house' ? ' and House district' : ''}. Never your words.</p>`}</div>
       ${pending.has(k) ? '<p class="t14">Your reply is waiting for review.</p>' : `<details class="tally-answer"><summary>Did they answer you? Share it</summary>
         <form class="stack"><label>Their reply<textarea name="text" maxlength="2000" required></textarea></label>

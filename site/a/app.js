@@ -522,7 +522,7 @@ function askedLine(k, m) {
   if (!a) return '';
   // Only what the person told us they did. Whether the office answered is not known here, so it is never claimed.
   return `<div class="askedrow"><p class="asked">${a.tone === 'agree' ? 'You thanked' : 'You asked'} ${esc(fullName(m))} on ${esc(fmtDate(a.date))}. Saved on this device.</p>
-    <button type="button" class="link" data-act="share-asked" data-k="${esc(k)}">${svg(SHARE_ICON, 15)}${a.tone === 'agree' ? 'Share that you thanked them' : 'Share that you asked'}</button>${tallySlot(k.split('~')[0], m, a.tone !== 'agree')}</div>`;
+    <button type="button" class="link" data-act="share-asked" data-k="${esc(k)}">${svg(SHARE_ICON, 15)}${a.tone === 'agree' ? 'Share that you thanked them' : 'Share that you asked'}</button>${tallySlot(k.split('~')[0], m, true)}</div>`;
 }
 // The ask button, the open message, or the line saying you already asked: one place decides which.
 function askAction(e, m, tone, label, cls = 'btn') {
@@ -561,9 +561,9 @@ function phraseFor(v, article) {
 // One sentence and one link per vote (or per statement).
 // A shared ask is "q", the kind of question, and the date asked: "qw20261202". Only the question we wrote goes in the
 // link, rebuilt here from the public record, never the asker's own words.
-const TONE_CODE = { agree: 'a', disagree: 'd', missed: 'm', why: 'w', ballot: 'b', confirm: 'c', abstain: 'n', stand: 's' };
+const TONE_CODE = { agree: 'a', disagree: 'd', missed: 'm', why: 'w', ballot: 'b', confirm: 'c', chose: 'h', abstain: 'n', stand: 's' };
 const CODE_TONE = Object.fromEntries(Object.entries(TONE_CODE).map(([t, c]) => [c, t]));
-const Q_RE = /^q[admwbcns]\d{8}$/;
+const Q_RE = /^q[admwbchns]\d{8}$/;
 const isVoteId = (id) => /^[sh]\d/.test(id);
 const issueBySlug = (sl) => (S.issues.find((x) => slug(x.name) === sl) || {}).name || null;
 // Could this question have been asked of this member? Anything else in a link is dropped.
@@ -1379,7 +1379,7 @@ function renderIssue(issue, chambers) {
     ${mode === 'mine' ? standHTML(issue, mine) : ''}
     <p class="after rule">${mode === 'mine'
       ? `<button type="button" class="link" data-act="mode" data-m="all">See how everyone voted on ${esc(alias(issue))}</button>`
-      : (S.view.s ? `<button type="button" class="link" data-act="mode" data-m="mine">Back to ${shared ? 'the members in this take' : 'your members'}</button>` : `<button type="button" class="link" data-act="edit-where">See your own members</button>`)}</p>`;
+      : (S.view.s ? `<button type="button" class="link" data-act="mode" data-m="mine">Back to ${shared ? 'the members in this link' : 'your members'}</button>` : `<button type="button" class="link" data-act="edit-where">See your own members</button>`)}</p>`;
 }
 
 // An issue in everyday words, inside a sentence: "where do you stand on budget, taxes and spending?"
@@ -1409,7 +1409,7 @@ function betweenHTML(list, mine) {
   const topics = new Set(list.map((st) => st.event.title));
   const oneTopic = topics.size === 1 ? [...topics][0] : '';
   const cards = (l, own) => byPerson(l).map((g) => stmtCard(g, { react: own, topic: !oneTopic })).join('');
-  const whose = viewingShared() ? 'the members in this take' : 'your members';
+  const whose = viewingShared() ? 'the members in this link' : 'your members';
   return `<details class="fold between" data-key="between"><summary>Said between votes (${list.length})</summary>
     <p class="t14 intro">What members said about this issue outside a roll call${oneTopic ? `, all on ${esc(oneTopic)}` : ''}. ${ofMine.length ? `From ${whose} first, newest first.` : `None from ${whose} yet.`}</p>
     ${cards(ofMine, true)}
@@ -1795,7 +1795,7 @@ function personCard(p, opts = {}) {
   const tone = opts.mine && who.m && eventAskTone(opts.ev, who.m);
   if (tone && canAsk(who.m.id)) {
     const short = shortName(who.m);
-    ask = askAction(opts.ev.key, who.m, tone, { ballot: `Ask ${short} about this vote`, confirm: onRecord(p) ? `Ask ${short} why` : `Ask ${short} to confirm the vote`, abstain: `Ask ${short} about abstaining`, stand: `Ask ${short} where they stand` }[tone], tone === 'stand' ? 'btn' : 'btn fill');
+    ask = askAction(opts.ev.key, who.m, tone, { ballot: `Ask ${short} about this vote`, chose: `Ask ${short} why`, confirm: `Ask ${short} to confirm the vote`, abstain: `Ask ${short} about abstaining`, stand: `Ask ${short} where they stand` }[tone], tone === 'stand' ? 'btn' : 'btn fill');
   }
   const react = opts.mine && who.m && p.list.length ? stmtReact(p.list[0], who.m) : '';
   // The action sits under the name so it stays on the first screen; what they said follows.
@@ -1805,7 +1805,8 @@ function personCard(p, opts = {}) {
 // Candidates and people a source says did not take part are not asked.
 function eventTone(p, m) {
   if (p.cat === 'abstained') return 'abstain';
-  if (p.backed && p.cat === p.backed) return 'confirm';
+  // Someone who said after the vote whom they supported is asked why; anyone else reported on a side, to confirm it.
+  if (p.backed && p.cat === p.backed) return onRecord(p) ? 'chose' : 'confirm';
   return p.cat === 'notpart' ? null : 'ballot';
 }
 // The one rule for which question a member can be asked about an event, for the buttons and for shared links alike.
@@ -1860,7 +1861,7 @@ function renderEvent(ev) {
     : p.list.some((st) => st.state === S.view.s))) : [];
   const incomingHTML = incoming.length ? `<p class="subh">Incoming senator-elect for ${esc(STATES[S.view.s])}</p>${incoming.map(mineCard).join('')}` : '';
 
-  const shownAbove = (p) => { const w = personName(p); return `<div class="evm above"><p class="who">${esc(w.name)} <span class="t14">${esc(w.tag)}</span></p><p class="t14">Shown above, with ${viewingShared() ? 'the members in this take' : 'your members'}.</p></div>`; };
+  const shownAbove = (p) => { const w = personName(p); return `<div class="evm above"><p class="who">${esc(w.name)} <span class="t14">${esc(w.tag)}</span></p><p class="t14">Shown above, with ${viewingShared() ? 'the members in this link' : 'your members'}.</p></div>`; };
   let all = '';
   if (mode === 'all') {
     all = CATS.map(([k, label]) => {
@@ -1885,7 +1886,7 @@ function renderEvent(ev) {
     </div>
     ${mine.length ? `<p class="subh">${viewingShared() ? sharedWord() : 'Your members'}</p>${askGate(mine)}<div class="evmine" id="evmine" tabindex="-1">${mineHTML}${incomingHTML}</div>` : ''}
     ${sideTally(ev, people)}
-    <p class="after rule">${mode === 'mine' ? '<button type="button" class="link" data-act="mode" data-m="all">See every senator in the caucus, with sources</button>' : `<button type="button" class="link" data-act="mode" data-m="mine">Back to ${viewingShared() ? 'the members in this take' : 'your members'}</button>`}</p>
+    <p class="after rule">${mode === 'mine' ? '<button type="button" class="link" data-act="mode" data-m="all">See every senator in the caucus, with sources</button>' : `<button type="button" class="link" data-act="mode" data-m="mine">Back to ${viewingShared() ? 'the members in this link' : 'your members'}</button>`}</p>
     ${all}`;
 }
 
@@ -1996,8 +1997,8 @@ function openerFor(a, tone = a.tone) {
     const by = st && reportedBy(st);
     const secret = `The vote on ${when} was a secret ballot, so there is no official record of how you voted.`;
     if (tone === 'abstain') return `${by ? by + ' that you' : 'You'} abstained in the vote ${race} on ${when}. Why did you abstain? Please explain it on the record.`;
+    if (tone === 'chose') return `${by} that after the vote on ${when}, you said you supported ${p.backed} ${race}. Thank you for saying where you stood. Why did you choose ${p.backed}?`;
     if (tone === 'confirm') {
-      if (onRecord(p)) return `${by} that after the vote on ${when}, you said you supported ${p.backed} ${race}. Thank you for saying where you stood. Why did you choose ${p.backed}?`;
       if (p.backed === 'Neither') return `${by} that you backed neither candidate ${race}. ${secret} How did you vote, and why?`;
       return `${by} that you backed ${p.backed} ${race}. ${secret} Did you vote for ${p.backed}? Please confirm it on the record.`;
     }
@@ -2024,7 +2025,7 @@ function openerFor(a, tone = a.tone) {
 const onRecord = (p) => p.backed && p.backed !== 'Neither' && p.list.some((st) => st.backed === p.backed && st.timing === 'after');
 function citedStatement(p, tone) {
   const l = p.list;
-  if (tone === 'confirm' && onRecord(p)) return l.find((st) => st.backed === p.backed && st.timing === 'after');
+  if (tone === 'chose') return l.find((st) => st.backed === p.backed && st.timing === 'after');
   if (tone === 'abstain') return l.find((st) => st.type === 'abstained');
   if (tone === 'confirm') return l.find((st) => st.backed === p.backed);
   if (p.cat === 'declined') return l.find((st) => st.type === 'declined' && (st.timing === 'after' || st.timing === 'day-of'));
@@ -2048,6 +2049,7 @@ const STARTERS = {
   missed: ['This vote mattered to me because', 'I want to know you will be there next time because'],
   ballot: ['Who leads Senate Democrats matters to me because', 'I am asking because'],
   confirm: ['Who leads Senate Democrats matters to me because', 'I am asking because'],
+  chose: ['Who leads Senate Democrats matters to me because', 'I am asking because'],
   abstain: ['Who leads Senate Democrats matters to me because', 'I am asking because'],
   stand: ['This issue affects me because', 'What I hope you will do is'],
 };
@@ -2128,7 +2130,7 @@ function closeAsk() {
   const { e, m } = S.ask;
   S.ask = null;
   const sel = `[data-e="${CSS.escape(e)}"][data-m="${CSS.escape(m)}"]`;
-  redraw().then(() => { const b = $(`[data-act="take"][aria-pressed="true"]${sel}`) || $(`[data-act="ask"]${sel}`) || $(`[data-act="take"]${sel}`); if (b) b.focus({ preventScroll: true }); });
+  redraw().then(() => { const b = $(`[data-act="take"][aria-pressed="true"]${sel}`) || $(`[data-act="ask"]${sel}`) || $(`[data-act="take"]${sel}`); if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'center' }); } });
 }
 function openAsk(e, m, tone) {
   const take = tone === 'agree' || tone === 'disagree';
