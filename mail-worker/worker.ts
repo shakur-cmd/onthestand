@@ -51,7 +51,7 @@ export default {
         method: "POST",
         headers: { Authorization: "Bearer " + env.MAIL_SECRET, "Content-Type": "application/json" },
         body: JSON.stringify(payload),
-        redirect: "error",
+        redirect: "manual",  // Workers reject "error"; a 3xx still fails the !ok check below
         signal: AbortSignal.timeout(8000),
       });
     } catch {
