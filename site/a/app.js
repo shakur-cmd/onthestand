@@ -2079,7 +2079,7 @@ function lockNote(a) {
   const w = n === 1 ? 'word' : 'words';
   return total >= fresh
     ? `${n} more different ${w} of your own to unlock. Offices discount identical messages.`
-    : `${n} more ${w} not already in the message to unlock.`;
+    : `${n} more ${w} of your own to unlock. Words from our ready-made lines don't count.`;
 }
 function whereFrom() {
   const { s, d, zip } = S.loc;
@@ -2780,6 +2780,14 @@ function prefetch(s) {
     $('#app').innerHTML = `<p>Could not load the data (${esc(e.message)}). Reload the page to try again.</p>`;
   }
 })();
+// Coming back must not land the menu on top of the control that has focus. offsetTop ignores the slide-away transform,
+// so it is where the menu will rest.
+function coversFocus(bar) {
+  const a = document.activeElement;
+  if (!a || a === document.body || bar.contains(a)) return false;
+  const r = a.getBoundingClientRect();
+  return r.height > 0 && r.bottom > bar.offsetTop && r.top < bar.offsetTop + bar.offsetHeight;
+}
 // The floating menu steps aside while you read down the page and comes back as soon as you scroll up,
 // reach the end, or move focus into it.
 let lastY = scrollY;
@@ -2788,7 +2796,7 @@ addEventListener('scroll', () => {
   const y = scrollY;
   if (Math.abs(y - lastY) < 8) return;
   const end = innerHeight + y >= document.documentElement.scrollHeight - 40;
-  bar.classList.toggle('away', y > lastY && y > 160 && !end && !bar.contains(document.activeElement));
+  bar.classList.toggle('away', (y > lastY && y > 160 && !end && !bar.contains(document.activeElement)) || (y < lastY && coversFocus(bar)));
   lastY = y;
 }, { passive: true });
 document.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('#tabbar')) $('#tabbar').classList.remove('away'); });

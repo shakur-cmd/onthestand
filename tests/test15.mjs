@@ -44,6 +44,17 @@ for (const width of [1100, 1280, 1600]) {
       check(back.top >= 0 && back.top < 40, 'scrolling up brings it back at the top');
       check(await p.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom) < 20), 'no empty band left at the bottom for a menu that is not there');
     }
+    if (width === 1280) {
+      // Scrolling back up must not bring the menu down over the button you are on.
+      await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300);
+      const b = p.locator('.vote-row .take [data-tone="agree"]').nth(2);
+      await b.focus();
+      await p.evaluate(() => { const e = document.activeElement; scrollTo(0, scrollY + e.getBoundingClientRect().top - 20); });
+      await p.waitForTimeout(400);
+      await p.mouse.wheel(0, -30); await p.waitForTimeout(600);
+      const [f, m] = await Promise.all([b.evaluate((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }), box(p, '#tabbar')]);
+      check(f[1] <= m.top || f[0] >= m.bottom, `the menu stays away rather than cover the focused button (${f.map(Math.round)} vs ${Math.round(m.top)}-${Math.round(m.bottom)})`);
+    }
     await c.close();
   });
 }
@@ -88,7 +99,13 @@ await run('word countdown', async () => {
   const opener = (await p.locator('#askpanel .opener').innerText()).toLowerCase().match(/\p{L}{2,}/gu);
   const reused = [...new Set(opener)].slice(0, 6).join(' ') + ' farm town';
   await p.fill('#own', reused);
-  check(/^2 more words not already in the message/.test(await note()) && await send.isDisabled(), 'eight words mostly from the opener: 2 new ones to go: ' + await note());
+  check(/^2 more words of your own to unlock\. Words from our ready-made lines/.test(await note()) && await send.isDisabled(), 'eight words mostly from the opener: 2 new ones to go: ' + await note());
+  // A starter's words are ours, so tapping one and adding four words still leaves four to go.
+  await p.fill('#own', '');
+  await p.locator('#askpanel .starter').first().click();
+  await p.locator('#own').press('End');
+  await p.keyboard.type(' my cousin lost work');
+  check(/^4 more different words/.test(await note()) && await send.isDisabled(), 'starter plus four words: 4 to go: ' + await note());
   await p.fill('#own', 'My family runs a small farm near Macon and depends on it.');
   check(!(await send.isDisabled()) && !/more/.test(await note()), 'unlocked, and the countdown is gone');
   await c.close();
