@@ -1,6 +1,6 @@
 # Same question, three votes
 
-*Two senators changed their answer. We haven't found either one explaining why. So ask.*
+*Whether you're for the war or against it, your senators owe you a reason for their vote. So ask them why.*
 
 This year the Senate voted three times on the same question: should the President remove U.S. forces from hostilities with Iran unless Congress authorizes it?
 
@@ -16,12 +16,16 @@ Thom Tillis of North Carolina voted no in June, yes in September, then no in Nov
 
 People change their minds. Facts change. That's allowed, and sometimes it's the right call. But a switch like that is worth one sentence of explanation to the people they work for. We collect public statements by hand, and so far we have statements on these votes from three senators. Neither Cassidy nor Tillis is one of them. Maybe they said something we missed. If you find it, send it to me and we'll add it with the link.
 
-## Your senators voted on this too
+## Ask yours why, whichever way they voted
 
-You don't have to live in Louisiana or North Carolina. Nearly every senator voted all three times. Here's how to ask yours about it:
+The switches stand out, but they aren't the only votes worth asking about. A senator who voted the same way three times owes you a reason too. Nearly every senator voted all three times, and we have statements on these votes from only three of them.
+
+This isn't about which side you're on. If you support the war and your senator voted yes, ask why. If you're against it and your senator voted no, ask why. If you agree with how they voted, ask anyway. A reason on the record is worth having either way.
+
+You don't have to live in Louisiana or North Carolina. Here's how to ask your own senators:
 
 1. Go to [the vote on On the Stand](https://onthestand.org/a/#i=International+Affairs&at=s119-928) and put in your ZIP code.
-2. You'll see how your two senators voted. Tap **I agree**, **I disagree**, or **Just ask why, no take**.
+2. You'll see how your two senators voted. Tap **Just ask why, no take** to ask without saying where you stand, or **I agree** or **I disagree** to tell them.
 3. Add a sentence or two in your own words. The site asks for at least a few, so the office hears from you and not a form letter. We never write or change them.
 4. Tap **Send**. The site copies your message and opens the senator's official contact form. Paste it in and submit it there, so the office sees it's from a constituent.
 5. Come back and tap **I sent it or called**. Then you can add it to the public count. That sends the vote, the member, the kind of question, the date and your state, never your message.
@@ -53,3 +57,4 @@ Sources (not for publishing):
 - Test window and targets: README.md "Four-week test" (Dec 3 through Dec 30, 50 asks, 10 forwarded replies).
 - Link checked 2026-12-03 in a headless browser: the vote link opens H.Con.Res. 93 with the reader's own senators after a ZIP.
 - "Nearly every senator voted all three times": 95 senators cast yes or no on all three (votes-senate.json, computed 2026-12-03).
+- "Only three of them": statements.json has entries on these three votes for Booker, Duckworth and Bennet only (checked 2026-12-03); 95 senators voted all three times.
