@@ -96,7 +96,7 @@ try {
   await page.waitForSelector('#sharebox[open]');
   const shareText = await page.locator('#sharetext').textContent();
   console.log('  share text:\n' + shareText.split('\n').map((l) => '    ' + l).join('\n'));
-  check(/On Laken Riley Act \(S\. 5\), which passed 64 to 35 in the Senate on Jan 20, 2025, I agree with Sen\. Jon Ossoff \(D-GA\), who voted yes\./.test(shareText), 'share text states the take plainly');
+  check(/On the Laken Riley Act \(S\. 5\), which passed 64 to 35 in the Senate on Jan 20, 2025, I agree with Sen\. Jon Ossoff \(D-GA\), who voted yes\./.test(shareText), 'share text states the take plainly');
   check(!/—/.test(shareText), 'no em-dash in share text');
   const shareUrl = shareText.trim().split('\n').pop();
   await page.keyboard.press('Escape');

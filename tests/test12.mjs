@@ -159,7 +159,7 @@ await run('the leader vote', async () => {
   const sch = p.locator('.evmine .pcard', { hasText: 'Charles E. Schumer' });
   check((await sch.locator('[data-act="ask"]').count()) === 0, 'Schumer, a candidate, gets no ask');
   const gil = p.locator('.evmine .pcard', { hasText: 'Kirsten E. Gillibrand' });
-  check((await gil.locator('[data-tone="confirm"]').innerText()).trim() === 'Ask Sen. Gillibrand to confirm their vote', 'a reported backer is asked to confirm');
+  check((await gil.locator('[data-tone="confirm"]').innerText()).trim() === 'Ask Sen. Gillibrand to confirm the vote', 'a reported backer is asked to confirm');
   await gil.locator('[data-tone="confirm"]').click();
   await p.waitForSelector('#askpanel', T);
   check((await opener(p)) === 'The Washington Post reported that you backed Schumer for Senate Democratic leader. The vote on December 1, 2026 was a secret ballot, so there is no official record of how you voted. Did you vote for Schumer? Please confirm it on the record.', 'confirm opener makes no claim about when: ' + await opener(p));

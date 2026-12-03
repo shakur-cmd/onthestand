@@ -98,7 +98,7 @@ try {
   await procRow.locator('summary').click();
   await take(procRow.locator('.take [data-tone="agree"]').first());
   const ptxt = await shareText();
-  check(/On a vote to end debate on (whether to take up )?Laken Riley Act \(S\. 5\)/.test(ptxt) && !/cloture/i.test(ptxt), 'plain procedure phrasing');
+  check(/On a vote to end debate on (whether to take up )?the Laken Riley Act \(S\. 5\)/.test(ptxt) && !/cloture/i.test(ptxt), 'plain procedure phrasing');
 
   // State only: senators shown, the district list waits behind a link.
   await page.goto(BASE);
