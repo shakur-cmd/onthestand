@@ -63,12 +63,8 @@ In the Convex dashboard, open **Data → forwards** and look for rows marked `pe
 
 The private record includes `originalSha256`, the SHA-256 of the full decoded, trimmed body text (plain text preferred, otherwise text converted from HTML), before the review copy is capped or redacted. For forwards already pending before this change, the digest can only be made from the text that was stored. A match confirms the text, not the authenticity of the email's headers.
 
-### Import newsletter opt-ins
+### Newsletter opt-ins go to Substack daily
 
-Using the authenticated Convex CLI for the project, run from the repo root:
+`scripts/newsletter-sync.ts` runs every day at 7:10 AM on mac-mini (launchd `com.codemyvibe.onthestand-newsletter`, plist in agent-setup `bin/`, log `~/Library/Logs/onthestand-newsletter.log`). It reads unexported addresses from Convex prod, up to 50 a run. For each one it makes the Substack dashboard's own "Add subscribers" call (`/api/v1/subscriber/add`, with Substack's welcome email) inside the automation Chrome profile, which must stay signed in to the account that owns onthestand.substack.com. It searches the subscriber list to confirm each address, then runs `newsletter:markExported` for the confirmed ones only. Anything that fails stays queued for the next run. If Substack is signed out, it shows a macOS notification and exits non-zero. It never logs addresses. Substack has no subscriber API and its signup form needs a captcha, which is why this goes through the dashboard.
 
-```sh
-(umask 077; bun scripts/newsletter-export.ts --prod > /path/to/private/onthestand-newsletter.csv)
-```
-
-In an environment with `CONVEX_DEPLOY_KEY` holding a production deployment key, omit `--prod` and the CLI will use the key's deployment. The CSV contains only not-yet-exported addresses. Keep it private and outside the repo. Upload it in [Substack's Add subscribers flow](https://support.substack.com/hc/en-us/articles/360037829931-How-do-I-import-my-mailing-list-from-another-platform-such-as-Mailchimp-Ghost-or-Beehiiv). Once the import is confirmed, run internal mutation `newsletter:markExported` with `{ "emails": ["<successfully imported or already subscribed address>"] }`, up to 500 per call. Failed imports remain eligible for the next export. Later forwards from an exported address do not put it back in the import queue.
+To export by hand instead, run `(umask 077; bun scripts/newsletter-export.ts --prod > /path/to/private/onthestand-newsletter.csv)` from the repo root, upload the CSV in Substack's Add subscribers, then run `newsletter:markExported` with `{ "emails": [...] }` (up to 500 per call). Later forwards from an exported address do not put it back in the queue.
