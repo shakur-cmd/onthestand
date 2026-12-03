@@ -23,7 +23,8 @@ for (const kind of ["ask", "answer"] as const) {
   for (const method of ["OPTIONS", "POST"] as const) {
     http.route({ path, method, handler: httpAction(async (ctx, req) => {
       const origin = req.headers.get("origin") || "";
-      if (origin !== "http://localhost:8731" && !/^https:\/\/(?:[a-z0-9-]+\.)?where-they-stand-f6dbe6\.pages\.dev$/.test(origin)) return new Response(null, { status: 403 });
+      if (origin !== "http://localhost:8731" && !/^https:\/\/(?:www\.)?onthestand\.org$/.test(origin)
+        && !/^https:\/\/(?:[a-z0-9-]+\.)?where-they-stand-f6dbe6\.pages\.dev$/.test(origin)) return new Response(null, { status: 403 });
       const headers = {
         "Access-Control-Allow-Origin": origin, "Vary": "Origin", "Access-Control-Allow-Methods": "POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type", "Cache-Control": "no-store",

@@ -386,6 +386,8 @@ input:focus-visible, textarea:focus-visible { outline: 4px solid var(--focus); o
 .sharegrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 420px; }
 .sbtn { display: flex; align-items: center; justify-content: center; min-height: 46px; border: 1.5px solid var(--rule); border-radius: 0; font: 700 15px var(--fb); color: var(--ink); background: transparent; text-decoration: none; cursor: pointer; }
 .sbtn.wide { grid-column: 1 / -1; }
+#sharebox [hidden] { display: none; }
+#sharebox .sharegrid { max-width: none; }
 .sbtn.wide.alt { background-color: transparent; color: var(--ink); }
 
 /* folded sections: a plus that turns to a minus */

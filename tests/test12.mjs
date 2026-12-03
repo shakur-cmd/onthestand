@@ -48,12 +48,14 @@ await run('ask why', async () => {
   await asked.waitFor(T);
   check(/You asked .+ on /.test(await asked.innerText()), 'after sending, the row says you asked');
   await asked.locator('[data-act="share-asked"]').click();
+  await p.click('#sharebox [data-act="do-copy"]');
   await p.waitForFunction(() => document.querySelector('#toast').classList.contains('on'), null, T);
   const text = await clip(p);
   check(text.includes('Please explain your vote on the record.') && decodeURIComponent(text).includes('t=' + vid + '~' + mid + '~qw' + today) && !text.includes(OWN), 'share that you asked: our question, the date and a link, never your own words');
   sharedAsk = text.slice(text.indexOf('http'));
   // One-tap share on a vote: the result, how the members on screen voted, and a link that opens that vote.
   await p.locator('.sharelink').first().click();
+  await p.click('#sharebox [data-act="do-copy"]');
   await p.waitForTimeout(300);
   const vtext = await clip(p);
   const at = /[#&]at=([sh]\d+-\d+)/.exec(vtext);
@@ -80,6 +82,7 @@ await run('ask why', async () => {
   await p.goto(BASE + '#p=news');
   await p.waitForSelector('.news', T);
   await p.click('[data-act="share-page"]');
+  await p.click('#sharebox [data-act="do-copy"]');
   await p.waitForTimeout(300);
   check(/#p=news/.test(await clip(p)), 'the header share copies the News page, not the home page');
   await c.close();

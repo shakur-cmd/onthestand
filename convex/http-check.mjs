@@ -9,12 +9,12 @@ const call = (kind, body, from = origin, method = 'POST') => fetch(url + '/tally
   method, headers: { Origin: from, 'Content-Type': 'application/json' },
   ...(method === 'POST' ? { body: JSON.stringify(body) } : {}),
 });
-for (const from of [origin, 'https://where-they-stand-f6dbe6.pages.dev', 'https://preview.where-they-stand-f6dbe6.pages.dev']) {
+for (const from of [origin, 'https://onthestand.org', 'https://www.onthestand.org', 'https://where-they-stand-f6dbe6.pages.dev', 'https://preview.where-they-stand-f6dbe6.pages.dev']) {
   const r = await call('ask', null, from, 'OPTIONS');
   assert.equal(r.status, 204);
   assert.equal(r.headers.get('access-control-allow-origin'), from);
 }
-for (const from of ['https://other.example', 'https://where-they-stand-f6dbe6.pages.dev.evil.test', 'http://127.0.0.1:8731']) {
+for (const from of ['https://other.example', 'https://where-they-stand-f6dbe6.pages.dev.evil.test', 'https://onthestand.org.evil.test', 'https://evilonthestand.org', 'http://onthestand.org', 'http://127.0.0.1:8731']) {
   const r = await call('ask', ask, from);
   assert.equal(r.status, 403);
   assert.equal(r.headers.get('access-control-allow-origin'), null);

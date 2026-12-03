@@ -1,2 +1,13 @@
-/*
+# The app at /a/ is public. The early drafts beside it stay out of search.
+/b/*
+  X-Robots-Tag: noindex, nofollow
+/c/*
+  X-Robots-Tag: noindex, nofollow
+/d1/*
+  X-Robots-Tag: noindex, nofollow
+/d2/*
+  X-Robots-Tag: noindex, nofollow
+/d3/*
+  X-Robots-Tag: noindex, nofollow
+/404.html
   X-Robots-Tag: noindex, nofollow

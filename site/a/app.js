@@ -33,13 +33,40 @@ function toast(msg) {
   S.toastT = setTimeout(() => t.classList.remove('on'), 2800);
 }
 // One tap: the phone's share sheet where there is one, otherwise the text and link are copied.
-async function quickShare({ title, text, url }) {
-  if (navigator.share) {
-    try { await navigator.share({ title, text, url }); return; } catch (err) { if (err && err.name === 'AbortError') return; }
-  }
-  const ok = await copyText(text + ' ' + url);
-  toast(ok ? 'Copied. Paste it anywhere.' : 'Could not copy here. Try the share buttons on a vote instead.');
+// Every Share button opens one sheet: a button per network, prefilled, plus the phone's own share sheet and copy.
+function quickShare(data) { openSheet({ heading: 'Share', ...data }); }
+function openSheet(s) {
+  S.sheet = s;
+  const box = $('#sharetext');
+  box.textContent = s.text + '\n' + s.url;
+  $('#share-h').textContent = s.heading;
+  $('#sharenote').textContent = s.note || '';
+  $('#sharenote').hidden = !s.note;
+  $('#sharenets').innerHTML = netLinksHTML(s);
+  $('#sharestatus').textContent = '';
+  $('#sharebtn').hidden = !navigator.share;
+  const dlg = $('#sharebox');
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  box.scrollTop = 0;
 }
+// Cut at a word, so a post never goes over a network's limit mid-word.
+const clip = (t, max) => (t.length <= max ? t : t.slice(0, max - 1).replace(/\s+\S*$/, '') + '…');
+function netLinks({ title = 'On the Stand', text, short, url }) {
+  const e = encodeURIComponent;
+  const fit = (max) => (text.length <= max ? text : clip(short || text, max));
+  return [
+    // X counts any link as 23 characters; Bluesky and Threads count it as written.
+    ['X', `https://x.com/intent/tweet?text=${e(fit(280 - 24))}&url=${e(url)}`],
+    ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${e(url)}`],
+    ['Bluesky', `https://bsky.app/intent/compose?text=${e(fit(300 - url.length - 1) + ' ' + url)}`],
+    ['Threads', `https://www.threads.net/intent/post?text=${e(fit(500 - url.length - 1) + ' ' + url)}`],
+    ['Reddit', `https://www.reddit.com/submit?url=${e(url)}&title=${e(clip(short || text, 300))}`],
+    ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${e(url)}`],
+    ['WhatsApp', `https://wa.me/?text=${e(text + ' ' + url)}`],
+    ['Email', `mailto:?subject=${e(title)}&body=${e(text + '\n\n' + url)}`],
+  ];
+}
+const netLinksHTML = (s) => netLinks(s).map(([n, u]) => `<a class="sbtn" href="${esc(u)}"${n === 'Email' ? '' : ' target="_blank" rel="noopener"'} data-share="${n}">${n}</a>`).join('');
 const SHARE_ICON = '<path d="M8 10V2.5M5 5.2L8 2.2l3 3M4 7.5H3v6h10v-6h-1"/>';
 const themeNow = () => document.documentElement.dataset.theme || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 function themeLabel() { const b = $('#themebtn'); if (b) b.setAttribute('aria-label', themeNow() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); }
@@ -1948,7 +1975,10 @@ function askShare(e, m, a) {
   const t = e + '~' + m.id + '~q' + TONE_CODE[a.tone] + a.date.replace(/-/g, '');
   const url = location.origin + location.pathname + hashFor({ i, s: m.state, d: m.chamber === 'house' ? m.district : null, t, mode: 'mine', p: null, at: null });
   const after = a.tone === 'agree' ? 'Tell yours what you think too:' : 'Ask yours too:';
-  return { title: 'On the Stand', text: `I ${a.tone === 'agree' ? 'thanked' : 'asked'} ${fullName(m)} (${tag(m)}) on ${fmtDate(a.date)}: "${op}" ${after}`, url };
+  const v = isVoteId(e) ? voteById(e) : null;
+  const about = v ? phraseFor(v, true) : e.startsWith('x:') ? issueName(e) : i ? alias(i).toLowerCase() : '';
+  return { title: 'On the Stand', text: `I ${a.tone === 'agree' ? 'thanked' : 'asked'} ${fullName(m)} (${tag(m)}) on ${fmtDate(a.date)}: "${op}" ${after}`,
+    short: `I ${a.tone === 'agree' ? 'thanked' : 'asked'} ${fullName(m)} (${tag(m)})${about ? ' about ' + about : ''}. ${after}`, url };
 }
 // Share one vote: what it was, the result, and how the members on screen voted, with a link that opens that vote.
 function voteShare(v) {
@@ -1957,7 +1987,8 @@ function voteShare(v) {
   if (isChoice(v)) return { title: 'On the Stand', text: `${groupTitle([v])}, ${ch}, ${fmtDate(v.date)}. ${outcome(v)}.`, url };
   const who = S.view.mode === 'all' ? [] : myMembers().filter((m) => m.chamber === v.chamber && posPast[posOf(v, m.id)]);
   const how = who.map((m) => `${fullName(m)} (${tag(m)}) ${posPast[posOf(v, m.id)]}`).join('; ');
-  return { title: 'On the Stand', text: `On ${phraseFor(v, true)}, which ${outcomeOf(v).verb} ${v.yea} to ${v.nay} in the ${ch} on ${fmtDate(v.date)}${how ? ': ' + how : ''}. How did your members vote?`, url };
+  return { title: 'On the Stand', text: `On ${phraseFor(v, true)}, which ${outcomeOf(v).verb} ${v.yea} to ${v.nay} in the ${ch} on ${fmtDate(v.date)}${how ? ': ' + how : ''}. How did your members vote?`,
+    short: `${ch} vote on ${phraseFor(v, true)}, ${fmtDate(v.date)}. How did your members vote?`, url };
 }
 function currentTakes() {
   const i = S.view.i;
@@ -1987,14 +2018,7 @@ function shareText() {
   return { text, url, title: 'On the Stand: ' + topic };
 }
 function openShare() {
-  const s = shareText();
-  const box = $('#sharetext');
-  box.textContent = s.text + '\n' + s.url;
-  $('#sharestatus').textContent = '';
-  $('#sharebtn').hidden = !navigator.share;
-  const dlg = $('#sharebox');
-  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
-  box.scrollTop = 0;
+  openSheet({ heading: 'Your take', note: 'The link at the end opens the same votes for whoever gets it. Nothing is sent to your members.', ...shareText() });
 }
 
 // ---------- the ask sheet ----------
@@ -2226,21 +2250,13 @@ const enc = encodeURIComponent;
 function shareCardHTML(v, m, val) {
   const L = cardLines(v, m, val);
   const sh = cardShare(v, m, val);
-  const bsky = (sh.text + ' ' + sh.url).length <= 300 ? sh.text : sh.short;
-  const links = [
-    ['X', `https://x.com/intent/tweet?text=${enc(sh.text)}&url=${enc(sh.url)}`],
-    ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(sh.url)}`],
-    ['Threads', `https://www.threads.net/intent/post?text=${enc(sh.text + ' ' + sh.url)}`],
-    ['Bluesky', `https://bsky.app/intent/compose?text=${enc(bsky + ' ' + sh.url)}`],
-    ['Reddit', `https://www.reddit.com/submit?url=${enc(sh.url)}&title=${enc(sh.text)}`],
-  ];
   const canFiles = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'card.png', { type: 'image/png' })] })); } catch { return false; } })();
   const key = takeKey(v.id, m.id) + '~' + val;
   return `<div class="sharewrap">
     <p class="lbl">Your share card is ready</p>
     <img class="sharecard" data-card="${esc(key)}" width="1080" height="1350" alt="${esc([L.who, L.vote, L.what, L.res, L.take].join('. '))}">
     <div class="sharegrid">
-      ${links.map(([n, u]) => `<a class="sbtn" href="${esc(u)}" target="_blank" rel="noopener" data-share="${n}">${n}</a>`).join('')}
+      ${netLinksHTML(sh)}
       <button type="button" class="sbtn" data-act="copy-take" data-url="${esc(sh.url)}">Copy link</button>
       <button type="button" class="sbtn wide" data-act="save-card" data-card="${esc(key)}">Save image</button>
       ${canFiles ? `<button type="button" class="sbtn wide alt" data-act="share-card" data-card="${esc(key)}">Share image…</button>` : ''}
@@ -2754,13 +2770,14 @@ document.addEventListener('click', async (e) => {
   }
   else if (act === 'open-share') openShare();
   else if (act === 'do-share') {
-    const s = shareText();
+    const s = S.sheet;
     try { await navigator.share({ title: s.title, text: s.text, url: s.url }); $('#sharestatus').textContent = 'Shared.'; }
-    catch (err) { if (err && err.name !== 'AbortError') $('#sharestatus').textContent = 'Sharing did not work here. Use Copy text instead.'; }
+    catch (err) { if (err && err.name !== 'AbortError') $('#sharestatus').textContent = 'Sharing did not work here. Use a button above or Copy.'; }
   }
   else if (act === 'do-copy') {
-    const ok = await copyText($('#sharetext').textContent);
-    $('#sharestatus').textContent = ok ? 'Copied. Paste it anywhere.' : 'Select the text above and copy it.';
+    const ok = await copyText(S.sheet.text + ' ' + S.sheet.url);
+    if (ok) { $('#sharebox').close(); toast('Copied. Paste it anywhere.'); }
+    else $('#sharestatus').textContent = 'Select the text above and copy it.';
   }
 });
 // Leaving a vote link lets the same link jump to its vote again next time.

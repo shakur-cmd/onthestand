@@ -61,6 +61,7 @@ await run('your asks on the home page', async () => {
   await p.goto(BASE + '#s=MA&d=7');
   await p.waitForSelector('.myasks .myask', T);
   await p.locator('.myasks [data-act="share-asked"]').first().click();
+  await p.click('#sharebox [data-act="do-copy"]');
   await p.waitForTimeout(400);
   const shared = await p.evaluate(() => navigator.clipboard.readText());
   check(/i=Health/.test(shared), 'Share that you asked, from home, links the issue page you asked from: ' + (shared.match(/#\S*/) || [''])[0]);

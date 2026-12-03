@@ -1,16 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>On the Stand</title>
 <meta name="description" content="See how your members of Congress voted on the issues you care about, and tell them what you want next.">
-<!-- Absolute URLs because link previews need them; change the host when the domain is connected. -->
+<!-- Absolute URLs because link previews need them. -->
+<link rel="canonical" href="https://onthestand.org/a/">
+<meta property="og:url" content="https://onthestand.org/a/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="On the Stand">
 <meta property="og:title" content="On the Stand: they work for you. Hold them to it.">
 <meta property="og:description" content="See how your members of Congress voted on the issues you care about, and tell them what you want next.">
-<meta property="og:image" content="https://where-they-stand-f6dbe6.pages.dev/a/og.png">
+<meta property="og:image" content="https://onthestand.org/a/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="On the Stand. They work for you. Hold them to it. Two blank ballot ovals, Yes and No.">
 <meta name="twitter:card" content="summary_large_image">
@@ -53,7 +55,8 @@ try { var th = localStorage.getItem('wts-a-theme'); if (th === 'dark' || th === 
   <p class="end">End of ballot</p>
   <div class="footcols">
     <div><p>Every vote here comes from the public record. Your takes and messages stay on this device. The public count is optional.</p>
-      <p><a href="#p=how" data-act="how">How this works</a></p></div>
+      <p><a href="#p=how" data-act="how">How this works</a></p>
+      <p><a href="https://onthestand.substack.com">Get the newsletter on Substack</a></p></div>
     <div><p id="dataline">Loading the dates of the newest votes.</p>
       <p>Sources: <a href="https://voteview.com/data">Voteview</a> for roll calls, <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS/119">govinfo</a> for bills and summaries, <a href="https://github.com/unitedstates/congress-legislators">congress-legislators</a> for members.</p></div>
   </div>
@@ -89,11 +92,12 @@ try { var th = localStorage.getItem('wts-a-theme'); if (th === 'dark' || th === 
 
 <dialog id="sharebox" class="sheet" aria-labelledby="share-h">
   <form method="dialog" class="stack">
-    <div class="sheet-top"><h2 id="share-h" class="t20">Your take</h2><button class="link" value="close">Close</button></div>
-    <div id="sharetext" class="sharetext" tabindex="0" aria-label="Your take, as it will be shared"></div>
-    <p class="t14">The link at the end opens the same votes for whoever gets it. Nothing is sent to your members.</p>
-    <button type="button" class="btn fill" data-act="do-share" id="sharebtn">Share</button>
-    <button type="button" class="btn" data-act="do-copy">Copy text</button>
+    <div class="sheet-top"><h2 id="share-h" class="t20">Share</h2><button class="link" value="close">Close</button></div>
+    <div id="sharetext" class="sharetext" tabindex="0" aria-label="What will be shared"></div>
+    <p class="t14" id="sharenote"></p>
+    <div class="sharegrid" id="sharenets"></div>
+    <button type="button" class="btn fill" data-act="do-share" id="sharebtn">More apps…</button>
+    <button type="button" class="btn" data-act="do-copy">Copy text and link</button>
     <p id="sharestatus" class="t14" role="status"></p>
   </form>
 </dialog>

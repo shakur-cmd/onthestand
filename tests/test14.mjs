@@ -68,6 +68,7 @@ await run('shared ask keeps its issue', async () => {
   await p.locator('#askpanel [data-act="send"]').click().catch(() => {});
   await p.locator('#askpanel [data-act="sent"]').click();
   await p.locator('[data-act="share-asked"]').first().click();
+  await p.click('#sharebox [data-act="do-copy"]');
   const url = decodeURIComponent(await p.evaluate(() => navigator.clipboard.readText()));
   check(/[#&]i=Health(&|$)/.test(url), 'a shared ask from the Health page links back to Health: ' + url.slice(url.indexOf('#')));
   await c.close();
@@ -103,6 +104,7 @@ await run('desktop toast clears the menu', async () => {
   await p.goto(BASE + '#p=news');
   await p.waitForSelector('#tabbar .tab', T);
   await p.click('[data-act="share-page"]');
+  await p.click('#sharebox [data-act="do-copy"]');
   await p.waitForSelector('#toast.on', T);
   await p.waitForTimeout(400);
   const [t, b] = await p.evaluate(() => ['#toast', '#tabbar'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.bottom]; }));

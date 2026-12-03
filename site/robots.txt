@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /a/
+Disallow: /b/
+Disallow: /c/
+Disallow: /d1/
+Disallow: /d2/
+Disallow: /d3/
+
+Sitemap: https://onthestand.org/sitemap.xml

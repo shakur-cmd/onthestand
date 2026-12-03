@@ -33,4 +33,4 @@ The statement checker verifies member, vote, and issue references. It also check
 
 ## Deploy
 
-`sh ~/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh site where-they-stand-f6dbe6 --unlisted` (Cloudflare Pages, unlisted). Live: https://where-they-stand-f6dbe6.pages.dev/a/
+`sh ~/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh site where-they-stand-f6dbe6` (Cloudflare Pages, public since 2026-12-03). Live: https://onthestand.org/a/ (www and where-they-stand-f6dbe6.pages.dev serve the same site; the canonical link points at onthestand.org). The early drafts in b/, c/ and d1-d3/ stay noindex. Newsletter: https://onthestand.substack.com

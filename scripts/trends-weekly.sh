@@ -18,4 +18,4 @@ undo() { git reset -q HEAD -- site/data/search-interest.json; git checkout -q --
 git add site/data/search-interest.json
 git commit -qm "Searches map: Google Trends for the year ending $to" || { undo; exit 1; }
 git push -q || { git reset -q --soft HEAD~1; undo; exit 1; }
-sh "$HOME/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh" site where-they-stand-f6dbe6 --unlisted
+sh "$HOME/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh" site where-they-stand-f6dbe6
