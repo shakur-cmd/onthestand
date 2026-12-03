@@ -1,10 +1,20 @@
 # What people searched for
 
-## Refresh with manual exports
+## Weekly refresh through SerpApi
 
-Automatic requests hit Google's unusual-traffic challenge and were stopped.
-The importer makes no network requests. No measured snapshot has been
-published yet.
+Direct scripted requests to Google Trends hit its unusual-traffic challenge, so
+the weekly run goes through SerpApi's Google Trends API (free plan, 250
+searches a month; a run uses 6). `scripts/trends-weekly.sh` runs Mondays at
+6:20 AM from launchd on mac-mini (agent-setup
+`bin/com.codemyvibe.onthestand-trends.plist`, log
+`~/Library/Logs/onthestand-trends.log`). It takes the year ending last
+Saturday, so every weekly bucket is complete, then commits, pushes and deploys.
+The key is in the login keychain (`security find-generic-password -a
+onthestand -s serpapi -w`). Each run saves SerpApi's six responses, without the
+key, to `.cache/trends/<end date>/`. By hand:
+`SERPAPI_KEY=... bun scripts/trends.ts YYYY-MM-DD --from-serpapi <dir>`.
+
+## Refresh with manual exports (fallback)
 
 In US Google Trends Explore, use the exact date range (2025-12-01 through
 2026-12-01 for this snapshot), all categories, and Web Search. For each
@@ -48,8 +58,11 @@ state's batches on the same scale, with Education at 100. These scores are
 not search counts and should not be used to compare absolute popularity
 across states. Topics can overlap in what searches they capture.
 
-Missing/suppressed shares (including `<1%`), zero shares, and an anchor share below five points
-leave a state unranked. The leading pair is tied if the second score is within
+Missing shares, zero shares, and an anchor share below five points leave a
+state unranked. A share Google reports as `<1%` counts as 0.5: it cannot lead
+or change which topic leads, so it no longer blanks out the state (in the
+first SerpApi pull it had grayed out 23 states, including CA, TX, NY and FL),
+but it is never a state's standout, since a ratio of two sub-1% shares is noise. The leading pair is tied if the second score is within
 5% of the first. Ties don't count as wins. If one topic wins at least 80% of
 rankable states, the national baseline comes from the US **Interest over time**
 CSVs. In each batch, divide each topic's arithmetic mean across time buckets

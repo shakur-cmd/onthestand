@@ -2775,6 +2775,8 @@ function prefetch(s) {
     if (!(await zipProbe)) { S.zipAvailable = false; if (pageNow() === 'home') render(); }
     // Search interest is optional: without its file the map has no Searches tab.
     S.interest = await interestProbe;
+    // Standout data exists only when one topic leads nearly every state, so the map opens on what differs.
+    if (S.interest && hasStandout(S.interest)) S.mapSub = 'standout';
     if (S.interest && pageNow() === 'home') redrawMapKeepingFocus();
   } catch (e) {
     $('#app').innerHTML = `<p>Could not load the data (${esc(e.message)}). Reload the page to try again.</p>`;

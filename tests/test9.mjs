@@ -63,6 +63,9 @@ try {
     await p.waitForSelector('[data-act="map-mode"][data-m="search"]', T);
     check((await p.locator('[data-act="map-mode"][data-m="plain"]').getAttribute('aria-pressed')) === 'true', 'Plain map is the default');
     await p.click('[data-act="map-mode"][data-m="search"]');
+    // One topic leads nearly everywhere in this file, so the map opens on what stands out.
+    check((await p.locator('[data-act="map-sub"][data-m="standout"]').getAttribute('aria-pressed')) === 'true', 'with standout data, Searches opens on Stands out');
+    await p.click('[data-act="map-sub"][data-m="top"]');
     const tiles = p.locator('.map .tile');
     const states = await tiles.evaluateAll((ts) => ts.map((t) => ({ s: t.dataset.s, cls: t.className, label: t.getAttribute('aria-label'), icon: !!t.querySelector('svg') })));
     check(states.every((t) => t.icon), 'every tile carries an icon, so color is never the only signal');
@@ -96,6 +99,7 @@ try {
     await p.goto('about:blank'); await p.goto(BASE);
     await p.waitForSelector('[data-act="map-mode"][data-m="search"]', T);
     await p.click('[data-act="map-mode"][data-m="search"]');
+    await p.click('[data-act="map-sub"][data-m="top"]');
     await p.locator('.legend [data-act="pick-issue"]', { hasText: 'Inflation' }).click();
     await p.waitForURL(/i=Economics/, T);
     check(true, 'legend topic opens its issue (Inflation: Budget, taxes and spending)');

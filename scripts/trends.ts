@@ -17,7 +17,9 @@ const definitions = [
   ["Military", "Armed Forces and National Security"],
 ] as const;
 const states = "AK AL AR AZ CA CO CT DC DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA RI SC SD TN TX UT VA VT WA WI WV WY".split(" ");
-const method = "US Google Web Search, all categories. Compared regional shares divided by the shared Education share in each batch and geography. Education = 100. Shares under 5 for the anchor or missing/nonpositive topic shares make a region low data. Top two within 5% of the top score are tied.";
+const method = "US Google Web Search, all categories. Compared regional shares divided by the shared Education share in each batch and geography. Education = 100. Shares under 5 for the anchor or missing/nonpositive topic shares make a region low data. A share Google reports as under 1% counts as 0.5 and cannot be a state's standout. Top two within 5% of the top score are tied.";
+// Google reports small shares as "<1%". Such a topic can never lead, so it should not blank out the whole state.
+export const share = (cell: string) => /^<1%?$/.test(cell) ? 0.5 : /^\d+(?:\.\d+)?%?$/.test(cell) ? Number(cell.replace(/%$/, "")) : NaN;
 const path = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 
 type Row = { geoCode: string; value: number[]; hasData?: boolean[] };
@@ -25,6 +27,7 @@ type Batch = { ids: string[]; rows: Row[] };
 
 export function anchorScores(batches: Batch[], geoCode: string, minAnchor = 5) {
   const scores: Record<string, number> = {};
+  const small: string[] = [];
   let lowData = false;
   for (const { ids, rows } of batches) {
     const row = rows.find(row => row.geoCode === geoCode);
@@ -37,17 +40,18 @@ export function anchorScores(batches: Batch[], geoCode: string, minAnchor = 5) {
       const share = row.value[i];
       if (!Number.isFinite(share) || share <= 0 || row.hasData?.[i] === false) lowData = true;
       else scores[id] = 100 * share / anchor!;
+      if (share < 1) small.push(id);
     });
   }
-  return { scores, lowData };
+  return { scores, lowData, small };
 }
 
 export function rank(batches: Batch[], geoCode: string) {
-  const { scores, lowData } = anchorScores(batches, geoCode);
+  const { scores, lowData, small } = anchorScores(batches, geoCode);
   const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
   const [first, second] = ranked;
-  if (lowData || !second) return { scores, lowData: true, top: null, runnerUp: null, tie: false };
-  return { scores, lowData: false, top: first[0], runnerUp: second[0], tie: second[1] >= first[1] * 0.95 };
+  if (lowData || !second) return { scores, small, lowData: true, top: null, runnerUp: null, tie: false };
+  return { scores, small, lowData: false, top: first[0], runnerUp: second[0], tie: second[1] >= first[1] * 0.95 };
 }
 
 const root = "https://trends.google.com";
@@ -112,7 +116,7 @@ async function readExports(dir: string, groups: string[][], labels: Record<strin
     for (const line of lines) {
       const [key, ...cells] = csvLine(line);
       if (cells.length !== columns.length) throw new Error(`${name}: wrong column count for ${key}.`);
-      const values = indexes.map(i => /^\d+(?:\.\d+)?%?$/.test(cells[i]) ? Number(cells[i].replace(/%$/, "")) : NaN);
+      const values = indexes.map(i => share(cells[i]));
       if (values.some(value => value > 100)) throw new Error(`${name}: score above 100 for ${key}.`);
       if (regional) {
         const code = stateCodes.get(key.toLowerCase());
@@ -148,11 +152,58 @@ async function readExports(dir: string, groups: string[][], labels: Record<strin
     exportDates: [...new Set(exportDates)].sort() };
 }
 
+// The same two charts the manual exports hold, fetched through SerpApi (Google blocks scripted requests to Trends).
+// Each response is saved to `dir` so a run can be checked or replayed later.
+async function fetchSerpApi(dir: string, groups: string[][], from: string, to: string) {
+  const key = process.env.SERPAPI_KEY;
+  if (!key) throw new Error("Set SERPAPI_KEY.");
+  const day = 86_400_000;
+  const get = async (ids: string[], kind: "GEO_MAP" | "TIMESERIES", i: number) => {
+    const params = new URLSearchParams({ engine: "google_trends", q: ids.join(","), geo: "US", date: `${from} ${to}`, data_type: kind, api_key: key });
+    if (kind === "GEO_MAP") params.set("region", "REGION");
+    const res = await fetch(`https://serpapi.com/search.json?${params}`);
+    const body = await res.json();
+    await Bun.write(join(dir, `batch${i + 1}-${kind}.json`), JSON.stringify({ ...body, search_parameters: { ...body.search_parameters, api_key: undefined } }, null, 2));
+    if (!res.ok || body.error) throw new Error(`SerpApi ${kind} batch ${i + 1}: ${body.error ?? res.status}`);
+    return body;
+  };
+  // Percent strings, read exactly as the CSV cells are.
+  const valuesFor = (ids: string[], values: { query: string; value: string }[], where: string) => ids.map(id => {
+    const v = values.find(x => x.query === id);
+    if (!v) throw new Error(`${where}: no value for ${id}.`);
+    const n = share(v.value);
+    if (n > 100) throw new Error(`${where}: score above 100 for ${id}.`);
+    return n;
+  });
+  const batches: Batch[] = [];
+  const timelineBatches: Batch[] = [];
+  for (const [i, ids] of groups.entries()) {
+    const map = await get(ids, "GEO_MAP", i);
+    const rows = (map.compared_breakdown_by_region ?? [])
+      .filter((r: { geo: string }) => states.includes(r.geo.replace(/^US-/, "")))
+      .map((r: { geo: string; values: { query: string; value: string }[] }) => ({ geoCode: r.geo, value: valuesFor(ids, r.values, `batch ${i + 1} ${r.geo}`) }));
+    if (rows.length < 45) throw new Error(`batch ${i + 1}: only ${rows.length} states returned.`);
+    batches.push({ ids, rows });
+    const line = await get(ids, "TIMESERIES", i);
+    const points = (line.interest_over_time?.timeline_data ?? []) as { timestamp: string; values: { query: string; value: string }[] }[];
+    const dates = points.map(p => Number(p.timestamp) * 1000);
+    const step = 7 * day;
+    if (dates.length < 2 || dates.some((d, j) => j > 0 && d - dates[j - 1] !== step)
+      || dates[0] <= Date.parse(from) - step || dates[0] >= Date.parse(from) + step
+      || dates.at(-1)! <= Date.parse(to) - step || dates.at(-1)! > Date.parse(to)) {
+      throw new Error(`batch ${i + 1}: weekly timeline does not cover ${from} through ${to}.`);
+    }
+    const values = points.map((p, j) => valuesFor(ids, p.values, `batch ${i + 1} week ${j + 1}`));
+    timelineBatches.push({ ids, rows: [{ geoCode: "US", value: ids.map((_, k) => values.reduce((sum, v) => sum + v[k], 0) / values.length) }] });
+  }
+  return { batches, timelineBatches, exportDates: [new Date().toISOString().slice(0, 10)] };
+}
+
 async function main() {
   const [to, mode, dir] = Bun.argv.slice(2);
-  if (mode !== "--from-csv" || !dir || !to || !/^\d{4}-\d{2}-\d{2}$/.test(to) || !(new Date(to).toJSON()?.startsWith(to))
+  if (!["--from-csv", "--from-serpapi"].includes(mode) || !dir || !to || !/^\d{4}-\d{2}-\d{2}$/.test(to) || !(new Date(to).toJSON()?.startsWith(to))
     || to >= new Date().toISOString().slice(0, 10)) {
-    throw new Error("Usage: bun scripts/trends.ts YYYY-MM-DD --from-csv <dir> (end before today UTC)");
+    throw new Error("Usage: bun scripts/trends.ts YYYY-MM-DD --from-csv <dir> | --from-serpapi <dir to save responses> (end before today UTC)");
   }
   const fromDate = new Date(to);
   fromDate.setUTCFullYear(fromDate.getUTCFullYear() - 1);
@@ -172,7 +223,8 @@ async function main() {
   const labels = Object.fromEntries(topics.map(t => [t.id, t.label]));
   const groups = [];
   for (let i = 1; i < topics.length; i += 4) groups.push([topics[0].id, ...topics.slice(i, i + 4).map(t => t.id)]);
-  const { batches, timelineBatches, exportDates } = await readExports(dir, groups, labels, from, to);
+  const serp = mode === "--from-serpapi";
+  const { batches, timelineBatches, exportDates } = serp ? await fetchSerpApi(dir, groups, from, to) : await readExports(dir, groups, labels, from, to);
   const regions = states.map(state => [state, rank(batches, `US-${state}`)] as const);
   const wins = Object.fromEntries(topics.map(t => [t.id, 0]));
   for (const [, r] of regions) if (r.top && !r.tie) wins[r.top]++;
@@ -184,11 +236,11 @@ async function main() {
   if (national && Object.keys(national.scores).length !== topics.length) {
     throw new Error("Timeline exports lack enough data to compute standout. No map written.");
   }
-  const stateData = Object.fromEntries(regions.map(([state, r]) => {
+  const stateData = Object.fromEntries(regions.map(([state, { small, ...r }]) => {
     if (!national) return [state, r];
     const total = Object.values(r.scores).reduce((a, b) => a + b, 0);
     const nationalTotal = Object.values(national.scores).reduce((a, b) => a + b, 0);
-    const ranked = r.lowData ? [] : Object.keys(r.scores).map(id =>
+    const ranked = r.lowData ? [] : Object.keys(r.scores).filter(id => !small.includes(id)).map(id =>
       [id, (r.scores[id] / total) / (national.scores[id] / nationalTotal)] as const).sort((a, b) => b[1] - a[1]);
     const [best, next] = ranked;
     return [state, { ...r, standout: best && best[1] > 1 && (!next || next[1] < best[1] * 0.95) ? best[0] : null }];
@@ -197,7 +249,7 @@ async function main() {
   const data = {
     source: "Google Trends", url, window: { from, to }, fetched: new Date().toISOString(),
     exportDates,
-    method: `Manual Google Trends CSV exports dated ${exportDates.join(", ")} (UTC file modification dates). ${method}`
+    method: (serp ? `Google Trends data fetched through SerpApi on ${exportDates[0]}. ` : `Manual Google Trends CSV exports dated ${exportDates.join(", ")} (UTC file modification dates). `) + method
       + (dominant ? " Standout compares each topic’s share of the fixed set with the share calculated from US timeline means divided by the same-batch Education mean." : ""),
     topics, states: stateData,
   };
