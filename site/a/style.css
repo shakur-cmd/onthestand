@@ -731,3 +731,7 @@ main > .issec + .feature, main > .mapsec + .feature { margin-top: 40px !importan
 .tally-answer label { display: grid; gap: .25rem; }
 .tally-answer textarea { min-height: 6rem; }
 .askedrow > [data-tally], .fmine li > [data-tally] { flex-basis: 100%; }
+.myasks { margin: 8px 0 28px; }
+.myasks ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.myask { padding: 12px 0; border-top: 1px solid var(--line); }
+.myask > p a { font-weight: 700; color: var(--ink); }

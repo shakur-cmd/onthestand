@@ -768,6 +768,35 @@ function countUp() {
   requestAnimationFrame(step);
 }
 const teaserHTML = () => (S.events[0] ? `<p class="teaser"><a href="#i=${encodeURIComponent(S.events[0].key)}" data-act="pick-issue" data-i="${esc(S.events[0].key)}"><span class="livedot" aria-hidden="true"></span>In the news: ${esc((EVENT_FACTS[S.events[0].key.slice(2)] || {}).teaser || S.events[0].title)}</a></p>` : '');
+// Your asks, newest first, on your own home page: when an office answers weeks later, the reply form is one tap away
+// instead of back on the vote's page.
+function myAsksHTML() {
+  if (!isOwnView()) return '';
+  // The home page doesn't wait for the vote files, so this section fills in on its own once they arrive.
+  const need = [...new Set(Object.keys(S.asked).map((k) => k.split('~')[0]).filter((e) => !/^[xi]:/.test(e))
+    .map((e) => (e.startsWith('s') ? 'senate' : 'house')))].filter((ch) => !S.votes[ch]);
+  if (need.length) {
+    Promise.all(need.map(loadChamber)).then(() => { const el = $('.myasks'); if (el) el.outerHTML = myAsksHTML(); }).catch(() => {});
+    return '<section class="myasks" hidden></section>';
+  }
+  const rows = Object.entries(S.asked).map(([k, a]) => {
+    const [e, id] = k.split('~');
+    const m = S.byId.get(id);
+    if (!m) return null;
+    const v = !e.startsWith('x:') && !e.startsWith('i:') ? voteById(e) : null;
+    if (!v && !e.startsWith('x:') && !e.startsWith('i:')) return null;
+    const i = e.startsWith('x:') ? e : e.startsWith('i:') ? issueBySlug(e.slice(2)) : a.i || v.issue;
+    const what = v ? 'On ' + phraseFor(v, true) : issueName(i);
+    const href = hashFor({ i, s: S.loc.s, d: S.loc.d, at: v ? v.id : null, t: null, p: null, mode: 'mine' });
+    return { date: a.date, html: `<li class="myask"><p><a href="${esc(href)}">${esc(what)}</a></p>${askedLine(k, m)}</li>` };
+  }).filter(Boolean).sort((x, y) => (x.date < y.date ? 1 : -1));
+  if (!rows.length) return '';
+  const first = rows.slice(0, 3).map((r) => r.html).join('');
+  const rest = rows.slice(3).map((r) => r.html).join('');
+  return `<section class="myasks"><h2 class="t20">Your asks</h2>
+    <p class="t14">When an office answers, share its reply here. We read every reply before it shows.</p>
+    <ul>${first}</ul>${rest ? `<details class="fold small"><summary>${rows.length - 3} older</summary><ul>${rest}</ul></details>` : ''}</section>`;
+}
 function homeHTML() {
   if (S.view.s && S.districtStep) return districtPicker();
   const located = S.view.s && !S.editingWhere;
@@ -786,6 +815,7 @@ function homeHTML() {
   return `${locLine()}
     ${needsDistrict() ? `<p class="t14">Showing your senators. <button type="button" class="link" data-act="add-district">Add your district</button> to include your House member.</p>` : ''}
     ${DELEGATE.has(s) ? `<p class="t14">${esc(STATES[s])} has no senators, and its delegate can vote only on some House votes.</p>` : ''}
+    ${myAsksHTML()}
     ${inFeature() ? featureHTML() : ''}
     <h1 class="h1">Issues Congress voted on</h1>
     ${issuesBlock(false, false)}
@@ -2692,7 +2722,8 @@ document.addEventListener('click', async (e) => {
   }
   else if (act === 'sent' && S.ask) {
     const k = takeKey(S.ask.e, S.ask.m);
-    S.asked[k] = { tone: S.ask.tone, date: todayISO() };
+    // The issue page it was asked from: a vote can sit under several issues, and Your asks links back to this one.
+    S.asked[k] = { tone: S.ask.tone, date: todayISO(), ...(S.view.i && !S.view.i.startsWith('x:') ? { i: S.view.i } : {}) };
     store.set('wts-a-asked', S.asked);
     // The share card stays open after a message about a take; a ballot or missed-vote message closes.
     if (!(S.ask.tone === 'agree' || S.ask.tone === 'disagree')) S.ask = null;
