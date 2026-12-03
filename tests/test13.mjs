@@ -13,6 +13,11 @@ for (const blocked of [false, true]) {
   const errors = [];
   p.on('pageerror', err => errors.push(err.message));
   p.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  // The page pins the real bundle by hash, so the stand-in below only runs once that pin is taken off this copy.
+  await p.route('**/a/tally.js', async route => {
+    const real = await route.fetch();
+    await route.fulfill({ response: real, body: (await real.text()).replace(/^\s*script\.integrity = .*$/m, '') });
+  });
   await p.route('https://cdn.jsdelivr.net/**', route => blocked ? route.abort('aborted') : route.fulfill({ body: `
     window.subscriptions = new Map();
     window.convex = { ConvexClient: class {
@@ -80,6 +85,23 @@ for (const blocked of [false, true]) {
       assert.deepEqual(errors, [], JSON.stringify(errors));
     });
   }
+  await p.close();
+}
+// The real bundle from the CDN matches the pinned hash and starts a client (needs the network; reads only).
+{
+  const p = await browser.newPage();
+  const errors = [];
+  p.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  await p.goto(base + '#s=MA&d=7&i=' + encodeURIComponent(e));
+  const check = async (name, fn) => {
+    try { await fn(); console.log('PASS ' + name); }
+    catch (err) { failures++; console.log('FAIL ' + name + ': ' + err.message.split('\n')[0]); }
+  };
+  await check('the pinned CDN bundle passes its integrity check and loads', async () => {
+    await p.waitForFunction(() => window.convex && window.convex.ConvexClient, null, { timeout: 15000 });
+    assert.ok(await p.evaluate(() => /^sha384-/.test(document.querySelector('script[src*="convex@"]').integrity)));
+    assert.deepEqual(errors.filter(t => /integrity/i.test(t)), []);
+  });
   await p.close();
 }
 await browser.close();

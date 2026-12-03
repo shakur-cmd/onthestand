@@ -120,6 +120,8 @@ function startTally() {
 
   const script = document.createElement('script');
   script.src = TALLY_BUNDLE;
+  // Pinned by hash so a changed copy on the CDN never runs on the page.
+  script.integrity = 'sha384-fhLhY0+sQxJ8+2uSVVksSMS4JrJnMxwHiW/ariHJ6Oyp9SusGfofe3UwE3wbppWn';
   script.crossOrigin = 'anonymous';
   script.referrerPolicy = 'no-referrer';
   script.onload = () => {

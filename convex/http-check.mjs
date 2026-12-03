@@ -19,7 +19,7 @@ for (const from of ['https://other.example', 'https://where-they-stand-f6dbe6.pa
   assert.equal(r.status, 403);
   assert.equal(r.headers.get('access-control-allow-origin'), null);
 }
-for (const bad of [{ e: 'x:bad key' }, { m: 'bad' }, { tone: 'bogus' }, { day: '20260230' }, { state: 'XX' }, { district: 1.5 }, { district: 7 }, { m: 'P000617' }, { words: 'private' }]) {
+for (const bad of [{ e: 'x:bad key' }, { m: 'bad' }, { tone: 'bogus' }, { day: '20260230' }, { state: 'XX' }, { district: 1.5 }, { district: 7 }, { m: 'P000617' }, { state: 'NY' }, { words: 'private' }]) {
   assert.equal((await call('ask', { ...ask, ...bad })).status, 400);
 }
 for (const bad of [{ text: ' '.repeat(3) }, { text: 'a'.repeat(2001) }, { link: 'javascript:alert(1)' }, { status: 'approved' }]) {

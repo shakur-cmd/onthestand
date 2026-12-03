@@ -5,6 +5,8 @@ import roster from "../../site/data/members.json";
 
 const http = httpRouter();
 const districts = new Map(roster.map(member => [member.id, member.chamber === "house" ? member.district : undefined]));
+// A count is only for a voter's own member, so the state sent has to be that member's state.
+const homeState = new Map(roster.map(member => [member.id, member.state]));
 const states = new Set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY AS GU MP PR VI".split(" "));
 const tones = new Set(["agree", "disagree", "missed", "why", "ballot", "confirm", "abstain", "stand"]);
 
@@ -43,7 +45,7 @@ for (const kind of ["ask", "answer"] as const) {
             !tones.has(b.tone) || !states.has(b.state) || typeof b.day !== "string" || !/^20\d{6}$/.test(b.day) ||
             (b.district !== undefined && (!Number.isInteger(b.district) || b.district < 0 || b.district > 52)) ||
             (b.e.startsWith("s") && b.district !== undefined) || (b.e.startsWith("h") && b.district === undefined)) return fail(400);
-        if (!districts.has(b.m) || b.district !== districts.get(b.m)) return fail(400);
+        if (!districts.has(b.m) || b.district !== districts.get(b.m) || b.state !== homeState.get(b.m)) return fail(400);
         const date = b.day.replace(/^(....)(..)(..)$/, "$1-$2-$3");
         const ms = Date.parse(date);
         if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== date || ms > Date.now() + 86400000) return fail(400);

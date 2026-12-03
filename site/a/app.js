@@ -522,7 +522,7 @@ function askedLine(k, m) {
   if (!a) return '';
   // Only what the person told us they did. Whether the office answered is not known here, so it is never claimed.
   return `<div class="askedrow"><p class="asked">${a.tone === 'agree' ? 'You thanked' : 'You asked'} ${esc(fullName(m))} on ${esc(fmtDate(a.date))}. Saved on this device.</p>
-    <button type="button" class="link" data-act="share-asked" data-k="${esc(k)}">${svg(SHARE_ICON, 15)}${a.tone === 'agree' ? 'Share that you thanked them' : 'Share that you asked'}</button>${tallySlot(k.split('~')[0], m, true)}</div>`;
+    <button type="button" class="link" data-act="share-asked" data-k="${esc(k)}">${svg(SHARE_ICON, 15)}${a.tone === 'agree' ? 'Share that you thanked them' : 'Share that you asked'}</button>${tallySlot(k.split('~')[0], m, a.tone !== 'agree')}</div>`;
 }
 // The ask button, the open message, or the line saying you already asked: one place decides which.
 function askAction(e, m, tone, label, cls = 'btn') {
