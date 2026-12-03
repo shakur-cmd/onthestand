@@ -24,43 +24,58 @@ function notify(text: string) {
   Bun.spawnSync(["osascript", "-e", `display notification ${JSON.stringify(text)} with title "On the Stand newsletter"`]);
 }
 
-run(["git", "pull", "-q", "--ff-only"]);
-run(["bun", "install", "--frozen-lockfile"], root + "convex");
-const csv = run(["bun", "scripts/newsletter-export.ts", "--prod"]);
-const emails = csv.trim().split(/\r?\n/).slice(1).map(l => JSON.parse(l)).slice(0, MAX_PER_RUN);
-if (!emails.length) { console.log(new Date().toISOString(), "no new forwarders"); process.exit(0); }
+// Any failure, not just a sign-out, must reach Shakur; the queue in Convex is kept either way.
+try { await main(); } catch (e) {
+  notify("Newsletter sync failed: " + (e as Error).message + ". Readers stay queued.");
+  console.error(new Date().toISOString(), (e as Error).message);
+  process.exitCode = 1;
+}
 
-Bun.spawnSync(["python3", cdpPy, "launch"], { stdout: "ignore", stderr: "ignore" });
-const tab = cdp(["new-tab", "https://onthestand.substack.com/publish/subscribers"]).target_id;
-try {
-  let page = "";
-  for (let i = 0; i < 20 && !/^\/publish\/subscribers$|^\/sign-in/.test(page); i++) {
-    await Bun.sleep(1000);
-    page = cdp(["eval", "--target", tab, "--expr", "location.pathname"]).value;
-  }
-  if (page !== "/publish/subscribers") {
-    notify("Substack signed out. Sign in again in the automation Chrome; new readers are waiting.");
-    throw new Error("Substack is signed out in the automation Chrome");
-  }
+async function main() {
+  run(["git", "pull", "-q", "--ff-only"]);
+  run(["bun", "install", "--frozen-lockfile"], root + "convex");
+  const csv = run(["bun", "scripts/newsletter-export.ts", "--prod"]);
+  // Random pick, so addresses Substack keeps refusing can't starve newer ones.
+  const emails: string[] = csv.trim().split(/\r?\n/).slice(1).map(l => JSON.parse(l))
+    .map(e => [Math.random(), e] as const).sort((a, b) => a[0] - b[0]).map(([, e]) => e).slice(0, MAX_PER_RUN);
+  if (!emails.length) return console.log(new Date().toISOString(), "no new forwarders");
 
-  const script = `(async () => {
-    const post = (path, body) => fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-    const confirmed = [];
-    let failed = 0;
-    for (const email of ${JSON.stringify(emails)}) {
-      // sendEmail: Substack's welcome email tells them they joined and how to unsubscribe.
-      const added = await post("/api/v1/subscriber/add", { email, subscription: false, sendEmail: true });
-      if (!added.ok) { failed++; continue; }
-      const found = await (await post("/api/v1/subscriber-stats", { filters: { search: email }, limit: 100, offset: 0 })).json();
-      if (found.subscribers?.some(s => s.user_email_address?.toLowerCase() === email)) confirmed.push(email); else failed++;
+  Bun.spawnSync(["python3", cdpPy, "launch"], { stdout: "ignore", stderr: "ignore" });
+  const tab = cdp(["new-tab", "https://onthestand.substack.com/publish/subscribers"]).target_id;
+  const confirmed: string[] = [];
+  let failed = 0;
+  try {
+    let page = "";
+    for (let i = 0; i < 20 && !/^\/publish\/subscribers$|^\/sign-in/.test(page); i++) {
+      await Bun.sleep(1000);
+      page = cdp(["eval", "--target", tab, "--expr", "location.pathname"]).value;
     }
-    return JSON.stringify({ confirmed, failed });
-  })()`;
-  const { confirmed, failed } = JSON.parse(cdp(["eval", "--target", tab], script).value);
-  if (confirmed.length) run(["bunx", "--no-install", "convex", "run", "--prod", "--codegen", "disable", "--typecheck", "disable",
-    "newsletter:markExported", JSON.stringify({ emails: confirmed })], root + "convex");
-  console.log(new Date().toISOString(), `added ${confirmed.length}, failed ${failed}`);
-  if (failed) { notify(`${failed} reader(s) could not be added to Substack; they stay queued for tomorrow.`); process.exitCode = 1; }
-} finally {
-  try { cdp(["close-tab", "--target", tab]); } catch {}
+    if (page !== "/publish/subscribers") throw new Error("Substack is signed out in the automation Chrome; sign in again");
+
+    // One address per eval: the driver times out evals after 10 seconds, and a failure must not lose earlier confirmations.
+    for (const email of emails) {
+      const script = `(async () => {
+        const email = ${JSON.stringify(email)};
+        const post = (path, body) => fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+        const listed = async () => {
+          const r = await post("/api/v1/subscriber-stats", { filters: { search: email }, limit: 100, offset: 0 });
+          const j = r.ok ? await r.json().catch(() => ({})) : {};
+          return !!j.subscribers?.some(s => s.user_email_address?.toLowerCase() === email && s.is_subscribed !== false);
+        };
+        // Already on the list (a retry, or Substack refusing a duplicate) counts as done, with no second welcome email.
+        if (await listed()) return true;
+        // sendEmail: Substack's welcome email tells them they joined and how to unsubscribe.
+        await post("/api/v1/subscriber/add", { email, subscription: false, sendEmail: true });
+        return await listed();
+      })()`;
+      try { if (cdp(["eval", "--target", tab], script).value === true) confirmed.push(email); else failed++; }
+      catch { failed++; }
+    }
+  } finally {
+    try { cdp(["close-tab", "--target", tab]); } catch {}
+    if (confirmed.length) run(["bunx", "--no-install", "convex", "run", "--prod", "--codegen", "disable", "--typecheck", "disable",
+      "newsletter:markExported", JSON.stringify({ emails: confirmed })], root + "convex");
+    console.log(new Date().toISOString(), `added ${confirmed.length}, failed ${failed}`);
+  }
+  if (failed) throw new Error(`${failed} reader(s) could not be added to Substack`);
 }
