@@ -6,7 +6,8 @@ import { spawnSync } from 'node:child_process';
 
 const tests = dirname(fileURLToPath(import.meta.url));
 const root = dirname(tests);
-const available = readdirSync(tests).filter(name => /^test\d*\.mjs$/.test(name))
+// Every test*.mjs counts, not only numbered ones, so a descriptive name can't be skipped silently.
+const available = readdirSync(tests).filter(name => /^test.*\.mjs$/.test(name))
   .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 let server, worktree, child, interrupted = false;
 const stop = () => { interrupted = true; child?.kill(); };
@@ -44,14 +45,13 @@ try {
     site = join(worktree, 'site');
     console.log(`Baseline ${sha} in ${worktree}`);
   }
-  const port = commit ? 8732 : 8731;
-  const base = commit ? `http://127.0.0.1:${port}/a/` : (process.env.BASE || `http://127.0.0.1:${port}/a/`);
-  let answering = false;
-  try { await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(1000) }); answering = true; } catch {}
-  if (commit && answering) throw new Error('Port 8732 is already in use; cannot serve the requested commit');
-  if (!answering) {
+  // Always serve this checkout's (or the commit's) own site on a free port. Reusing whatever
+  // already answered on 8731 let another checkout's site pass for this one (review 2026-12-04).
+  // An explicit BASE (without --at) points the tests at that server instead.
+  let base = !commit && process.env.BASE;
+  if (!base) {
     server = Bun.serve({
-      hostname: '127.0.0.1', port,
+      hostname: '127.0.0.1', port: 0,
       async fetch(request) {
         const pathname = decodeURIComponent(new URL(request.url).pathname);
         const path = resolve(site, '.' + pathname, pathname.endsWith('/') ? 'index.html' : '');
@@ -60,6 +60,7 @@ try {
         return await file.exists() ? new Response(file) : new Response('Not found', { status: 404 });
       },
     });
+    base = `http://127.0.0.1:${server.port}/a/`;
   }
   let passed = 0, failed = 0;
   for (const name of names.length ? names : available) {
