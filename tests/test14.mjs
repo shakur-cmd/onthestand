@@ -1,11 +1,11 @@
 // The QA pass fixes: focus never hides under the floating menu, a shared ask keeps its issue, the source credit link,
 // the home page for states with no senator in the story, the desktop toast, shared-ask wording, the How page,
 // senators already on the record, focus after closing a message, tab order, and 44px standalone links.
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 import { stubNewsletter } from './stub-newsletter.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
-const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const browser = await launchChromium();
 let fails = 0;
 const check = (ok, name) => { if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + name); };
 const errors = [];

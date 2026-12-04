@@ -1,9 +1,9 @@
 // The message flow, inline under each vote: tone of the opening line, the lock until the person adds their own
 // words, where each channel goes, what is saved on the device, and the share card for sharing without messaging anyone.
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
 const DATA = BASE.replace('/a/', '/data/');
-const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const browser = await launchChromium();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
 // Tests open pages by URL; treat the URL's place as the reader's own (as if they had picked it),
 // except for shared takes, which must not change who the reader is.

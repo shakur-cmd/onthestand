@@ -1,11 +1,11 @@
 // Harbor: the tile map and its preview card, the Searches tab (only when its data file exists), the search in
 // your own words, the menu bar, one card per member, and self-hosted fonts.
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 import fs from 'fs';
 import { stubNewsletter } from './stub-newsletter.mjs';
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
 const DATA = BASE.replace('/a/', '/data/');
-const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const browser = await launchChromium();
 let fails = 0; const check = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fails++; };
 const errors = [];
 const requests = [];

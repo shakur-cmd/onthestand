@@ -1,5 +1,5 @@
 // Core flow: where you live, pick an issue, your members' record, share, everyone, the leader vote.
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 import { stubNewsletter } from './stub-newsletter.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
@@ -7,7 +7,7 @@ const errors = [];
 const fails = [];
 const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? 'PASS ' : 'FAIL ') + msg); };
 
-const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const browser = await launchChromium();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 await stubNewsletter(ctx);
 const page = await ctx.newPage();

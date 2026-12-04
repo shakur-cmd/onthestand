@@ -1,9 +1,9 @@
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 import assert from 'node:assert/strict';
 
 const base = process.env.BASE || 'http://localhost:8731/a/';
 const e = 'x:senate-democratic-leader-election-secret-ballot';
-const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const browser = await launchChromium();
 let failures = 0;
 const requests = [];
 for (const blocked of [false, true]) {

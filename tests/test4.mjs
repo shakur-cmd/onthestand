@@ -1,7 +1,7 @@
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
 const LEADER = 'x%3Asenate-democratic-leader-election-secret-ballot';
-const b = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const b = await launchChromium();
 const page = await b.newPage({ viewport: { width: 390, height: 900 } });
 let fails = 0; const check = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fails++; };
 const errs = []; page.on('pageerror', (e) => errs.push(String(e)));

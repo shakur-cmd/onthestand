@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 import { stubNewsletter } from './stub-newsletter.mjs';
 
+const BASE = process.env.BASE || 'http://localhost:8731/a/';
 const publication = 'https://onthestand.substack.com';
 const endpoint = 'https://formal-salamander-546.convex.site/posts';
 const title = 'Questions & answers';
 const post = { title, url: publication + '/p/questions', date: '2026-12-03T18:00:00.000Z', subtitle: 'What did Congress do?' };
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const browser = await launchChromium();
 let failures = 0;
 
 try {
@@ -23,7 +24,7 @@ try {
       await stubNewsletter(page, { status, posts });
       const response = page.waitForResponse(endpoint, { timeout: 5000 });
       response.catch(() => {});
-      await page.goto((process.env.BASE || 'http://127.0.0.1:8731/a/') + '#p=news');
+      await page.goto(BASE + '#p=news');
       const titleHeading = page.getByRole('heading', { name: 'From the newsletter' });
       await titleHeading.waitFor();
       const section = page.getByRole('region', { name: 'From the newsletter' });

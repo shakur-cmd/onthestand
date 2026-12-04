@@ -1,10 +1,10 @@
 // "Said between votes": statements with event.kind "issue" on the issue page, in the share text and the coverage note.
 // Picks the issue and member from the data, so it keeps working as statements are added.
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
 const DATA = new URL('../data/', BASE).href;
 const W = +(process.env.W || 390);
-const b = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const b = await launchChromium();
 const ctx = await b.newContext({ viewport: { width: W, height: 900 } });
 const page = await ctx.newPage();
 let fails = 0; const check = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fails++; };

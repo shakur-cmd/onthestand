@@ -1,9 +1,9 @@
 // Your asks: after you ask, your home page lists it, newest first, with the reply form one tap away and a link back
 // to the vote. Someone else's state or a shared link never shows your asks.
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
-const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const browser = await launchChromium();
 let fails = 0;
 const check = (ok, name) => { if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + name); };
 const errors = [];

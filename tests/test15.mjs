@@ -1,9 +1,9 @@
 // The menu sits at the top on desktops and at the bottom on phones, the footer credits CodeMyVibe, and the send lock
 // counts down how many more words of your own it needs.
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
-const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const browser = await launchChromium();
 let fails = 0;
 const check = (ok, name) => { if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + name); };
 const errors = [];

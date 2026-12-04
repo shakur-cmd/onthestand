@@ -1,9 +1,9 @@
 // Review fixes after v3 (71a1e81): named-candidate votes, search by subject and plain words, no repeated leader
 // cards, keyboard focus on the map, and what "Stands out" really measures.
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 import fs from 'fs';
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
-const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const browser = await launchChromium();
 let fails = 0; const check = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fails++; };
 const errors = [];
 const T = { timeout: 8000 };

@@ -2,10 +2,10 @@
 // asks on the secret-ballot leader vote for every senator of yours, sharing that you asked (and what a stranger sees
 // when they open that link), one-tap share on every vote, the Schumer story on the home page, the light and dark switch,
 // and sections that rise in only below the fold.
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 import { stubNewsletter } from './stub-newsletter.mjs';
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
-const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const browser = await launchChromium();
 let fails = 0; const check = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fails++; };
 const errors = [];
 const T = { timeout: 8000 };

@@ -1,9 +1,9 @@
 // Titles and summaries, hand-checked overrides, the leader vote's fair categories, timing, and share sentences.
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
 const errors = []; const fails = [];
 const check = (ok, msg) => { if (!ok) fails.push(msg); console.log((ok ? 'PASS ' : 'FAIL ') + msg); };
-const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const browser = await launchChromium();
 const W = +(process.env.W || 390);
 const ctx = await browser.newContext({ viewport: { width: W, height: 844 } });
 // Tests open pages by URL; treat the URL's place as the reader's own (as if they had picked it),

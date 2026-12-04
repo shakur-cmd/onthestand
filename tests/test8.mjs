@@ -1,9 +1,9 @@
 // Review fixes for the message flow: the own-words lock cannot be gamed, messaging is tied to the reader's own
 // saved location, opening a message records nothing, and the copied message is complete and unaltered.
-import { chromium } from 'playwright';
+import { launchChromium } from './browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:8731/a/';
 const DATA = BASE.replace('/a/', '/data/');
-const browser = await chromium.launch({ executablePath: process.env.HOME + '/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell' });
+const browser = await launchChromium();
 let fails = 0; const check = (ok, m) => { console.log((ok ? 'PASS ' : 'FAIL ') + m); if (!ok) fails++; };
 const errors = [];
 const T = { timeout: 6000 };
