@@ -2758,7 +2758,10 @@ document.addEventListener('click', async (e) => {
     redraw().then(() => { const j = document.querySelector(`.qbtn[data-k="${CSS.escape(k)}"][aria-pressed="true"]`); if (j) j.classList.add('just'); });
   }
   else if (act === 'take' || act === 'ask') openAsk(b.dataset.e, b.dataset.m, b.dataset.tone);
-  else if (act === 'claim-loc') { saveLoc(S.view.s, S.view.d); go({ t: null }); render(); }
+  else if (act === 'claim-loc') {
+    // Same hash, but the page redraws around your own members, so jump to the linked vote again.
+    saveLoc(S.view.s, S.view.d); S.atDone = null; goWhere({ t: null }); render();
+  }
   else if (act === 'close-ask') closeAsk();
   else if (act === 'starter') {
     const o = $('#own');

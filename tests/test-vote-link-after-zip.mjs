@@ -42,5 +42,10 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('.dtile').length === 2);
     await page.locator('.dtile').first().dispatchEvent('click');
   }, 'split ZIP, then pick a district');
+  // A shared link that already names a place: claiming it as home is not leaving the vote.
+  await landsOnVote('#s=ME&d=2&i=Government+Operations+and+Politics&at=h119-658', async (page) => {
+    await page.waitForLoadState('networkidle');
+    await page.locator('[data-act="claim-loc"]').first().dispatchEvent('click');
+  }, 'I live here on a link with a place');
 } finally { await browser.close(); }
 if (failures) process.exit(1);
