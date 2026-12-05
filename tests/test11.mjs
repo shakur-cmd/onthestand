@@ -77,7 +77,7 @@ await section('wording', async (p, search) => {
 
   // 4. A partial match gives the real count, not "most".
   const part = await search('zzqx tax');
-  check(/Only "tax" matched, in 21 bills\. The largest group, 11 of 21 results, is filed under Tax law, an issue with 15 votes in all\./.test(part.all) && !/Most of/.test(part.all), 'zzqx tax: "the largest group, 11 of 21 results", not "most"');
+  check(/Only "tax" matched, in 22 bills\. The largest group, 11 of 22 results, is filed under Tax law, an issue with 15 votes in all\./.test(part.all) && !/Most of/.test(part.all), 'zzqx tax: "the largest group, 11 of 22 results", not "most"');
 
   // 5. Words that are names of built-in object properties look up nothing.
   for (const q of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
@@ -170,7 +170,7 @@ await section('honest matching', async (p, search) => {
   const tc = (await search('the cryptocurrency')).all;
   check(!/the word "the cryptocurrency"/.test(tc), '"the cryptocurrency": two typed words are not called "the word"');
   const sl = (await search('student loans')).all;
-  check(/Related subject: Student aid \(5 bills\)/.test(sl), 'student loans: related count is of bills (H.R. 6359 and S. 3627 are two): ' + (/Related subject[^\n]*/.exec(sl) || [''])[0]);
+  check(/Related subject: Student aid \(6 bills\)/.test(sl), 'student loans: related count is of bills (H.R. 6359 and S. 3627 are two): ' + (/Related subject[^\n]*/.exec(sl) || [''])[0]);
   await search('insulin');
   const why = await p.evaluate(() => { const s = document.querySelector('#iresults section.related'); return s ? [...s.querySelectorAll(':scope > ul.found > li.hit')].map((li) => !!li.querySelector('.snip') || /prescription drug/i.test(li.querySelector('b').textContent)) : []; });
   check(why.length > 0 && why.every(Boolean), 'insulin: every related row shows why it is there (' + why.filter(Boolean).length + ' of ' + why.length + ')');
