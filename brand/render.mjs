@@ -18,9 +18,9 @@ body { font-family: Archivo, sans-serif; -webkit-font-smoothing: antialiased; }
 
 const posts = [
   { slug: 'one-more', title: 'One<br>more.', sub: 'The House tied 212 to 212 on the Iran war. One more yes would have passed it.' },
-  { slug: 'present', title: 'Not yes.<br>Not no.', sub: '47 House members picked the third button on impeaching Trump. Ask yours why.' },
-  { slug: 'the-stock-ban-nobody-passed', title: 'The stock ban<br>nobody passed.', sub: 'Both parties voted on a stock-trading ban this year. Ask yours why.' },
-  { slug: 'before-the-house-votes', title: 'Before the<br>House votes.', sub: 'A big energy and building bill split Senate Democrats. Ask your House member now.' },
+  { slug: 'present', title: 'Not yes.<br>Not no.', sub: 'On a vote to set aside impeaching Trump, 47 House members picked the third button.' },
+  { slug: 'its-law-now', title: 'It’s law<br>now.', sub: 'A big energy and building bill split Democrats and was signed Dec 3. Ask yours why.' },
+  { slug: 'round-two-on-stocks', title: 'Round two<br>on stocks.', sub: 'The House is set to vote again on limiting its own stock trading. Ask where yours stand.' },
   { slug: 'same-question-three-votes', title: 'Same question,<br>three votes.', sub: 'Whether you’re for the war or against it, ask your senators why they voted the way they did.' },
   { slug: 'why-i-made-on-the-stand', title: 'Why I made<br>On the Stand.', sub: 'They work for you. You should be able to see what they did.' },
 ];
