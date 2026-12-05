@@ -1,10 +1,10 @@
 # Round two on stocks
 
-*Congress voted on limiting its own stock trading this year, and it went nowhere. The House is scheduled to try again next week. Ask yours where they stand.*
+*Congress voted on limiting its own stock trading this year, and it went nowhere. The House is scheduled to try again this week. Ask yours where they stand.*
 
 In a [YouGov poll](https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_haD1h0G.pdf#page=37) taken November 27 to 30, 75% of people said members of Congress should not be allowed to buy and sell individual stocks while in office. That included 81% of Democrats and 73% of Republicans. 6% said they should.
 
-Congress voted on it this year. It didn't become law. Next week the House is scheduled to vote on a broader version.
+Congress voted on it this year. It didn't become law. This week the House is scheduled to vote on a broader version.
 
 ## Round one
 
@@ -21,13 +21,13 @@ There's a tougher Senate bill too, led by Josh Hawley. It would ban trading for 
 
 On December 2 the House approved the rules for debating a new version of the same bill, without the voter ID. It hasn't come up for a vote.
 
-Instead, [next week's House schedule](https://www.majorityleader.gov/schedule/weekly-schedule.htm) lists a different bill from Anna Paulina Luna of Florida, the Banning Congressional, Presidential and Judicial Stock Trading Act (H.R. 11236). [Its text](https://docs.house.gov/billsthisweek/20261207/STOCKSBAN_xml.pdf):
+Instead, [the House schedule for the week of December 7](https://www.majorityleader.gov/schedule/weekly-schedule.htm) lists a different bill from Anna Paulina Luna of Florida, the Banning Congressional, Presidential and Judicial Stock Trading Act (H.R. 11236). [Its text](https://docs.house.gov/billsthisweek/20261207/STOCKSBAN_xml.pdf):
 
-- Covers members of Congress, federal judges, the President, the Vice President and senior executive branch officials, plus the spouses and dependent children of the first four.
-- Bars them from buying stocks, crypto and similar investments. Broad funds, Treasury bonds and a few others don't count.
-- Lets them sell only for listed life events, like a death in the family, a new child, a divorce or a serious illness, with a public notice 7 to 14 days ahead.
+- Covers members of Congress, federal judges, the President, the Vice President, special government employees and senior executive branch officials. It also covers the spouses and dependent children of everyone in that list except the senior officials.
+- Bars them from buying stocks, crypto and similar investments. Diversified, publicly traded funds, Treasury bonds and a few others don't count.
+- Lets them sell only with an ethics waiver, which they can ask for after listed life events like a death in the family, a new child, a divorce or a serious illness, and with a public notice 7 to 14 days ahead.
 
-It's on the schedule under a fast-track process that takes two-thirds of the House to pass. Schedules change, so it may not come up.
+It's on the schedule under a fast-track process that takes two-thirds of those voting to pass. Schedules change, so it may not come up.
 
 ## So ask
 
@@ -37,7 +37,7 @@ You don't have to pick a side to ask. If your member voted yes on round one, ask
 2. Tap **Just ask why, no take**, or **I agree** or **I disagree**. (If they missed the vote, tap **Ask about the missed vote**.)
 3. Add a sentence or two in your own words. We never write or change them.
 4. For your House member, call the Washington office. The number and a short script are on screen. For a senator, tap **Send** with their name on it: the site copies your message and opens their contact form or website, where you paste it and send it.
-5. Come back and tap **I called** (or **I sent it or called**). Unless you only said you agree, you can then add it to the public count. That sends the vote, the member, the kind of question, the date and your state (and district, for a House member), never your message.
+5. Come back and tap **I called** (or **I sent it or called**). If you tapped anything except **I agree**, you can then add it to the public count. That sends the vote, the member, the kind of question, the date and your state (and district, for a House member), never your message.
 
 If an office writes back, forward it to replies@onthestand.org. We publish only the office's answer, never your name or details. Forwarding adds you to this newsletter if you aren't on it yet.
 

@@ -13,7 +13,7 @@ It's meant to make it faster to build things in the U.S. Some of what's in it, [
 - Lets federal regulators approve power lines when states don't act on them.
 - Makes it harder for a president to pull permits that were already granted, for any kind of energy.
 - Exempts some projects, including expansions of natural gas pipelines, from environmental reviews.
-- Sets a 150-day deadline for many lawsuits challenging a project's environmental review. For reviews with a public comment period after the law took effect, only people who commented on the issue can sue over it.
+- Sets a 150-day deadline for many lawsuits challenging a project's environmental review. Where a project's approval had a public comment period after the law took effect, only people who sent a detailed comment raising the issue can sue over it.
 - Makes large data centers pay for the costs their power use puts on the grid.
 
 Supporters say it means a faster build-out of power and infrastructure. Opponents say it helps fossil fuels and mining, loosens environmental laws, and makes it harder to challenge a project in court.
@@ -36,7 +36,7 @@ It's law either way, so this isn't about stopping it. It's about knowing why the
 2. Tap **Just ask why, no take**, or **I agree** or **I disagree**. (If they missed the vote, tap **Ask about the missed vote**.)
 3. Add a sentence or two in your own words. We never write or change them.
 4. For your House member, call the Washington office. The number and a short script are on screen. For a senator, tap **Send** with their name on it: the site copies your message and opens their contact form or website, where you paste it and send it.
-5. Come back and tap **I called** (or **I sent it or called**). Unless you only said you agree, you can then add it to the public count. That sends the vote, the member, the kind of question, the date and your state (and district, for a House member), never your message.
+5. Come back and tap **I called** (or **I sent it or called**). If you tapped anything except **I agree**, you can then add it to the public count. That sends the vote, the member, the kind of question, the date and your state (and district, for a House member), never your message.
 
 If an office writes back, forward it to replies@onthestand.org. We publish only the office's answer, never your name or details. Forwarding adds you to this newsletter if you aren't on it yet.
 
