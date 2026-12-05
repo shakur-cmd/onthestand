@@ -32,3 +32,5 @@ test17 covers the share sheet: every Share button (share that you asked, the hea
 test18 checks that the actual reply form and How page both show the forwarding address beside the newsletter and publishing notice. It stubs the Convex subscription. The pre-push hook also covers the local intake and parsing tests in `convex/` and `mail-worker/`. `bun mail-worker/smoke.ts` runs the Worker in workerd (wrangler dev) against a stand-in Convex; the unit tests mock fetch, so only this catches Workers-only runtime errors.
 
 test19 covers the News tab newsletter cards and archive link with a stubbed Convex feed, plus the subscribe iframe on populated, empty and failed feeds. It checks phone and desktop widths in light and dark. `cd convex && bun test posts.test.ts` checks the RSS parser and the local HTTP action with no real upstream requests.
+
+test-vote-link-after-zip covers newsletter links to one vote: a new reader who types their ZIP (one district, a Senate vote, or a split ZIP then a district pick) still lands on that vote instead of the top of the issue page. All three checks failed against 6d2aa2e.

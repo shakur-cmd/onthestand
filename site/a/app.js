@@ -715,6 +715,9 @@ function go(over) {
   const h = hashFor({ at: null, ...over });
   if (h === location.hash) render(); else location.hash = h;
 }
+// Saying where you live is part of following a vote link, not leaving it: keep at= so a reader
+// who arrives from a newsletter link and types their ZIP still lands on that vote.
+const goWhere = (over) => go({ at: S.view.at, ...over });
 function saveLoc(s, d, zip) { S.loc = { s, d, ...(zip ? { zip } : {}) }; store.set('wts-a-loc', S.loc); }
 
 // ---------- where you live ----------
@@ -2436,11 +2439,11 @@ async function lookupZip(z) {
   if (states.size > 1) { S.zipHits = hits; S.zipMsg = `ZIP ${z} crosses state lines. Pick yours.`; render(); return; }
   const s = hits[0][0];
   prefetch(s);
-  if (hits.length === 1) { saveLoc(s, hits[0][1], z); S.editingWhere = false; S.zip = null; go({ s, d: hits[0][1], t: null }); return; }
+  if (hits.length === 1) { saveLoc(s, hits[0][1], z); S.editingWhere = false; S.zip = null; goWhere({ s, d: hits[0][1], t: null }); return; }
   S.zipHits = hits;
   saveLoc(s, null, z);
   S.editingWhere = true; S.districtStep = true;
-  go({ s, d: null, t: null });
+  goWhere({ s, d: null, t: null });
 }
 function focusZip() { const z = $('#zip'); if (z) { z.focus(); z.setSelectionRange(z.value.length, z.value.length); } }
 
@@ -2676,14 +2679,14 @@ document.addEventListener('click', async (e) => {
   else if (act === 'edit-where') { S.editingWhere = true; S.districtStep = false; S.zip = null; S.zipMsg = ''; S.zipHits = null; render(); window.scrollTo(0, 0); focusZip(); }
   else if (act === 'add-district') { S.editingWhere = true; S.districtStep = true; render(); }
   else if (act === 'where-reset') { S.districtStep = false; S.zipHits = null; S.zip = null; render(); }
-  else if (act === 'done-where') { S.editingWhere = false; S.districtStep = false; go({ s: S.loc.s, d: S.loc.d }); }
+  else if (act === 'done-where') { S.editingWhere = false; S.districtStep = false; goWhere({ s: S.loc.s, d: S.loc.d }); }
   else if (act === 'use-mine') go({ s: S.loc.s, d: S.loc.d, t: null });
-  else if (act === 'pick-zip') { const s = b.dataset.s; const d = +b.dataset.d; saveLoc(s, d, S.zip); S.editingWhere = false; S.districtStep = false; S.zipHits = null; go({ s, d, t: null }); prefetch(s); }
+  else if (act === 'pick-zip') { const s = b.dataset.s; const d = +b.dataset.d; saveLoc(s, d, S.zip); S.editingWhere = false; S.districtStep = false; S.zipHits = null; goWhere({ s, d, t: null }); prefetch(s); }
   else if (act === 'pick-district') {
     const d = +b.dataset.d;
     saveLoc(S.view.s, d, S.loc && S.loc.s === S.view.s ? S.loc.zip : null);
     S.editingWhere = false; S.districtStep = false; S.districtFilter = ''; S.zipHits = null; S.zipMsg = '';
-    go({ d, t: null });
+    goWhere({ d, t: null });
   }
   else if (act === 'view-district') go({ d: +b.dataset.d });
   else if (act === 'sum-more') {
@@ -2724,7 +2727,7 @@ document.addEventListener('click', async (e) => {
     const d = hs.length === 1 ? hs[0].district : null;
     saveLoc(s, d);
     S.editingWhere = false; S.districtStep = false; S.zipHits = null; S.zipMsg = '';
-    go({ s, d, t: null, p: null });
+    goWhere({ s, d, t: null, p: null });
     prefetch(s);
   }
   else if (act === 'all-issues') { S.allIssues = true; $('#irows').innerHTML = issueRows(); b.closest('p').remove(); }
