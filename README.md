@@ -33,7 +33,7 @@ The statement checker verifies member, vote, and issue references. It also check
 
 ## Deploy
 
-`sh ~/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh site where-they-stand-f6dbe6` (Cloudflare Pages, public since 2026-12-03). Live: https://onthestand.org/a/ (www and where-they-stand-f6dbe6.pages.dev serve the same site; the canonical link points at onthestand.org). The early drafts in b/, c/ and d1-d3/ stay noindex. Newsletter: https://onthestand.substack.com
+`sh ~/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh site where-they-stand-f6dbe6` (Cloudflare Pages, public since 2026-12-03). Live: https://onthestand.org/a/ (www and where-they-stand-f6dbe6.pages.dev serve the same site; the canonical link points at onthestand.org). The early drafts in b/, c/ and d1-d3/ stay noindex. Newsletter: https://onthestand.substack.com. Drafts go in newsletter/; read newsletter/WRITING.md before writing one
 
 ## Forwarded office replies
 
