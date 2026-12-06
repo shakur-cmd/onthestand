@@ -1,10 +1,8 @@
 # It's law now
 
-*A big energy and building bill passed both chambers in two weeks and was signed December 3. Most Republicans voted yes. Democrats split. Ask yours why.*
+*A big energy and building bill went from a Senate vote to the President's signature in two weeks. Members of both parties broke with their side. Ask yours which part decided their vote.*
 
-Most of what this newsletter covers is a vote that went nowhere. This one became law.
-
-On November 19, the Senate passed the Bipartisan American Affordability and Jobs Act, [62 to 33](https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00270.htm). On December 1, the House agreed to it, [249 to 176](https://clerk.house.gov/Votes/2026332). The President [signed it](https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-2347-signed-into-law/) on December 3.
+On November 19, the Senate passed the Bipartisan American Affordability and Jobs Act, [62 to 33](https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00270.htm). On December 1, the House agreed to it, [249 to 176](https://clerk.house.gov/Votes/2026332). On December 3, the President [signed it](https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-2347-signed-into-law/).
 
 ## What it does
 
@@ -18,29 +16,31 @@ It's meant to make it faster to build things in the U.S. Some of what's in it, [
 
 Supporters say it means a faster build-out of power and infrastructure. Opponents say it helps fossil fuels and mining, loosens environmental laws, and makes it harder to challenge a project in court.
 
-## How they split
+## Who broke with their party
 
 **Senate:** Nearly every Republican voted yes. Two voted no: Mike Rounds of South Dakota and Josh Hawley of Missouri. Democrats split. 15 Democrats and independents voted yes, including Chuck Schumer. 31 voted no, including both senators from Georgia, Jon Ossoff and Raphael Warnock.
 
-Jeff Merkley of Oregon, who voted no, said it was "a bill that was dropped as we were leaving for elections" and "needs to be thoughtfully considered in 2027."
-
 **House:** 202 Republicans voted yes and 11 voted no, including Thomas Massie and Chip Roy. 46 Democrats voted yes and 165 voted no. Kevin Kiley, an independent, voted yes.
 
-So most Democrats in both chambers voted against it, and a sizable group voted for it. If you're a Democrat, your members may well have voted differently from each other. If you're a Republican, a few of yours broke with the party.
+Jeff Merkley of Oregon, who voted no, said it was "a bill that was dropped as we were leaving for elections" and "needs to be thoughtfully considered in 2027."
 
-## Ask yours why
+## What a yes or no doesn't tell you
 
-It's law either way, so this isn't about stopping it. It's about knowing why the people who represent you voted the way they did on a bill that will shape power bills and what gets built near you.
+This bill does a lot of things at once. A single yes or no doesn't say which part your member was voting on. So ask:
 
-1. Go to [the House vote on On the Stand](https://onthestand.org/a/#i=Environmental+Protection&at=h119-692) and put in your ZIP code. (Here's [the Senate vote](https://onthestand.org/a/#i=Environmental+Protection&at=s119-929) for your senators.)
-2. Tap **Just ask why, no take**, or **I agree** or **I disagree**. (If they missed the vote, tap **Ask about the missed vote**.)
-3. Add a sentence or two in your own words. We never write or change them.
-4. For your House member, call the Washington office. The number and a short script are on screen. For a senator, tap **Send** with their name on it: the site copies your message and opens their contact form or website, where you paste it and send it.
-5. Come back and tap **I called** (or **I sent it or called**). If you tapped anything except **I agree**, you can then add it to the public count. That sends the vote, the member, the kind of question, the date and your state (and district, for a House member), never your message.
+- Which part decided your vote?
+- If they voted yes: is there any part you'd change, and how will we know the law is working?
+- If they voted no: it's law now, so what would you change?
 
-If an office writes back, forward it to replies@onthestand.org. We publish only the office's answer, never your name or details. Forwarding adds you to this newsletter if you aren't on it yet.
+**Your House member.** Open [the House vote on On the Stand](https://onthestand.org/a/#i=Environmental+Protection&at=h119-692) and enter your ZIP code. Tap **Just ask why, no take**, **I agree** or **I disagree**, then write your question in a sentence or two of your own. The site shows the Washington office number and a short script. Call, then tap **I called**.
 
-Start with your ZIP code at [onthestand.org](https://onthestand.org/a/#i=Environmental+Protection&at=h119-692).
+**Your senators.** Open [the Senate vote](https://onthestand.org/a/#i=Environmental+Protection&at=s119-929) and do the same. Then tap **Send** with the senator's name on it. The site copies your message and opens their contact form or website. Paste it, send it, and tap **I sent it or called**.
+
+If your member missed the vote, the button is **Ask about the missed vote**.
+
+When an office answers, forward the reply to replies@onthestand.org. Forwarding also signs you up for this newsletter.
+
+Your members are one ZIP code away at [onthestand.org](https://onthestand.org/a/#i=Environmental+Protection&at=h119-692).
 
 Shakur
 
@@ -54,3 +54,4 @@ Sources (not for publishing):
 - Rounds and Hawley only R no in the Senate; 15 D and independents yes (14 D plus King), 31 no (30 D plus Sanders), Schumer yes, Ossoff and Warnock no: votes-senate.json s119-929; The Hill.
 - Merkley quote: The Hill (also in syndicated copy, https://www.aol.com/articles/senate-approves-key-permitting-reform-030911000.html).
 - Ask flow: site/a/app.js (House: call script, "I called"; Senate: Send copies and opens the contact form, "I sent it or called"). Public count: site/a/tally.js (no count button after "I agree"; House payload includes district).
+- Rewrite (Dec 6, Fable editorial pass per Shakur): "Members of both parties broke with their side": 2 Senate and 11 House Republicans no; 15 Senate (14 D plus King) and 46 House Democrats yes. "Two weeks": Nov 19 Senate vote to Dec 3 signing.
