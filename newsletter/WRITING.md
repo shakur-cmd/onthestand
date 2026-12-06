@@ -12,11 +12,11 @@ These rules come from Shakur's notes and Fable's review of the Dec 7 to 14 draft
    - What would change your vote?
 
    Ask "why" when you can't find a reason that member has given.
-   - Before: "If they voted no, ask what they'd vote for... A plain 'why did you vote that way?' works too."
+   - Before: `If they voted no, ask what they'd vote for. Either way, ask how they'll vote on the new bill and why. A plain "why did you vote that way?" works too.`
    - After: "Will you vote for H.R. 11236?" and "If it fails or never comes up, what are you doing to move a stock-trading bill forward with nothing else attached?"
 2. **Use the member's own words.** If a member explained their vote, build the question on what they said.
    - Before: after quoting Golden's reason, the post only said "Whether your representative changed or voted the same way six times, and whichever side you're on, you can ask why."
-   - After: "Your office said the 60-day window ended May 1. You voted no on May 14 and yes in June. What changed?"
+   - After: "**Golden:** your office said the 60-day window ended May 1. You voted no on May 14 and yes in June. What changed?"
 3. **Make it work for either side.** Don't guess what the reader thinks or sort readers by party. If a question assumes a side, add one line for readers on the other side.
    - Before: "If you're a Democrat, your members may well have voted differently from each other."
    - After: "If you're against a ban, ask what they'd support instead."
@@ -40,7 +40,7 @@ These rules come from Shakur's notes and Fable's review of the Dec 7 to 14 draft
     - Senate: the reader taps **Send Sen. [Last name] this message**. The site copies the message and opens the senator's contact form or website. The reader pastes and sends it there themselves, or calls instead, and then taps **I sent it or called**.
     - After that: **Add me to the public count**, which isn't shown after **I agree**.
 
-    The site writes the opening line for the reader. It says how the member voted on the linked vote, and with **Just ask why, no take** or **I disagree** it also asks "Why did you vote...?" Every reader must then add their own words. If your question is a different one, such as one about a new bill, tell readers to put it in those words.
+    The site writes the opening line for the reader. It says how the member voted on the linked vote, and with **Just ask why, no take** or **I disagree** it also asks "Why did you vote...?" With **Ask about the missed vote**, it says the member didn't vote and asks "Why did you miss it?" Every reader must then add their own words. If your question is a different one, such as one about a new bill, tell readers to put it in those words.
 
 ## Facts
 
