@@ -1,21 +1,21 @@
 # How to write a post
 
-A post picks one vote, explains it plainly, and gives the reader one good question to ask their member. Read this before you draft, and again before you send a draft to Shakur.
+A post picks one vote, explains it plainly, and gives the reader a clear question to ask their member. Add a follow-up only if it moves the story forward. Read this before you draft, and again before you send a draft to Shakur.
 
-These rules come from Shakur's notes and Fable's review of the Dec 7 to 14 drafts (Dec 6, 2026). Every "Before" below is a line those drafts really had.
+These rules come from Shakur's notes and Fable's review of the Dec 7 to 14 drafts (Dec 6, 2026). Every "Before" and "After" below is quoted from a draft.
 
 ## The question
 
-1. **Ask the question the story leaves open.** If the reasons are already public (a statement, a quote, something attached to the bill that one side objected to), don't ask "why did you vote that way?" Ask the next question:
+1. **Ask the question the record leaves open.** If a member has already explained their vote, don't ask them "why" again. Ask the next question. If a bill bundled two things, the vote can't show where a member stands on either one alone, so ask about that, and don't assume their motive. The next question can be:
    - Would you vote for it with nothing else attached?
    - What are you doing to move it forward?
    - What would change your vote?
 
-   Ask "why" only when no reason is on the record.
+   Ask "why" when you can't find a reason that member has given.
    - Before: "If they voted no, ask what they'd vote for... A plain 'why did you vote that way?' works too."
-   - After: "Will you vote for H.R. 11236? If it fails, what are you doing to move a stock-trading bill forward with nothing else attached?"
+   - After: "Will you vote for H.R. 11236?" and "If it fails or never comes up, what are you doing to move a stock-trading bill forward with nothing else attached?"
 2. **Use the member's own words.** If a member explained their vote, build the question on what they said.
-   - Before: Golden's statement was quoted, and then the post just said "Ask yours."
+   - Before: after quoting Golden's reason, the post only said "Whether your representative changed or voted the same way six times, and whichever side you're on, you can ask why."
    - After: "Your office said the 60-day window ended May 1. You voted no on May 14 and yes in June. What changed?"
 3. **Make it work for either side.** Don't guess what the reader thinks or sort readers by party. If a question assumes a side, add one line for readers on the other side.
    - Before: "If you're a Democrat, your members may well have voted differently from each other."
@@ -37,10 +37,10 @@ These rules come from Shakur's notes and Fable's review of the Dec 7 to 14 draft
 10. **Use the site's real button names:**
     - **Just ask why, no take**, **I agree**, **I disagree**. If the member missed the vote: **Ask about the missed vote**.
     - House: the site shows the office's phone number and a script. Then the reader taps **I called**.
-    - Senate: the reader taps **Send** with the senator's name on it. The site copies the message and opens the senator's contact form. Then the reader taps **I sent it or called**.
+    - Senate: the reader taps **Send Sen. [Last name] this message**. The site copies the message and opens the senator's contact form or website. The reader pastes and sends it there themselves, or calls instead, and then taps **I sent it or called**.
     - After that: **Add me to the public count**, which isn't shown after **I agree**.
 
-    The site starts the message with the linked vote. If your question is about something else, such as a new bill, tell readers to add it in their own words.
+    The site writes the opening line for the reader. It says how the member voted on the linked vote, and with **Just ask why, no take** or **I disagree** it also asks "Why did you vote...?" Every reader must then add their own words. If your question is a different one, such as one about a new bill, tell readers to put it in those words.
 
 ## Facts
 
@@ -59,4 +59,4 @@ These rules come from Shakur's notes and Fable's review of the Dec 7 to 14 draft
 ## Before it goes to Shakur
 
 - A model from the other provider checks the facts and the button names against the site code. If anything changes after that check, it gets checked again.
-- Nothing is published until Shakur approves the exact text. Publishing on Substack emails every subscriber.
+- Nothing is published until Shakur approves the exact text. Substack emails a post to subscribers by default.
