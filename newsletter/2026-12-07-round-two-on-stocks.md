@@ -1,6 +1,6 @@
 # Round two on stocks
 
-*This year's stock-trading ban came with a voter ID rule attached, and it died in the Senate. This week the House is scheduled to vote on one without it. Ask your member if they'll vote yes.*
+*This year's stock-trading bill came with a voter ID rule attached, and it stalled in the Senate. This week the House is scheduled to vote on one without it. Ask your member how they'll vote.*
 
 In a [YouGov poll](https://d3nkl3psvxxpe9.cloudfront.net/documents/econTabReport_haD1h0G.pdf#page=37) taken November 27 to 30, 75% of people said members of Congress should not be allowed to buy and sell individual stocks while in office. That included 81% of Democrats and 73% of Republicans. 6% said they should.
 
@@ -17,7 +17,7 @@ Before the House vote, Republicans added a second thing: a requirement to show p
 
 Chuck Schumer, a Democrat, called it "as ineffective as a screen door on a submarine" and said it "would make voting more difficult in every state than it is now." John Thune, a Republican, said Democrats "can't take yes for an answer" and were "trying to politicize everything going into the election."
 
-So you already know why the vote split. What it can't tell you is how your member would vote on a stock ban with nothing else in it.
+So that vote was on two things at once. It can't tell you how your member would vote on stock trading alone.
 
 There's a tougher Senate bill too, led by Josh Hawley. It would ban trading for members, the President and the Vice President, and require them to sell their stocks. A Senate committee [advanced it](https://www.merkley.senate.gov/committee-advances-peters-hawley-merkley-and-ossoff-bipartisan-legislation-to-ban-member-stock-trading/) in July 2025. It hasn't had a floor vote. In July this year, a Democrat, Alex Padilla, [blocked requests](https://www.dailypress.senate.gov/wednesday-july-29-2026/) to pass or hold a vote on the House bill, and a Republican, Bernie Moreno, blocked the same for Hawley's.
 
@@ -25,26 +25,28 @@ There's a tougher Senate bill too, led by Josh Hawley. It would ban trading for 
 
 On December 2 the House approved the rules for debating a new version of the same bill, without the voter ID. It hasn't come up for a vote.
 
-Instead, [the House schedule for the week of December 7](https://www.majorityleader.gov/schedule/weekly-schedule.htm) lists a different bill from Anna Paulina Luna of Florida, the Banning Congressional, Presidential and Judicial Stock Trading Act (H.R. 11236). [Its text](https://docs.house.gov/billsthisweek/20261207/STOCKSBAN_xml.pdf) is about stock trading only. No voter ID. No election rules. It:
+Instead, [the House schedule for the week of December 7](https://www.majorityleader.gov/schedule/weekly-schedule.htm) lists a different bill from Anna Paulina Luna of Florida, the Banning Congressional, Presidential and Judicial Stock Trading Act (H.R. 11236). [Its text](https://docs.house.gov/billsthisweek/20261207/STOCKSBAN_xml.pdf) is about stock trading. It doesn't add a voter ID requirement or change how people vote. It:
 
 - Covers members of Congress, federal judges, the President, the Vice President, special government employees and senior executive branch officials. It also covers the spouses and dependent children of everyone in that list except the senior officials.
 - Bars them from buying stocks, crypto and similar investments. Diversified, publicly traded funds, Treasury bonds and a few others don't count.
 - Lets them sell only with an ethics waiver, which they can ask for after listed life events like a death in the family, a new child, a divorce or a serious illness, and with a public notice 7 to 14 days ahead.
 
-It's scheduled under a fast-track process that takes two-thirds of those voting, so neither party can pass it alone. Schedules change, so it may not come up.
+It's scheduled under a fast-track process that takes two-thirds of those voting. If everyone votes, neither party has enough on its own. Schedules change, so it may not come up.
 
 ## Two questions
 
-Skip "why did you vote that way?" Ask your House member these:
+Ask your House member two things:
 
 - Will you vote for H.R. 11236?
-- If it fails or never comes up, what are you doing to get a stock-trading ban passed with nothing else attached?
+- If it fails or never comes up, what are you doing to move a stock-trading bill forward with nothing else attached?
 
-Your senators can't vote on it unless the House passes it. Ask them if they'd vote for a ban with nothing else attached, and what they're doing to get one to the floor.
+The Senate can't take up H.R. 11236 until the House passes it. Ask your senators the same two things about a bill with nothing else attached.
+
+If you're against a ban, ask what they'd support instead.
 
 1. Open [the House vote on On the Stand](https://onthestand.org/a/#i=Congress&at=h119-640) and enter your ZIP code. Your senators are on [the Senate vote](https://onthestand.org/a/#i=Congress&at=s119-912).
-2. Tap **Just ask why, no take**, **I agree** or **I disagree**. Those are about the round one vote. If your member missed it, tap **Ask about the missed vote**.
-3. Write your question in a sentence or two of your own.
+2. Tap **Just ask why, no take**, **I agree** or **I disagree**. The site starts your message with the round one vote. If your member missed it, tap **Ask about the missed vote**.
+3. Add your questions in a sentence or two of your own. The site tells you if it needs more.
 4. House member: call the Washington office. The number and a short script are on screen. Then tap **I called**. Senator: tap **Send** with their name on it. The site copies your message and opens their contact form or website. Paste it, send it, then tap **I sent it or called**.
 
 If you didn't tap **I agree**, one more tap adds your ask to the public count.
@@ -70,3 +72,4 @@ Sources (not for publishing):
 - TO CHECK BEFORE PUBLISHING: the weekly schedule still lists H.R. 11236, and the House hasn't voted on it yet. If it has, rewrite "Round two" around that vote (refresh site data first so it's on the site).
 - Ask flow: site/a/app.js; public count: site/a/tally.js (no count button after "I agree"; House payload includes district).
 - Rewrite (Dec 6, Fable editorial pass per Shakur): ask is now "will you vote for H.R. 11236" and "what are you doing to pass a ban with nothing attached". H.R. 11236 has no voter ID or election provisions: pdftotext of docs.house.gov STOCKSBAN_xml.pdf checked Dec 6, the only election mention is a definition citing section 301(8) of the Federal Election Campaign Act. Weekly schedule re-checked Dec 6, still lists H.R. 11236. "Neither party can pass it alone": two-thirds rule, and neither party holds two-thirds (218 R, Kiley I, rest D per votes-house.json). Rule vote h119-696 (212-206, all 211 voting R plus Kiley yes, all 206 voting D no; also covered H.R. 3495 and H.R. 5267) not used in the post.
+- Codex fact check of the rewrite (Dec 6): softened "died" to "stalled" (Senate vote was on advancing, not passage); "No election rules" replaced since H.R. 11236 bars using campaign contributions for its penalties (proposed 13153(b)(3)); two-thirds counts those voting yes or no, so "if everyone votes"; Senate line now says H.R. 11236 specifically; message opener on the site is about the round one vote (app.js 2105-2115). House size Dec 3: 218 R, 213 D, 1 I (Clerk roll 339).

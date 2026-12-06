@@ -32,11 +32,11 @@ This bill does a lot of things at once. A single yes or no doesn't say which par
 - If they voted yes: is there any part you'd change, and how will we know the law is working?
 - If they voted no: it's law now, so what would you change?
 
-**Your House member.** Open [the House vote on On the Stand](https://onthestand.org/a/#i=Environmental+Protection&at=h119-692) and enter your ZIP code. Tap **Just ask why, no take**, **I agree** or **I disagree**, then write your question in a sentence or two of your own. The site shows the Washington office number and a short script. Call, then tap **I called**.
+**Your House member.** Open [the House vote on On the Stand](https://onthestand.org/a/#i=Environmental+Protection&at=h119-692) and enter your ZIP code. Tap **Just ask why, no take**, **I agree** or **I disagree**, then write your question in a sentence or two of your own. The site tells you if it needs more. The site shows the Washington office number and a short script. Call, then tap **I called**.
 
 **Your senators.** Open [the Senate vote](https://onthestand.org/a/#i=Environmental+Protection&at=s119-929) and do the same. Then tap **Send** with the senator's name on it. The site copies your message and opens their contact form or website. Paste it, send it, and tap **I sent it or called**.
 
-If your member missed the vote, the button is **Ask about the missed vote**.
+If your member missed the vote, the button is **Ask about the missed vote**. If you didn't tap **I agree**, you can then tap **Add me to the public count**.
 
 When an office answers, forward the reply to replies@onthestand.org. Forwarding also signs you up for this newsletter.
 
@@ -55,3 +55,4 @@ Sources (not for publishing):
 - Merkley quote: The Hill (also in syndicated copy, https://www.aol.com/articles/senate-approves-key-permitting-reform-030911000.html).
 - Ask flow: site/a/app.js (House: call script, "I called"; Senate: Send copies and opens the contact form, "I sent it or called"). Public count: site/a/tally.js (no count button after "I agree"; House payload includes district).
 - Rewrite (Dec 6, Fable editorial pass per Shakur): "Members of both parties broke with their side": 2 Senate and 11 House Republicans no; 15 Senate (14 D plus King) and 46 House Democrats yes. "Two weeks": Nov 19 Senate vote to Dec 3 signing.
+- Codex fact check of the rewrite (Dec 6): added the public count button (tally.js:43, "Add me to the public count") and that the site asks for more words if needed (app.js 2158-2176).
