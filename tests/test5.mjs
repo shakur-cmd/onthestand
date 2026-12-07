@@ -41,13 +41,15 @@ await sec.locator('summary').click();
 // Order: your members first, newest first; then others newest first.
 const mineIds = new Set([m.id, ...members.filter((x) => x.current !== false && x.chamber === 'senate' && x.state === m.state).map((x) => x.id)]);
 // One card per member: a member with several statements is placed by their newest one, with the rest beside it.
-const newestGrouped = (l) => { const g = new Map(); for (const s of [...l].sort((a, c) => dateOf(c).localeCompare(dateOf(a)))) { const k = s.member || s.name; if (!g.has(k)) g.set(k, []); g.get(k).push(s); } return [...g.values()].flat(); };
+const newestGrouped = (l) => { const g = new Map(); for (const s of [...l].sort((a, c) => dateOf(c).localeCompare(dateOf(a)))) { const k = s.member || s.name; if (!g.has(k)) g.set(k, []); g.get(k).push(s); } return [...g.values()]; };
 const expected = [...newestGrouped(here.filter((s) => mineIds.has(s.member))), ...newestGrouped(here.filter((s) => !mineIds.has(s.member)))];
+const shownCards = await sec.locator('.stmtcard').evaluateAll((els) => els.map((c) => [...c.querySelectorAll('.stmt')].map((e) => e.dataset.st)));
 const cards = sec.locator('.stmt');
 const shownIds = await cards.evaluateAll((els) => els.map((e) => e.dataset.st));
 const firstMine = here.filter((s) => mineIds.has(s.member)).length;
 check(shownIds.slice(0, firstMine).every((id) => mineIds.has((here.find((s) => s.id === id) || {}).member)), 'your members\' statements come first');
-check(JSON.stringify(shownIds.map((id) => dateOf(here.find((s) => s.id === id)))) === JSON.stringify(expected.map(dateOf)), 'newest first within each group');
+const datesOf = (cs) => JSON.stringify(cs.map((c) => c.map((x) => dateOf(typeof x === 'string' ? here.find((s) => s.id === x) : x))));
+check(datesOf(shownCards) === datesOf(expected), 'one card per member, newest first within each group');
 check((await sec.locator('.stmt .qreact').count()) === firstMine, `agree and disagree only on your members' ${firstMine} statements`);
 
 // Each card: topic, date, source link. One shared topic is said once, in the intro.

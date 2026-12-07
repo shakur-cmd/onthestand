@@ -298,19 +298,19 @@ Sources by vote (entry id suffix: outlet, date, URL):
 
 # Weekly refresh, 2026-12-07
 
-No new roll calls this week: Voteview still ends Dec 3 in both chambers (Senate 952, House 699), the same as the Dec 5 build. The 40 new statements cover the Nov 30 to Dec 3 votes, which had none yet, and between-vote remarks from Dec 1 to 5.
+No new roll calls this week: Voteview still ends Dec 3 in both chambers (Senate 952, House 699), the same as the Dec 5 build. The 36 new statements cover the Nov 30 to Dec 3 votes, which had none yet, and between-vote remarks from Dec 1 to 5.
 
-## Added (40)
+## Added (36)
 
 | Vote or issue | D | R |
 |---|---|---|
 | h119-692, permitting overhaul (BAAJA), 249-176 | 8 (4 yes, 4 no) | 3 (Westerman, Cole yes; Roy no) |
-| h119-693, Epstein Files Transparency Act II, 419-4 | 2 (Khanna yes; Pressley did not vote) | 3 (Massie yes; Rutherford, McClintock no) |
+| h119-693, Epstein Files Transparency Act II, 419-4 | 1 (Khanna yes) | 3 (Massie yes; Rutherford, McClintock no) |
 | s119-944, ICE student visa rule, motion to proceed rejected | 1 (Durbin) | 0 |
 | s119-947 / s119-950, California port waiver resolutions | 2 (Padilla) | 1 (Moreno) |
 | Immigration (between votes) | 2 | 2 |
 | Health | 2 | 2 |
-| International Affairs | 1 | 3 |
+| International Affairs | 1 | 1 |
 | Economics and Public Finance | 2 | 2 |
 | Armed Forces and National Security | 1 | 1 |
 | Crime and Law Enforcement | 1 | 1 |
@@ -319,8 +319,9 @@ New `declined`: Kaine, Dec 1 (Daily Montanan). Asked what emergency defense amou
 
 ## Judgment calls and gaps
 
-- **Pressley (h119-693)** rests on her office's statement, reported by Newsweek, that she was treated for a medical emergency. Same pattern as the McConnell entry. No quote.
+- **Codex review (GPT-6.2 Astra) changes:** dropped Pressley (her office's medical update did not address the vote), Kennedy and Cramer (the releases do not date the floor speech or forum panel, and the page shows the date as the day said), and Wicker's undated "needs more work" on Iran funding, replaced by his Dec. 1 interviews on attaching the NDAA to the stopgap. Fixed: Padilla's s119-950 quote now covers both waiver resolutions; Kaine's declined topic narrowed to "Emergency defense spending in a funding deal"; Auchincloss timing unknown; Raskin "deployed" wording; Auchincloss health bills wording; before-vote timing for Huffman, Massie, Durbin.
 - **No quote:** Auchincloss on h119-692 (the WBUR page paraphrases him), McClintock (Daily Beast describes his website vote note; the note itself could not be loaded).
+- **Kennedy (Dec 3) and Cramer (Dec 5)** were left out: their releases carry speeches without dating them.
 - **Moreno's release** is dated Dec 4 and says the resolution passed "today". The release's own date is used.
 - **Zinke:** NBC Montana says he "backed the bill", but Voteview records him as no on h119-692. He is left out; the vote file is the record.
 - **Thin:** no Republican statement on s119-944 (Collins, the only R yes, had nothing findable) or s119-947; nothing from Cassidy or Curtis, the R no votes on the California waivers. Epstein no voters Sessions and Higgins had only "did not immediately respond", which is not a refusal. Armed Forces and Crime have one entry per party; International Affairs has one Democrat; no dated tariff statements. Panel-state Republicans are mostly Texas.

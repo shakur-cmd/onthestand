@@ -4238,9 +4238,9 @@
     },
     "issue": "Environmental Protection",
     "saidDate": null,
-    "timing": "after",
+    "timing": "unknown",
     "type": "said",
-    "summary": "After voting yes, Auchincloss said the bill will lower energy bills and speed up renewable energy projects, according to WBUR. He was one of 46 Democrats who voted yes.",
+    "summary": "WBUR reported on Dec. 2 that Auchincloss said the bill will lower energy bills and speed up renewable energy projects. He was one of 46 Democrats who voted yes.",
     "source": {
       "url": "https://www.wbur.org/news/2026/12/02/baaja-auchincloss-renewable-permitting",
       "outlet": "WBUR",
@@ -4300,7 +4300,7 @@
     },
     "issue": "Environmental Protection",
     "saidDate": "2026-12-01",
-    "timing": "day-of",
+    "timing": "before",
     "type": "said",
     "summary": "On the House floor before the vote, Huffman, the top Democrat on the Natural Resources Committee, urged Democrats to vote against the bill. He voted no.",
     "quote": "if it’s enacted as written it will be remembered as the most sweeping rollback of environmental protections in modern history.",
@@ -4363,9 +4363,9 @@
     },
     "issue": "Law",
     "saidDate": "2026-12-01",
-    "timing": "day-of",
+    "timing": "before",
     "type": "said",
-    "summary": "On the House floor before the vote on his bill, Massie said millions of files had still not been released. He voted yes.",
+    "summary": "On the House floor before the vote on his bill, Massie said probably 3 million more files had not been seen. He voted yes.",
     "quote": "We haven’t seen probably 3 million more files, and we deserve justice.",
     "source": {
       "url": "https://rollcall.com/2026/12/01/second-epstein-files-bill-passes-house-massie-swan-song",
@@ -4436,26 +4436,6 @@
     }
   },
   {
-    "id": "h119-693-pressley",
-    "member": "P000617",
-    "event": {
-      "kind": "roll",
-      "voteId": "h119-693",
-      "title": "Epstein Files Transparency Act II, passed 419-4",
-      "date": "2026-12-01"
-    },
-    "issue": "Law",
-    "saidDate": null,
-    "timing": "after",
-    "type": "said",
-    "summary": "Newsweek reported that Pressley missed the vote after being taken to a hospital from the Capitol following a medical emergency. Her office said she was treated for acute severe hypertension and discharged early Wednesday. She did not vote.",
-    "source": {
-      "url": "https://newsweek.com/full-list-of-house-republicans-who-voted-against-epstein-files-bill-12784577",
-      "outlet": "Newsweek",
-      "date": "2026-12-02"
-    }
-  },
-  {
     "id": "s119-944-durbin",
     "member": "D000563",
     "event": {
@@ -4466,7 +4446,7 @@
     },
     "issue": "Immigration",
     "saidDate": "2026-12-02",
-    "timing": "day-of",
+    "timing": "before",
     "type": "said",
     "summary": "Speaking on the Senate floor shortly before the vote on his resolution, Durbin said many students and researchers need more than four years to finish their training. He voted yes.",
     "quote": "it often takes more than four years to complete the training and education.",
@@ -4510,8 +4490,8 @@
     "saidDate": "2026-12-02",
     "timing": "before",
     "type": "said",
-    "summary": "On the Senate floor the day before the votes on the two California waiver resolutions, Padilla said senators backing them would be approving an EPA action that violates a court order. He voted no.",
-    "quote": "By supporting the CRA, senators would be rubber stamping an EPA action that is in violation of a court order,",
+    "summary": "On the Senate floor the day before the votes, Padilla said the two California waiver resolutions went against a precedent Senate Republicans had set themselves. He voted no.",
+    "quote": "considering now two more efforts to overturn California waivers that violate the new precedent that even the Republican majority previously set",
     "source": {
       "url": "https://www.padilla.senate.gov/newsroom/press-releases/watch-padilla-slams-republicans-reckless-attempts-to-revoke-californias-clean-air-act-waivers/",
       "outlet": "Office of Sen. Alex Padilla",
@@ -4553,7 +4533,7 @@
     "type": "said",
     "joint": true,
     "jointWith": "Rep. Jayapal",
-    "summary": "On Dec. 3, Raskin and Rep. Jayapal sent three letters opening an inquiry into deaths in ICE custody, the hiring of agents before background checks were finished, and a no-bid legal services contract for unaccompanied children. Their joint statement said ICE was failing its legal duties despite record funding.",
+    "summary": "On Dec. 3, Raskin and Rep. Jayapal sent three letters opening an inquiry into deaths in ICE custody, whistleblower allegations that agents were deployed before their background checks were complete, and a no-bid legal services contract for unaccompanied children. Their joint statement said ICE was failing its legal duties despite record funding.",
     "quote": "The American people deserve to know why, despite historic funding levels, ICE is so profoundly failing its basic legal duties",
     "source": {
       "url": "https://www.commondreams.org/news/jayapal-raskin-ice-accountability",
@@ -4655,7 +4635,7 @@
     "saidDate": "2026-12-02",
     "timing": "n/a",
     "type": "said",
-    "summary": "On Dec. 2, Auchincloss and a bipartisan group of House members introduced four bills meant to lower prescription drug prices, including faster approval of biosimilars and more U.S. generic drug manufacturing.",
+    "summary": "On Dec. 2, Auchincloss and a bipartisan group of House members introduced four bills meant to lower prescription drug prices, including limits on rebate agreements that disadvantage biosimilars and more U.S. generic drug manufacturing.",
     "quote": "These bills tackle different areas but they have one theme: lower prices.",
     "source": {
       "url": "https://auchincloss.house.gov/media/press-releases/auchincloss-bipartisan-prescription-drug-bills",
@@ -4726,46 +4706,6 @@
     }
   },
   {
-    "id": "iss-iran-wicker-20261201",
-    "member": "W000437",
-    "event": {
-      "kind": "issue",
-      "title": "The Iran war",
-      "date": "2026-12-01"
-    },
-    "issue": "International Affairs",
-    "saidDate": "2026-12-01",
-    "timing": "n/a",
-    "type": "said",
-    "summary": "On Dec. 1, Wicker, the Armed Services chairman, said the Democrats' proposed language limiting Iran war funding in the stopgap bill needed more work.",
-    "quote": "needs more work",
-    "source": {
-      "url": "https://breakingdefense.com/2026/12/senate-democrats-propose-adding-iran-war-funding-restrictions-to-cr/",
-      "outlet": "Breaking Defense",
-      "date": "2026-12-01"
-    }
-  },
-  {
-    "id": "iss-iran-kennedy-20261203",
-    "member": "K000393",
-    "event": {
-      "kind": "issue",
-      "title": "The Iran war",
-      "date": "2026-12-03"
-    },
-    "issue": "International Affairs",
-    "saidDate": "2026-12-03",
-    "timing": "n/a",
-    "type": "said",
-    "summary": "In a Senate floor speech released by his office on Dec. 3, Kennedy said Republicans would not agree to stop defense money for the Iran war, called the Democrats' defensive-only funding language a fiction, and predicted there would be no shutdown.",
-    "quote": "We will never agree to surrender in Iran that puts our sailors and our people at risk.",
-    "source": {
-      "url": "https://www.kennedy.senate.gov/2026/12/03/kennedy-warns-senate-to-watch-out-for-year-end-omnibus-thats-where-a-lot-of-the-snakes-slither-in/",
-      "outlet": "Office of Sen. John Kennedy",
-      "date": "2026-12-03"
-    }
-  },
-  {
     "id": "iss-alliances-cornyn-20261203",
     "member": "C001056",
     "event": {
@@ -4830,7 +4770,7 @@
     "member": "K000384",
     "event": {
       "kind": "issue",
-      "title": "Government funding and shutdown",
+      "title": "Emergency defense spending in a funding deal",
       "date": "2026-12-01"
     },
     "issue": "Economics and Public Finance",
@@ -4888,26 +4828,6 @@
     }
   },
   {
-    "id": "iss-defense-cramer-20261205",
-    "member": "C001096",
-    "event": {
-      "kind": "issue",
-      "title": "National Defense Strategy",
-      "date": "2026-12-05"
-    },
-    "issue": "Armed Forces and National Security",
-    "saidDate": "2026-12-05",
-    "timing": "n/a",
-    "type": "said",
-    "summary": "At the Reagan National Defense Forum, in remarks released Dec. 5, Cramer objected to the 2026 National Defense Strategy calling U.S. allies dependents and said the threat is not limited to two near-peer adversaries.",
-    "quote": "There is a real danger in thinking the threat to the United States is just two prominent near-peer adversaries",
-    "source": {
-      "url": "https://www.cramer.senate.gov/news/press-releases/cramer-joins-defense-leaders-to-tackle-us-military-strategy-at-reagan-forum",
-      "outlet": "Office of Sen. Kevin Cramer",
-      "date": "2026-12-05"
-    }
-  },
-  {
     "id": "iss-crime-ossoff-20261204",
     "member": "O000174",
     "event": {
@@ -4945,6 +4865,25 @@
       "url": "https://www.cornyn.senate.gov/news/cornyn-klobuchar-introduce-bill-to-help-law-enforcement-respond-to-individuals-in-crisis/",
       "outlet": "Office of Sen. John Cornyn",
       "date": "2026-12-03"
+    }
+  },
+  {
+    "id": "iss-ndaa-wicker-20261201",
+    "member": "W000437",
+    "event": {
+      "kind": "issue",
+      "title": "The annual defense bill (NDAA)",
+      "date": "2026-12-01"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-01",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In interviews with reporters on Dec. 1, Wicker, the Armed Services chairman, said he would support attaching the annual defense bill to the stopgap funding bill, according to Breaking Defense.",
+    "source": {
+      "url": "https://breakingdefense.com/2026/12/senate-democrats-propose-adding-iran-war-funding-restrictions-to-cr/",
+      "outlet": "Breaking Defense",
+      "date": "2026-12-01"
     }
   }
 ]
