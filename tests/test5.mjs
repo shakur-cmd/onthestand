@@ -40,7 +40,9 @@ await sec.locator('summary').click();
 
 // Order: your members first, newest first; then others newest first.
 const mineIds = new Set([m.id, ...members.filter((x) => x.current !== false && x.chamber === 'senate' && x.state === m.state).map((x) => x.id)]);
-const expected = [...here.filter((s) => mineIds.has(s.member)).sort((a, c) => dateOf(c).localeCompare(dateOf(a))), ...here.filter((s) => !mineIds.has(s.member)).sort((a, c) => dateOf(c).localeCompare(dateOf(a)))];
+// One card per member: a member with several statements is placed by their newest one, with the rest beside it.
+const newestGrouped = (l) => { const g = new Map(); for (const s of [...l].sort((a, c) => dateOf(c).localeCompare(dateOf(a)))) { const k = s.member || s.name; if (!g.has(k)) g.set(k, []); g.get(k).push(s); } return [...g.values()].flat(); };
+const expected = [...newestGrouped(here.filter((s) => mineIds.has(s.member))), ...newestGrouped(here.filter((s) => !mineIds.has(s.member)))];
 const cards = sec.locator('.stmt');
 const shownIds = await cards.evaluateAll((els) => els.map((e) => e.dataset.st));
 const firstMine = here.filter((s) => mineIds.has(s.member)).length;

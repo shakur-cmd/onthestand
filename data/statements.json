@@ -4121,5 +4121,830 @@
       "outlet": "Office of Sen. Elizabeth Warren",
       "date": "2026-11-17"
     }
+  },
+  {
+    "id": "h119-692-westerman",
+    "member": "W000821",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-692",
+      "title": "Final House passage of the permitting overhaul (H.R. 2347), passed 249-176",
+      "date": "2026-12-01"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": "2026-12-01",
+    "timing": "day-of",
+    "type": "said",
+    "summary": "During floor debate on the day of the vote, Westerman, chair of the House Natural Resources Committee, spoke for the bill. He voted yes.",
+    "quote": "BAAJA puts everybody on an even playing field so America can start building again.",
+    "source": {
+      "url": "https://web.archive.org/web/20261203125329/https://www.newsfromthestates.com/article/us-house-clears-bill-streamline-federal-environmental-permitting",
+      "outlet": "States Newsroom (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "h119-692-cole",
+    "member": "C001053",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-692",
+      "title": "Final House passage of the permitting overhaul (H.R. 2347), passed 249-176",
+      "date": "2026-12-01"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": null,
+    "timing": "unknown",
+    "type": "said",
+    "summary": "Cole, a member of the Chickasaw Nation, said he had concerns about the bill's historic preservation section but that Congress had to act now, and that he plans to reintroduce legislation on tribal rights. He voted yes.",
+    "quote": "We don’t live in that perfect world, we have to act now.",
+    "source": {
+      "url": "https://rollcall.com/2026/12/01/permitting-overhaul-package-on-way-to-trumps-desk",
+      "outlet": "Roll Call",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "h119-692-roy",
+    "member": "R000614",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-692",
+      "title": "Final House passage of the permitting overhaul (H.R. 2347), passed 249-176",
+      "date": "2026-12-01"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": "2026-12-01",
+    "timing": "day-of",
+    "type": "said",
+    "summary": "In a news release on the day of the vote, Roy said the bill would expand federal use of eminent domain for transmission lines. He was one of 11 Republicans who voted no.",
+    "quote": "We cannot ignore the consequences of the expansion of federal eminent domain for the taking of private property for private profits in the development of transmission lines,",
+    "source": {
+      "url": "https://www.texastribune.org/2026/12/02/texas-federal-energy-permitting-reform-bill-congress-gulf-coast/",
+      "outlet": "The Texas Tribune",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "id": "h119-692-cuellar",
+    "member": "C001063",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-692",
+      "title": "Final House passage of the permitting overhaul (H.R. 2347), passed 249-176",
+      "date": "2026-12-01"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": null,
+    "timing": "unknown",
+    "type": "said",
+    "summary": "Cuellar told The Texas Tribune he would rather pass the bill now than wait for the next Congress. He was one of 46 Democrats who voted yes.",
+    "quote": "I’d rather get it done now,",
+    "source": {
+      "url": "https://www.texastribune.org/2026/12/02/texas-federal-energy-permitting-reform-bill-congress-gulf-coast/",
+      "outlet": "The Texas Tribune",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "id": "h119-692-fletcher",
+    "member": "F000468",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-692",
+      "title": "Final House passage of the permitting overhaul (H.R. 2347), passed 249-176",
+      "date": "2026-12-01"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": "2026-12-01",
+    "timing": "day-of",
+    "type": "said",
+    "summary": "On the day of the vote, Fletcher wrote on X that the bill was the best chance to change a broken permitting process, while calling it not perfect. She was one of 46 Democrats who voted yes.",
+    "quote": "to enact much-needed changes to a process that is broken and holding us back,",
+    "source": {
+      "url": "https://www.texastribune.org/2026/12/02/texas-federal-energy-permitting-reform-bill-congress-gulf-coast/",
+      "outlet": "The Texas Tribune",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "id": "h119-692-auchincloss",
+    "member": "A000148",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-692",
+      "title": "Final House passage of the permitting overhaul (H.R. 2347), passed 249-176",
+      "date": "2026-12-01"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": null,
+    "timing": "after",
+    "type": "said",
+    "summary": "After voting yes, Auchincloss said the bill will lower energy bills and speed up renewable energy projects, according to WBUR. He was one of 46 Democrats who voted yes.",
+    "source": {
+      "url": "https://www.wbur.org/news/2026/12/02/baaja-auchincloss-renewable-permitting",
+      "outlet": "WBUR",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "id": "h119-692-gluesenkamp-perez",
+    "member": "G000600",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-692",
+      "title": "Final House passage of the permitting overhaul (H.R. 2347), passed 249-176",
+      "date": "2026-12-01"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": null,
+    "timing": "unknown",
+    "type": "said",
+    "summary": "In a statement, Gluesenkamp Perez called the bill an important step toward lowering prices. She was one of 46 Democrats who voted yes.",
+    "quote": "an incredibly important step",
+    "source": {
+      "url": "https://www.kuow.org/governing/2026-12-02/bipartisan-permitting-bill-splits-washington-democrats",
+      "outlet": "KUOW",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "id": "h119-692-jeffries",
+    "member": "J000294",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-692",
+      "title": "Final House passage of the permitting overhaul (H.R. 2347), passed 249-176",
+      "date": "2026-12-01"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": "2026-11-30",
+    "timing": "before",
+    "type": "said",
+    "summary": "The day before the vote, Jeffries, the House Democratic leader, said most House Democrats had real concerns with the bill. He voted no.",
+    "quote": "I think the overwhelming majority of House Democrats have real concerns with the legislation",
+    "source": {
+      "url": "https://rollcall.com/2026/12/01/down-to-the-wire-on-permitting-bill-as-house-vote-nears",
+      "outlet": "Roll Call",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "h119-692-huffman",
+    "member": "H001068",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-692",
+      "title": "Final House passage of the permitting overhaul (H.R. 2347), passed 249-176",
+      "date": "2026-12-01"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": "2026-12-01",
+    "timing": "day-of",
+    "type": "said",
+    "summary": "On the House floor before the vote, Huffman, the top Democrat on the Natural Resources Committee, urged Democrats to vote against the bill. He voted no.",
+    "quote": "if it’s enacted as written it will be remembered as the most sweeping rollback of environmental protections in modern history.",
+    "source": {
+      "url": "https://web.archive.org/web/20261203125329/https://www.newsfromthestates.com/article/us-house-clears-bill-streamline-federal-environmental-permitting",
+      "outlet": "States Newsroom (Wayback Machine copy)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "h119-692-casar",
+    "member": "C001131",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-692",
+      "title": "Final House passage of the permitting overhaul (H.R. 2347), passed 249-176",
+      "date": "2026-12-01"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": "2026-11-30",
+    "timing": "before",
+    "type": "said",
+    "summary": "The day before the vote, Casar wrote on X that Democrats could get a better bill if they stuck together and urged them to vote no on the rule. He voted no.",
+    "quote": "We need permitting reform, but we can get much better than BAAJA if House Dems stick together on this,",
+    "source": {
+      "url": "https://www.texastribune.org/2026/12/02/texas-federal-energy-permitting-reform-bill-congress-gulf-coast/",
+      "outlet": "The Texas Tribune",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "id": "h119-692-ramirez",
+    "member": "R000617",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-692",
+      "title": "Final House passage of the permitting overhaul (H.R. 2347), passed 249-176",
+      "date": "2026-12-01"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": "2026-12-01",
+    "timing": "day-of",
+    "type": "said",
+    "summary": "At a press conference on the day of the vote, Ramirez said the bill threatened her community's ability to push back on Homeland Security detention sites. She voted no.",
+    "quote": "threatens our community’s ability to disrupt DHS’s warehouse and detention for-profit scheme,",
+    "source": {
+      "url": "https://theintercept.com/2026/12/01/baaja-house-vote-ice-detention-centers/",
+      "outlet": "The Intercept",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "h119-693-massie",
+    "member": "M001184",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-693",
+      "title": "Epstein Files Transparency Act II, passed 419-4",
+      "date": "2026-12-01"
+    },
+    "issue": "Law",
+    "saidDate": "2026-12-01",
+    "timing": "day-of",
+    "type": "said",
+    "summary": "On the House floor before the vote on his bill, Massie said millions of files had still not been released. He voted yes.",
+    "quote": "We haven’t seen probably 3 million more files, and we deserve justice.",
+    "source": {
+      "url": "https://rollcall.com/2026/12/01/second-epstein-files-bill-passes-house-massie-swan-song",
+      "outlet": "Roll Call",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "h119-693-khanna",
+    "member": "K000389",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-693",
+      "title": "Epstein Files Transparency Act II, passed 419-4",
+      "date": "2026-12-01"
+    },
+    "issue": "Law",
+    "saidDate": "2026-12-01",
+    "timing": "day-of",
+    "type": "said",
+    "summary": "On the day of the vote, Khanna dismissed concerns that the bill could compromise victims' privacy. He voted yes.",
+    "quote": "a bunch of hogwash",
+    "source": {
+      "url": "https://rollcall.com/2026/12/01/second-epstein-files-bill-passes-house-massie-swan-song",
+      "outlet": "Roll Call",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "h119-693-rutherford",
+    "member": "R000609",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-693",
+      "title": "Epstein Files Transparency Act II, passed 419-4",
+      "date": "2026-12-01"
+    },
+    "issue": "Law",
+    "saidDate": null,
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement after the vote, Rutherford, a former sheriff, said existing law already meets the bill's goals and that he voted no to protect victims. He was one of four Republicans who voted no.",
+    "quote": "I voted no on this extrajudicial bill because I believe we must protect victims first and preserve justice.",
+    "source": {
+      "url": "https://jaxtoday.org/?p=124164",
+      "outlet": "Jacksonville Today",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "id": "h119-693-mcclintock",
+    "member": "M001177",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-693",
+      "title": "Epstein Files Transparency Act II, passed 419-4",
+      "date": "2026-12-01"
+    },
+    "issue": "Law",
+    "saidDate": null,
+    "timing": "after",
+    "type": "said",
+    "summary": "In a vote note on his website explaining his no vote, McClintock said the earlier mass release of Epstein records led to victim photos being disclosed, unproven claims and doxxing, according to The Daily Beast. He was one of four Republicans who voted no.",
+    "source": {
+      "url": "https://www.thedailybeast.com/four-republicans-who-voted-against-epstein-files-act-revealed",
+      "outlet": "The Daily Beast",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "h119-693-pressley",
+    "member": "P000617",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-693",
+      "title": "Epstein Files Transparency Act II, passed 419-4",
+      "date": "2026-12-01"
+    },
+    "issue": "Law",
+    "saidDate": null,
+    "timing": "after",
+    "type": "said",
+    "summary": "Newsweek reported that Pressley missed the vote after being taken to a hospital from the Capitol following a medical emergency. Her office said she was treated for acute severe hypertension and discharged early Wednesday. She did not vote.",
+    "source": {
+      "url": "https://newsweek.com/full-list-of-house-republicans-who-voted-against-epstein-files-bill-12784577",
+      "outlet": "Newsweek",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "id": "s119-944-durbin",
+    "member": "D000563",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-944",
+      "title": "Motion to take up resolution overturning ICE time limit rule for foreign students, rejected 46-52",
+      "date": "2026-12-02"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-02",
+    "timing": "day-of",
+    "type": "said",
+    "summary": "Speaking on the Senate floor shortly before the vote on his resolution, Durbin said many students and researchers need more than four years to finish their training. He voted yes.",
+    "quote": "it often takes more than four years to complete the training and education.",
+    "source": {
+      "url": "https://www.durbin.senate.gov/newsroom/press-releases/senate-republicans-vote-against-durbins-cra-resolution-of-disapproval-regarding-regulation-that-changes-how-international-students-and-journalists-maintain-immigration-status",
+      "outlet": "Office of Sen. Dick Durbin",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "id": "s119-947-padilla",
+    "member": "P000145",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-947",
+      "title": "Overturning EPA approval of California's at-berth ship emissions rule, passed 51-46",
+      "date": "2026-12-03"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": "2026-12-02",
+    "timing": "before",
+    "type": "said",
+    "summary": "On the Senate floor the day before the vote, Padilla said California had already spent heavily to modernize its ports. He voted no.",
+    "quote": "California has invested hundreds of millions of dollars to modernize our ports,",
+    "source": {
+      "url": "https://laist.com/news/climate-environment/senate-votes-to-revoke-california-law-port-ship-pollution",
+      "outlet": "LAist",
+      "date": "2026-12-03"
+    }
+  },
+  {
+    "id": "s119-950-padilla",
+    "member": "P000145",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-950",
+      "title": "Overturning EPA approval of California's harbor craft emissions rule, passed 50-39",
+      "date": "2026-12-03"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": "2026-12-02",
+    "timing": "before",
+    "type": "said",
+    "summary": "On the Senate floor the day before the votes on the two California waiver resolutions, Padilla said senators backing them would be approving an EPA action that violates a court order. He voted no.",
+    "quote": "By supporting the CRA, senators would be rubber stamping an EPA action that is in violation of a court order,",
+    "source": {
+      "url": "https://www.padilla.senate.gov/newsroom/press-releases/watch-padilla-slams-republicans-reckless-attempts-to-revoke-californias-clean-air-act-waivers/",
+      "outlet": "Office of Sen. Alex Padilla",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "id": "s119-950-moreno",
+    "member": "M001242",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-950",
+      "title": "Overturning EPA approval of California's harbor craft emissions rule, passed 50-39",
+      "date": "2026-12-03"
+    },
+    "issue": "Environmental Protection",
+    "saidDate": "2026-12-04",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a release after the vote, Moreno, the Senate sponsor, said overturning the harbor craft rule would keep shipping costs down for Ohio families. He voted yes.",
+    "quote": "Ohio families shouldn’t foot the bill for higher shipping costs because California’s radical left-wing bureaucrats say so,",
+    "source": {
+      "url": "https://www.moreno.senate.gov/newsroom/press-releases/moreno-resolution-scrapping-california-environmental-policy-passes-senate/",
+      "outlet": "Office of Sen. Bernie Moreno",
+      "date": "2026-12-04"
+    }
+  },
+  {
+    "id": "iss-ice-raskin-20261203",
+    "member": "R000606",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-12-03"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-03",
+    "timing": "n/a",
+    "type": "said",
+    "joint": true,
+    "jointWith": "Rep. Jayapal",
+    "summary": "On Dec. 3, Raskin and Rep. Jayapal sent three letters opening an inquiry into deaths in ICE custody, the hiring of agents before background checks were finished, and a no-bid legal services contract for unaccompanied children. Their joint statement said ICE was failing its legal duties despite record funding.",
+    "quote": "The American people deserve to know why, despite historic funding levels, ICE is so profoundly failing its basic legal duties",
+    "source": {
+      "url": "https://www.commondreams.org/news/jayapal-raskin-ice-accountability",
+      "outlet": "Common Dreams",
+      "date": "2026-12-03"
+    }
+  },
+  {
+    "id": "iss-ice-ramirez-20261204",
+    "member": "R000617",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-12-04"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-04",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 4, after body camera footage was released of a Border Patrol agent shooting Marimar Martinez, Ramirez said the footage showed DHS cannot be reformed and called for ICE to be abolished and DHS dismantled.",
+    "quote": "ICE must be abolished, and DHS must be dismantled.",
+    "source": {
+      "url": "https://ramirez.house.gov/media/press-releases/congresswoman-ramirez-statement-following-release-body-camera-footage-cbp",
+      "outlet": "Office of Rep. Delia Ramirez",
+      "date": "2026-12-04"
+    }
+  },
+  {
+    "id": "iss-ice-cornyn-20261203",
+    "member": "C001056",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-12-03"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-03",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In his Dec. 3 farewell speech on the Senate floor, Cornyn said Texans reject open borders and also reject racism and ethno-nationalism, and he criticized efforts to limit the definition of citizenship based on DNA.",
+    "quote": "Nothing could be less Texan or more un-American than trying to limit the definition of citizenship based on someone’s DNA.",
+    "source": {
+      "url": "https://www.cornyn.senate.gov/news/video-cornyn-delivers-farewell-address-on-the-senate-floor/",
+      "outlet": "Office of Sen. John Cornyn",
+      "date": "2026-12-03"
+    }
+  },
+  {
+    "id": "iss-border-cruz-20261204",
+    "member": "C001098",
+    "event": {
+      "kind": "issue",
+      "title": "Border security funding for Texas",
+      "date": "2026-12-04"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-04",
+    "timing": "n/a",
+    "type": "said",
+    "joint": true,
+    "jointWith": "Sen. Cornyn, Sen.-elect Talarico, Gov. Abbott and Gov.-elect Hinojosa",
+    "summary": "On Dec. 4, Cruz signed a joint letter, led by Cornyn and also signed by Democratic Sen.-elect Talarico, asking DOJ and DHS to release federal money reimbursing Texas for more than $11 billion it spent on border security.",
+    "quote": "We ask that the Department of Homeland Security act expeditiously to release the approved $7.5 billion in funding",
+    "source": {
+      "url": "https://www.cornyn.senate.gov/news/cornyn-cruz-talarico-abbott-hinojosa-call-on-doj-and-dhs-to-release-border-security-reimbursement-funds/",
+      "outlet": "Office of Sen. John Cornyn",
+      "date": "2026-12-04"
+    }
+  },
+  {
+    "id": "iss-health-krishnamoorthi-20261202",
+    "member": "K000391",
+    "event": {
+      "kind": "issue",
+      "title": "Vaccine policy at HHS",
+      "date": "2026-12-02"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-02",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 2, Krishnamoorthi sent a letter to HHS Secretary Kennedy asking for records on planned changes to the vaccine injury compensation program, saying the changes could make vaccines harder to get.",
+    "quote": "America’s children deserve vaccine access and policies based on science, not misinformation.",
+    "source": {
+      "url": "https://krishnamoorthi.house.gov/media/press-releases/krishnamoorthi-demands-answers-secretary-kennedy-over-his-efforts-undermine",
+      "outlet": "Office of Rep. Raja Krishnamoorthi",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "id": "iss-health-auchincloss-20261202",
+    "member": "A000148",
+    "event": {
+      "kind": "issue",
+      "title": "Prescription drug prices",
+      "date": "2026-12-02"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-02",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 2, Auchincloss and a bipartisan group of House members introduced four bills meant to lower prescription drug prices, including faster approval of biosimilars and more U.S. generic drug manufacturing.",
+    "quote": "These bills tackle different areas but they have one theme: lower prices.",
+    "source": {
+      "url": "https://auchincloss.house.gov/media/press-releases/auchincloss-bipartisan-prescription-drug-bills",
+      "outlet": "Office of Rep. Jake Auchincloss",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "id": "iss-health-murphy-20261202",
+    "member": "M001210",
+    "event": {
+      "kind": "issue",
+      "title": "Prescription drug prices",
+      "date": "2026-12-02"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-02",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 2, Murphy was one of the bipartisan sponsors of four bills introduced with Rep. Auchincloss to lower prescription drug costs, and said they would strengthen U.S. drug production.",
+    "quote": "These bills would help strengthen domestic production, allow American manufacturers to better compete with foreign producers, and support efforts to lower prescription drug costs for patients.",
+    "source": {
+      "url": "https://auchincloss.house.gov/media/press-releases/auchincloss-bipartisan-prescription-drug-bills",
+      "outlet": "Office of Rep. Jake Auchincloss",
+      "date": "2026-12-02"
+    }
+  },
+  {
+    "id": "iss-health-hawley-20261203",
+    "member": "H001089",
+    "event": {
+      "kind": "issue",
+      "title": "Prescription drug prices",
+      "date": "2026-12-03"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-03",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 3, Hawley and Sen. Van Hollen introduced a bill to delay a new 340B drug-discount rebate program for two years. Hawley said the program would force rural hospitals and pharmacies to close.",
+    "quote": "Congress must protect them immediately by delaying the implementation of any rebate program",
+    "source": {
+      "url": "https://www.hawley.senate.gov/hawley-van-hollen-introduce-bipartisan-bill-to-protect-rural-hospitals/",
+      "outlet": "Office of Sen. Josh Hawley",
+      "date": "2026-12-03"
+    }
+  },
+  {
+    "id": "iss-iran-duckworth-20261201",
+    "member": "D000622",
+    "event": {
+      "kind": "issue",
+      "title": "The Iran war",
+      "date": "2026-12-01"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-01",
+    "timing": "n/a",
+    "type": "said",
+    "joint": true,
+    "jointWith": "Sens. Kaine and Merkley",
+    "summary": "On Dec. 1, Duckworth, Kaine and Merkley announced an amendment to the government funding bill that would bar Pentagon money for the use of force against Iran, including a naval blockade, until Congress authorizes it, with exceptions for self-defense.",
+    "quote": "It’s become clear that defunding the war is the only way to finish the job and bring Trump’s war machine to a grinding halt.",
+    "source": {
+      "url": "https://www.duckworth.senate.gov/news/press-releases/duckworth-kaine-merkley-announce-new-amendment-to-cut-off-funding-from-trumps-illegal-iran-war",
+      "outlet": "Office of Sen. Tammy Duckworth",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "iss-iran-wicker-20261201",
+    "member": "W000437",
+    "event": {
+      "kind": "issue",
+      "title": "The Iran war",
+      "date": "2026-12-01"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-01",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 1, Wicker, the Armed Services chairman, said the Democrats' proposed language limiting Iran war funding in the stopgap bill needed more work.",
+    "quote": "needs more work",
+    "source": {
+      "url": "https://breakingdefense.com/2026/12/senate-democrats-propose-adding-iran-war-funding-restrictions-to-cr/",
+      "outlet": "Breaking Defense",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "iss-iran-kennedy-20261203",
+    "member": "K000393",
+    "event": {
+      "kind": "issue",
+      "title": "The Iran war",
+      "date": "2026-12-03"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-03",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Senate floor speech released by his office on Dec. 3, Kennedy said Republicans would not agree to stop defense money for the Iran war, called the Democrats' defensive-only funding language a fiction, and predicted there would be no shutdown.",
+    "quote": "We will never agree to surrender in Iran that puts our sailors and our people at risk.",
+    "source": {
+      "url": "https://www.kennedy.senate.gov/2026/12/03/kennedy-warns-senate-to-watch-out-for-year-end-omnibus-thats-where-a-lot-of-the-snakes-slither-in/",
+      "outlet": "Office of Sen. John Kennedy",
+      "date": "2026-12-03"
+    }
+  },
+  {
+    "id": "iss-alliances-cornyn-20261203",
+    "member": "C001056",
+    "event": {
+      "kind": "issue",
+      "title": "U.S. alliances",
+      "date": "2026-12-03"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-03",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In his Dec. 3 farewell speech, Cornyn called Russia, Iran, North Korea and China an axis of autocracy and said U.S. allies are a strategic asset, not a burden.",
+    "quote": "It is a strategic asset, not a burden, to have trusted friends who are confident that America, the indispensable partner, has their back.",
+    "source": {
+      "url": "https://www.cornyn.senate.gov/news/video-cornyn-delivers-farewell-address-on-the-senate-floor/",
+      "outlet": "Office of Sen. John Cornyn",
+      "date": "2026-12-03"
+    }
+  },
+  {
+    "id": "iss-econ-johnson-20261201",
+    "member": "J000299",
+    "event": {
+      "kind": "issue",
+      "title": "Government funding and shutdown",
+      "date": "2026-12-01"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-01",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 1, asked whether the House would stay in session through Dec. 17 to pass government funding and the defense bill, Speaker Johnson said it would, and longer if needed, as long as the Senate keeps working.",
+    "quote": "Yeah, and longer, if needed",
+    "source": {
+      "url": "https://komonews.com/news/nation-world/johnson-says-house-will-work-through-christmas-if-senate-passes-bills-ndaa-government-funding-shutdown-republicans-rrt",
+      "outlet": "KOMO News (The National Desk)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "iss-econ-grassley-20261204",
+    "member": "G000386",
+    "event": {
+      "kind": "issue",
+      "title": "Government funding and shutdown",
+      "date": "2026-12-04"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-04",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 4 question-and-answer column ahead of the Dec. 11 funding deadline, Grassley said shutdowns are wasteful and backed a bill that would continue funding automatically when Congress misses its deadline.",
+    "quote": "Nobody wins when the government shuts down.",
+    "source": {
+      "url": "https://www.grassley.senate.gov/news/news-releases/qanda-government-shutdowns-are-wasteful",
+      "outlet": "Office of Sen. Chuck Grassley",
+      "date": "2026-12-04"
+    }
+  },
+  {
+    "id": "iss-econ-kaine-20261201",
+    "member": "K000384",
+    "event": {
+      "kind": "issue",
+      "title": "Government funding and shutdown",
+      "date": "2026-12-01"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-01",
+    "timing": "n/a",
+    "type": "declined",
+    "summary": "On Dec. 1, after a Senate Democratic lunch on the stopgap bill, Kaine declined to say what amount of emergency defense spending he would consider reasonable in a trade for limits on Iran war funding, deferring to Sen. Patty Murray.",
+    "quote": "I’m not an appropriator and I don’t think she wants me freelancing",
+    "source": {
+      "url": "https://dailymontanan.com/2026/12/01/repub/us-senate-dems-in-discussions-over-how-to-curb-spending-for-trumps-war-in-iran/",
+      "outlet": "Daily Montanan (States Newsroom)",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "iss-econ-kaine-20261203",
+    "member": "K000384",
+    "event": {
+      "kind": "issue",
+      "title": "Government funding and shutdown",
+      "date": "2026-12-03"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-03",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "At a Dec. 3 news conference with Virginia reporters, Kaine said he expected Congress to avoid a shutdown and pass another short-term funding bill of about 90 to 120 days.",
+    "quote": "Neither Democrats nor Republicans want one.",
+    "source": {
+      "url": "https://www.wdbj7.com/2026/12/03/kaine-pushes-cut-iran-war-funding-another-government-shutdown-deadline-approaches/",
+      "outlet": "WDBJ7 (WVIR)",
+      "date": "2026-12-03"
+    }
+  },
+  {
+    "id": "iss-ndaa-ramirez-20261201",
+    "member": "R000617",
+    "event": {
+      "kind": "issue",
+      "title": "The annual defense bill (NDAA)",
+      "date": "2026-12-01"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-01",
+    "timing": "n/a",
+    "type": "said",
+    "joint": true,
+    "jointWith": "Reps. Tlaib, García, Lee and Pressley",
+    "summary": "On Dec. 1, Ramirez and four other House Democrats issued a joint statement opposing NDAA sections that would create a U.S.-Israel defense technology cooperation initiative, and asked Congress to remove them.",
+    "quote": "Congress must firmly reject this policy, remove Sections 219 and 1217 from the FY27 National Defense Authorization Act",
+    "source": {
+      "url": "https://ramirez.house.gov/media/press-releases/ramirez-tlaib-garcia-lee-pressley-joint-statement-opposing-ndaas-us-israel",
+      "outlet": "Office of Rep. Delia Ramirez",
+      "date": "2026-12-01"
+    }
+  },
+  {
+    "id": "iss-defense-cramer-20261205",
+    "member": "C001096",
+    "event": {
+      "kind": "issue",
+      "title": "National Defense Strategy",
+      "date": "2026-12-05"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-05",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "At the Reagan National Defense Forum, in remarks released Dec. 5, Cramer objected to the 2026 National Defense Strategy calling U.S. allies dependents and said the threat is not limited to two near-peer adversaries.",
+    "quote": "There is a real danger in thinking the threat to the United States is just two prominent near-peer adversaries",
+    "source": {
+      "url": "https://www.cramer.senate.gov/news/press-releases/cramer-joins-defense-leaders-to-tackle-us-military-strategy-at-reagan-forum",
+      "outlet": "Office of Sen. Kevin Cramer",
+      "date": "2026-12-05"
+    }
+  },
+  {
+    "id": "iss-crime-ossoff-20261204",
+    "member": "O000174",
+    "event": {
+      "kind": "issue",
+      "title": "Attacks on a Georgia mosque",
+      "date": "2026-12-04"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-12-04",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 4, Ossoff condemned attacks on the Loganville Islamic Center in Georgia, thanked law enforcement for its response, and offered to connect the Muslim community with federal law enforcement for protection.",
+    "quote": "I strongly condemn the recent heinous attacks targeting the Loganville Islamic Center and thank law enforcement for their swift response.",
+    "source": {
+      "url": "https://www.ossoff.senate.gov/press-releases/sen-ossoff-condemns-loganville-mosque-attacks/",
+      "outlet": "Office of Sen. Jon Ossoff",
+      "date": "2026-12-04"
+    }
+  },
+  {
+    "id": "iss-crime-cornyn-20261203",
+    "member": "C001056",
+    "event": {
+      "kind": "issue",
+      "title": "Federal law enforcement and crime-fighting",
+      "date": "2026-12-03"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-12-03",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 3, Cornyn and Sen. Klobuchar introduced a bill to renew federal grants for mental health courts and police crisis intervention teams.",
+    "quote": "We cannot afford to let these important programs lapse that have given help and hope to countless Texans",
+    "source": {
+      "url": "https://www.cornyn.senate.gov/news/cornyn-klobuchar-introduce-bill-to-help-law-enforcement-respond-to-individuals-in-crisis/",
+      "outlet": "Office of Sen. John Cornyn",
+      "date": "2026-12-03"
+    }
   }
 ]
