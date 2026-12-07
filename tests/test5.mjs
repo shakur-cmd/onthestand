@@ -50,6 +50,7 @@ const firstMine = here.filter((s) => mineIds.has(s.member)).length;
 check(shownIds.slice(0, firstMine).every((id) => mineIds.has((here.find((s) => s.id === id) || {}).member)), 'your members\' statements come first');
 const datesOf = (cs) => JSON.stringify(cs.map((c) => c.map((x) => dateOf(typeof x === 'string' ? here.find((s) => s.id === x) : x))));
 check(datesOf(shownCards) === datesOf(expected), 'one card per member, newest first within each group');
+check(shownCards.every((c) => new Set(c.map((id) => { const s = here.find((x) => x.id === id) || {}; return s.member || s.name; })).size === 1), 'every statement in a card is from that card\'s member');
 check((await sec.locator('.stmt .qreact').count()) === firstMine, `agree and disagree only on your members' ${firstMine} statements`);
 
 // Each card: topic, date, source link. One shared topic is said once, in the intro.

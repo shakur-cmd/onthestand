@@ -298,9 +298,9 @@ Sources by vote (entry id suffix: outlet, date, URL):
 
 # Weekly refresh, 2026-12-07
 
-No new roll calls this week: Voteview still ends Dec 3 in both chambers (Senate 952, House 699), the same as the Dec 5 build. The 36 new statements cover the Nov 30 to Dec 3 votes, which had none yet, and between-vote remarks from Dec 1 to 5.
+No new roll calls this week: Voteview still ends Dec 3 in both chambers (Senate 952, House 699), the same as the Dec 5 build. The 37 new statements (19 on roll calls, 18 between votes) cover the Dec 1 to 3 votes, which had none yet, and between-vote remarks from Dec 1 to 4.
 
-## Added (36)
+## Added (37)
 
 | Vote or issue | D | R |
 |---|---|---|
@@ -319,13 +319,13 @@ New `declined`: Kaine, Dec 1 (Daily Montanan). Asked what emergency defense amou
 
 ## Judgment calls and gaps
 
-- **Codex review (GPT-6.2 Astra) changes:** dropped Pressley (her office's medical update did not address the vote), Kennedy and Cramer (the releases do not date the floor speech or forum panel, and the page shows the date as the day said), and Wicker's undated "needs more work" on Iran funding, replaced by his Dec. 1 interviews on attaching the NDAA to the stopgap. Fixed: Padilla's s119-950 quote now covers both waiver resolutions; Kaine's declined topic narrowed to "Emergency defense spending in a funding deal"; Auchincloss timing unknown; Raskin "deployed" wording; Auchincloss health bills wording; before-vote timing for Huffman, Massie, Durbin.
+- **Codex review (GPT-6.2 Astra) changes:** dropped Pressley (her office's medical update did not address the vote), Kennedy and Cramer (the releases do not date the floor speech or forum panel, and the page shows the date as the day said), and Wicker's undated "needs more work" on Iran funding, replaced by his Dec. 1 remark to reporters, per Breaking Defense, on attaching the NDAA to the stopgap. Fixed: Padilla's s119-950 quote now covers both waiver resolutions; Kaine's declined topic narrowed to "Emergency defense spending in a funding deal"; Auchincloss timing unknown; Raskin "deployed" wording; Auchincloss health bills wording; before-vote timing for Huffman, Massie, Durbin.
 - **No quote:** Auchincloss on h119-692 (the WBUR page paraphrases him), McClintock (Daily Beast describes his website vote note; the note itself could not be loaded).
 - **Kennedy (Dec 3) and Cramer (Dec 5)** were left out: their releases carry speeches without dating them.
 - **Moreno's release** is dated Dec 4 and says the resolution passed "today". The release's own date is used.
 - **Zinke:** NBC Montana says he "backed the bill", but Voteview records him as no on h119-692. He is left out; the vote file is the record.
 - **Thin:** no Republican statement on s119-944 (Collins, the only R yes, had nothing findable) or s119-947; nothing from Cassidy or Curtis, the R no votes on the California waivers. Epstein no voters Sessions and Higgins had only "did not immediately respond", which is not a refusal. Armed Forces and Crime have one entry per party; International Affairs has one Democrat; no dated tariff statements. Panel-state Republicans are mostly Texas.
 - **Skipped for no stated day:** Collins on Iran war funding limits, Thune, Kennedy/Cramer/Hoeven via Politico, Schatz, Gallego. Murray was not typed `declined` because she also stated a position.
-- **New event titles:** "Vaccine policy at HHS", "Prescription drug prices", "U.S. alliances", "Border security funding for Texas", "The annual defense bill (NDAA)", "National Defense Strategy", "Attacks on a Georgia mosque".
+- **New event titles:** "Vaccine policy at HHS", "Prescription drug prices", "U.S. alliances", "Border security funding for Texas", "The annual defense bill (NDAA)", "Emergency defense spending in a funding deal", "Attacks on a Georgia mosque".
 - **Blocked:** newsfromthestates (Wayback copy used), idahocapitalsun, scdailygazette, metrotimes, Jewish Insider (direct and Wayback saved without article text).
 - Web search barely indexes December 2026, so most between-vote entries came from members' own release pages.
