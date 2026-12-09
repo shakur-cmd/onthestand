@@ -92,17 +92,18 @@ if (import.meta.main) {
     console.log("Approved exact reviewed proposal.");
   } else if (command === "sync") {
     const forwards = table<Forward>("forwards");
-    const repo = join(process.env.HOME!, "Documents/CodeMyVibe/Business/agent-setup");
-    const map = join(repo, "stages-map");
+    // The stages map is its own repo since 2026-12-09 (Projects/stages-map, on the Extreme SSD).
+    const repo = join(process.env.HOME!, "Documents/CodeMyVibe/Projects/stages-map");
+    const map = repo;
     const file = join(map, "data.json");
     const original = readFileSync(file, "utf8");
     const data = JSON.parse(original);
     const result = plan(data.now ?? [], forwards, proposals());
     const see = join(map, "see");
-    const exclusion = "stages-map/see/wts-forward-*";
+    const exclusion = "see/wts-forward-*";
     const git = Bun.spawnSync(["git", "check-ignore", "-q", exclusion.replace("*", "check.html")], { cwd: repo });
     if (git.exitCode !== 0 || [...result.previews.keys()].some(name =>
-      Bun.spawnSync(["git", "check-ignore", "-q", "stages-map/see/" + name], { cwd: repo }).exitCode !== 0)) throw new Error(`Add ${exclusion} to agent-setup's local Git excludes before syncing`);
+      Bun.spawnSync(["git", "check-ignore", "-q", "see/" + name], { cwd: repo }).exitCode !== 0)) throw new Error(`Add ${exclusion} to the stages-map repo's local Git excludes before syncing`);
     if (result.previews.size) {
       // Pages also serves production files on per-deployment aliases.
       const domain = "stages-map-0f3d5a.pages.dev";
