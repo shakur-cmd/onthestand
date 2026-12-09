@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Union outreach drafts</title>
+<style>
+  :root {
+    --fg: var(--foreground, #1a1a1a); --mut: var(--muted-foreground, #666); --line: var(--border, #ddd);
+    --soft: var(--secondary, #f2f2f2); --warnbg: var(--warning-surface, #fff7e0); --warn: var(--warning, #e0a800);
+  }
+  /* Outside T3 (Quick Look, a browser), follow the system theme; inside T3 its variables win. */
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: var(--foreground, #ececec); --mut: var(--muted-foreground, #a0a0a0); --line: var(--border, #3a3a3a);
+      --soft: var(--secondary, #262626); --warnbg: var(--warning-surface, #3a2f0c); --warn: var(--warning, #d9a200); }
+    body { background: var(--background, #161616); }
+  }
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; color: var(--fg); max-width: 760px; margin: 32px auto; padding: 0 20px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .meta { color: var(--mut); font-size: 14px; margin-bottom: 20px; }
+  .decisions { background: var(--warnbg); border-left: 4px solid var(--warn); padding: 12px 16px; margin-bottom: 20px; }
+  .decisions h2 { margin: 0 0 8px; font-size: 16px; text-transform: uppercase; letter-spacing: .04em; }
+  .decisions li { margin: 6px 0; }
+  .status { background: var(--soft); padding: 12px 16px; margin-bottom: 28px; }
+  .status h2 { margin: 0 0 8px; font-size: 16px; }
+  h2 { font-size: 18px; margin: 28px 0 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  code { background: var(--soft); padding: 1px 4px; font-size: 14px; }
+  pre { background: var(--soft); padding: 10px; overflow-x: auto; }
+  h3 { font-size: 16px; margin: 22px 0 6px; }
+  .draft { border: 1px solid var(--line); padding: 10px 14px; white-space: pre-wrap; font-size: 15px; }
+  .note { color: var(--mut); font-size: 14px; }
+  a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Union outreach drafts</h1>
+<div class="meta">2026-12-08 · On the Stand · status: drafts only, nothing sent</div>
+<div class="decisions"><h2>Your calls</h2><ul>
+<li>Approve these 15 messages (or the ones you want). Gmail drafts are saved for the 13 with an email address. #8 and #12 go through contact forms.</li>
+<li>Send order I'd use: NTEU, NFFE and the Teamsters first (warmest: they already ask members to contact Congress about these bills), then the state and local ones, then national AFL-CIO and SEIU.</li>
+</ul></div>
+<div class="status"><h2>Done and proven</h2><ul>
+<li>All three tallies match the House Clerk roll calls (2025 roll 332, 2026 rolls 216 and 337) and site/data/votes-house.json, including the crossover counts and every member named.</li>
+<li>Each union's position comes from its own release or a letter it signed (links under each draft). Senate status is from the Congress.gov API: none of the three has had a Senate vote.</li>
+<li>The three vote links were opened in a headless phone browser. Typing a ZIP lands on that vote with the reader's own representative (tested 48201 and 30303).</li>
+<li>Every email address is printed on the organization's own page (linked). None were guessed.</li>
+</ul></div>
+<h2>Targets</h2>
+<div style="overflow-x:auto"><table><tr><th>#</th><th>Who</th><th>Send to</th><th>Vote</th></tr><tr><td>1</td><td>NTEU</td><td>NTEU-PR@nteu.org</td><td>PAWA</td></tr><tr><td>2</td><td>NFFE</td><td>info@nffe.org</td><td>PAWA</td></tr><tr><td>3</td><td>AFGE</td><td>tim.kauffman@afge.org</td><td>PAWA</td></tr><tr><td>4</td><td>New Jersey State AFL-CIO</td><td>cwowkanech@njaflcio.org</td><td>PAWA</td></tr><tr><td>5</td><td>Teamsters</td><td>KDeniz@teamster.org</td><td>Faster Labor Contracts</td></tr><tr><td>6</td><td>Teamsters Joint Council 16 (NYC)</td><td>info@teamstersjc16.com</td><td>Faster Labor Contracts</td></tr><tr><td>7</td><td>Ohio AFL-CIO</td><td>jperlman@ohaflcio.org</td><td>Faster Labor Contracts</td></tr><tr><td>8</td><td>New York State AFL-CIO</td><td>contact form</td><td>PAWA</td></tr><tr><td>9</td><td>NYSUT Mid-Hudson (Emiljana Ulaj)</td><td>emiljana.ulaj@nysut.org</td><td>Faster Labor Contracts</td></tr><tr><td>10</td><td>NYSUT Suffolk (Casey Sabella)</td><td>Casey.Sabella@nysut.org</td><td>Faster Labor Contracts</td></tr><tr><td>11</td><td>NYSUT Western NY (Louisa Pacheco)</td><td>louisa.pacheco@nysut.org</td><td>Faster Labor Contracts</td></tr><tr><td>12</td><td>SEIU (national)</td><td>media form, or 202-730-7162</td><td>American Franchise Act</td></tr><tr><td>13</td><td>SEIU Local 2015 (California)</td><td>marao@seiu2015.org</td><td>American Franchise Act</td></tr><tr><td>14</td><td>AFT Michigan</td><td>info@aftmichigan.org</td><td>American Franchise Act</td></tr><tr><td>15</td><td>AFL-CIO (national)</td><td>pressclips@aflcio.org</td><td>PAWA</td></tr></table></div>
+<h2>Why these drafts look like this</h2>
+<p>One vote per email, chosen to match what each union already said in public. The opener names that union's own action or its local members' votes, so it reads as written for them. The links skip the state so any member can type their ZIP. A state-only link for a House vote shows an empty page today (found while testing; a small fix for later). The pitch stays neutral: the site shows the vote and lets members ask; it never says how to feel about it.</p>
+<p>Left out: Pennsylvania (three Republicans crossed over on PAWA, but no published email for the state AFL-CIO or PSEA) and NEA affiliates (no stated position on these bills found).</p>
+<h2>Drafts</h2>
+<h3>1. NTEU</h3><p class='note'>To: NTEU-PR@nteu.org · Subject: How each House member voted on PAWA, by ZIP code</p><div class='draft'>Hi,
+
+I read that NTEU asked members to contact their representatives before the Protect America&#x27;s Workforce Act vote. I made something that could help with the next round.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-331
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 231-195 on Dec 11, 2025, with 20 Republicans voting yes. The Senate hasn&#x27;t voted on it.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://www.nteu.org/media-center/News%20Releases/2025/12/11/pawavoterelease">https://www.nteu.org/media-center/News%20Releases/2025/12/11/pawavoterelease</a> · <a href="https://clerk.house.gov/Votes/2025332">https://clerk.house.gov/Votes/2025332</a></p><h3>2. NFFE</h3><p class='note'>To: info@nffe.org · Subject: How each House member voted on PAWA, by ZIP code</p><div class='draft'>Hi,
+
+NFFE called the House vote on the Protect America&#x27;s Workforce Act “an incredible testament to the strength of federal employees.” I made something that shows each member exactly how their representative voted on it.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-331
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 231-195 on Dec 11, 2025, with 20 Republicans voting yes. The Senate hasn&#x27;t voted on it.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://www.nffe.org/nffe_news/nffe-applauds-house-passage-of-the-protect-americas-workforce-act-to-restore-collective-bargaining-rights-for-federal-employees/">https://www.nffe.org/nffe_news/nffe-applauds-house-passage-of-the-protect-americas-workforce-act-to-restore-collective-bargaining-rights-for-federal-employees/</a> · <a href="https://www.nffe.org/nffe-news/media-inquiries/">https://www.nffe.org/nffe-news/media-inquiries/</a></p><h3>3. AFGE</h3><p class='note'>To: tim.kauffman@afge.org · Subject: A ZIP lookup for the PAWA vote</p><div class='draft'>Hi,
+
+AFGE is pushing the Senate to pass the Protect America&#x27;s Workforce Act. I made something that shows each member exactly how their representative voted on it.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-331
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 231-195 on Dec 11, 2025, with 20 Republicans voting yes. The Senate hasn&#x27;t voted on it.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://www.afge.org/publication/afge-applauds-house-passage-of-bill-to-restore-federal-workers-union-rights-urges-swift-passage-by-senate/">https://www.afge.org/publication/afge-applauds-house-passage-of-bill-to-restore-federal-workers-union-rights-urges-swift-passage-by-senate/</a></p><h3>4. New Jersey State AFL-CIO</h3><p class='note'>To: cwowkanech@njaflcio.org · Subject: How NJ members voted on PAWA, by ZIP code</p><div class='draft'>Hi,
+
+Three New Jersey Republicans, Reps. Smith, Van Drew and Kean, voted for the Protect America&#x27;s Workforce Act. I made something that shows any member how their own representative voted on it.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-331
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 231-195 on Dec 11, 2025, with 20 Republicans voting yes. The Senate hasn&#x27;t voted on it.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://clerk.house.gov/Votes/2025332">https://clerk.house.gov/Votes/2025332</a> · <a href="https://1199j.org/category/all-news/afl-cio-nj/">https://1199j.org/category/all-news/afl-cio-nj/</a></p><h3>5. Teamsters</h3><p class='note'>To: KDeniz@teamster.org · Subject: A ZIP lookup for the Faster Labor Contracts Act vote</p><div class='draft'>Hi,
+
+The Teamsters led the Faster Labor Contracts Act through the House and now want the Senate to act. I made something that shows each member exactly how their representative voted on it.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-576
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 230-193 on June 9, 2026, with 20 Republicans voting yes. The Senate hasn&#x27;t voted on it.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://teamster.org/2026/06/teamsters-led-faster-labor-contracts-act-passes-u-s-house-with-bipartisan-support/">https://teamster.org/2026/06/teamsters-led-faster-labor-contracts-act-passes-u-s-house-with-bipartisan-support/</a> · <a href="https://clerk.house.gov/Votes/2026216">https://clerk.house.gov/Votes/2026216</a></p><h3>6. Teamsters Joint Council 16 (NYC)</h3><p class='note'>To: info@teamstersjc16.com · Subject: How NY members voted on the Faster Labor Contracts Act</p><div class='draft'>Hi,
+
+Five New York Republicans voted for the Faster Labor Contracts Act, including Reps. Garbarino, Malliotakis and LaLota. I made something that shows any member how their own representative voted on it.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-576
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 230-193 on June 9, 2026, with 20 Republicans voting yes. The Senate hasn&#x27;t voted on it.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://teamsters.nyc/contact/">https://teamsters.nyc/contact/</a> · <a href="https://clerk.house.gov/Votes/2026216">https://clerk.house.gov/Votes/2026216</a></p><h3>7. Ohio AFL-CIO</h3><p class='note'>To: jperlman@ohaflcio.org · Subject: How Ohio members voted on the Faster Labor Contracts Act</p><div class='draft'>Hi,
+
+Five Ohio Republicans voted for the Faster Labor Contracts Act: Reps. Turner, Joyce, Carey, Miller and Rulli. The AFL-CIO urged a yes vote. I made something that shows any member how their own representative voted.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-576
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 230-193 on June 9, 2026, with 20 Republicans voting yes. The Senate hasn&#x27;t voted on it.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://www.ohioaflcio.org/contact">https://www.ohioaflcio.org/contact</a> · <a href="https://aflcio.org/sites/default/files/2026-06/House%20-%20Faster%20Labor%20Contracts%20Act%20%28H.R.%205408%29%20.docx.pdf">https://aflcio.org/sites/default/files/2026-06/House%20-%20Faster%20Labor%20Contracts%20Act%20%28H.R.%205408%29%20.docx.pdf</a></p><h3>8. New York State AFL-CIO</h3><p class='note'>To: contact form · Subject: How NY members voted on two labor bills</p><div class='draft'>Hi,
+
+Four New York Republicans voted for both the Protect America&#x27;s Workforce Act and the Faster Labor Contracts Act: Reps. Garbarino, Malliotakis, LaLota and Lawler. I made something that shows any member how their own representative voted.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-331
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 231-195 on Dec 11, 2025, with 20 Republicans voting yes. The Senate hasn&#x27;t voted on it. The Faster Labor Contracts Act passed 230-193 on June 9, 2026. Here&#x27;s that one too: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-576
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://nysaflcio.org/contact-us">https://nysaflcio.org/contact-us</a> · <a href="https://clerk.house.gov/Votes/2025332">https://clerk.house.gov/Votes/2025332</a> · <a href="https://clerk.house.gov/Votes/2026216">https://clerk.house.gov/Votes/2026216</a></p><h3>9. NYSUT Mid-Hudson (Emiljana Ulaj)</h3><p class='note'>To: emiljana.ulaj@nysut.org · Subject: How Rep. Lawler voted on the Faster Labor Contracts Act</p><div class='draft'>Hi,
+
+Rep. Lawler voted for the Faster Labor Contracts Act in June. The AFL-CIO urged a yes vote. I made something that shows any member how their own representative voted on it.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-576
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 230-193 on June 9, 2026, with 20 Republicans voting yes. The Senate hasn&#x27;t voted on it.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://www.nysut.org/-/media/files/nysut/resources/2026/regional-political-organizer-map-april-2026.pdf">https://www.nysut.org/-/media/files/nysut/resources/2026/regional-political-organizer-map-april-2026.pdf</a></p><h3>10. NYSUT Suffolk (Casey Sabella)</h3><p class='note'>To: Casey.Sabella@nysut.org · Subject: How Long Island members voted on the Faster Labor Contracts Act</p><div class='draft'>Hi,
+
+Reps. LaLota and Garbarino voted for the Faster Labor Contracts Act in June. The AFL-CIO urged a yes vote. I made something that shows any member how their own representative voted on it.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-576
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 230-193 on June 9, 2026, with 20 Republicans voting yes. The Senate hasn&#x27;t voted on it.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://www.nysut.org/-/media/files/nysut/resources/2026/regional-political-organizer-map-april-2026.pdf">https://www.nysut.org/-/media/files/nysut/resources/2026/regional-political-organizer-map-april-2026.pdf</a></p><h3>11. NYSUT Western NY (Louisa Pacheco)</h3><p class='note'>To: louisa.pacheco@nysut.org · Subject: How Rep. Langworthy voted on the Faster Labor Contracts Act</p><div class='draft'>Hi,
+
+Rep. Langworthy voted for the Faster Labor Contracts Act in June. The AFL-CIO urged a yes vote. I made something that shows any member how their own representative voted on it.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-576
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 230-193 on June 9, 2026, with 20 Republicans voting yes. The Senate hasn&#x27;t voted on it.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://www.nysut.org/-/media/files/nysut/resources/2026/regional-political-organizer-map-april-2026.pdf">https://www.nysut.org/-/media/files/nysut/resources/2026/regional-political-organizer-map-april-2026.pdf</a></p><h3>12. SEIU (national)</h3><p class='note'>To: media form, or 202-730-7162 · Subject: A ZIP lookup for the American Franchise Act vote</p><div class='draft'>Hi,
+
+SEIU signed the coalition letter opposing the American Franchise Act, which passed the House last week. I made something that shows each member exactly how their representative voted on it.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-697
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 231-187 on Dec 2, 2026, with 20 Democrats voting yes. It&#x27;s now in the Senate HELP committee.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://www.seiu.org/press/">https://www.seiu.org/press/</a> · <a href="https://aflcio.org/sites/default/files/2026-03/American%20Franchise%20Act%20%28H.R.%205267%29%20-%20Coalition%20Letter%20.docx.pdf">https://aflcio.org/sites/default/files/2026-03/American%20Franchise%20Act%20%28H.R.%205267%29%20-%20Coalition%20Letter%20.docx.pdf</a> · <a href="https://clerk.house.gov/Votes/2026337">https://clerk.house.gov/Votes/2026337</a></p><h3>13. SEIU Local 2015 (California)</h3><p class='note'>To: marao@seiu2015.org · Subject: How California members voted on the American Franchise Act</p><div class='draft'>Hi,
+
+Six California Democrats voted for the American Franchise Act last week, including Reps. Gray, Costa and Harder. SEIU signed the letter opposing it. I made something that shows any member how their own representative voted.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-697
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 231-187 on Dec 2, 2026, with 20 Democrats voting yes. It&#x27;s now in the Senate HELP committee.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://www.seiu2015.org/media/press-releases/">https://www.seiu2015.org/media/press-releases/</a> · <a href="https://clerk.house.gov/Votes/2026337">https://clerk.house.gov/Votes/2026337</a></p><h3>14. AFT Michigan</h3><p class='note'>To: info@aftmichigan.org · Subject: How Michigan members voted on the American Franchise Act</p><div class='draft'>Hi,
+
+Reps. Stevens and Scholten voted for the American Franchise Act last week. AFT signed the coalition letter opposing it. I made something that shows any member how their own representative voted.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-697
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+The House passed it 231-187 on Dec 2, 2026, with 20 Democrats voting yes. It&#x27;s now in the Senate HELP committee.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://aftmichigan.org/">https://aftmichigan.org/</a> · <a href="https://clerk.house.gov/Votes/2026337">https://clerk.house.gov/Votes/2026337</a></p><h3>15. AFL-CIO (national)</h3><p class='note'>To: pressclips@aflcio.org · Subject: How each House member voted on three labor bills</p><div class='draft'>Hi,
+
+The AFL-CIO took a position on three House votes this Congress: the Protect America&#x27;s Workforce Act, the Faster Labor Contracts Act and the American Franchise Act. I made something that shows any member how their own representative voted on each.
+
+I built a free site called On the Stand. Here&#x27;s that vote: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-331
+
+A member types their ZIP code and sees how their representative voted, from the official House roll call. Then they can ask about that vote. The site gives them the office&#x27;s phone number and a short script, and they add a line in their own words.
+
+PAWA passed 231-195 on Dec 11, 2025. The Faster Labor Contracts Act passed 230-193 on June 9, 2026: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-576. The American Franchise Act passed 231-187 on Dec 2, 2026: https://onthestand.org/a/#i=Labor+and+Employment&amp;at=h119-697. None has had a Senate vote yet.
+
+It&#x27;s free, with no ads and no sign-up, and it doesn&#x27;t tell anyone what to think. Would you try it and tell me if it would help with your next push on this? If something would make it more useful for your members, I&#x27;d like to hear that too.
+
+Thanks,
+Shakur
+On the Stand, onthestand.org</div><p class='note'>Sources (not for sending): <a href="https://aflcio.org/press">https://aflcio.org/press</a></p>
+</body></html>
