@@ -689,6 +689,7 @@ main > .issec + .feature, main > .mapsec + .feature { margin-top: 40px !importan
 .sharelink svg { flex: none; }
 .result { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
 .result .sharelink { margin-left: 12px; }
+.result .sublink { margin-left: 12px; }
 
 /* ---------- the map, alive: states draw in west to east, your state glows, a card follows the pointer ---------- */
 .shapes.intro .st { animation: stIn .55s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--d, 0) * .7s); }

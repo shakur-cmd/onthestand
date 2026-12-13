@@ -1581,10 +1581,12 @@ function statementsFor(v, mine) {
 }
 
 const shareBtn = (v) => `<button type="button" class="link sharelink" data-act="share-vote" data-v="${esc(v.id)}" aria-label="Share this vote">${svg(SHARE_ICON, 15)}Share</button>`;
+// Every vote is a reason to follow along, so each one offers the newsletter (Shakur, 2026-12-13).
+const subLink = `<a class="sublink" href="${NEWSLETTER_URL}/subscribe" target="_blank" rel="noopener" aria-label="Subscribe to the On the Stand newsletter">Subscribe</a>`;
 // withId: the line is the vote's only place on the page (a bill your members could not vote on), so links can land on it.
 function resultLine(v, withId) {
   const ch = v.chamber === 'senate' ? 'Senate' : 'House';
-  return `<p class="t14 result"${withId === true ? ` id="vote-${esc(v.id)}"` : ''}><span>${ch}: ${esc(outcome(v))} on ${esc(fmtDate(v.date))}.</span> <a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a>${shareBtn(v)}</p>`;
+  return `<p class="t14 result"${withId === true ? ` id="vote-${esc(v.id)}"` : ''}><span>${ch}: ${esc(outcome(v))} on ${esc(fmtDate(v.date))}.</span> <a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a>${shareBtn(v)}${subLink}</p>`;
 }
 // One vote inside a card. The head vote of each chamber shows big; folded votes are compact.
 function voteBlock(v, mine, mode, isHead, seen) {
@@ -1701,7 +1703,7 @@ function foldedVote(v, mine, mode) {
     <div class="vote sub">
       ${c.explain ? `<p class="t14">${esc(c.explain)}</p>` : ''}
       ${purposeOf(v) ? `<p class="t14">${esc(purposeOf(v))}</p>` : ''}
-      ${choice ? choiceNote(v) : `<p class="t14 result"><a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a>${shareBtn(v)}</p>`}
+      ${choice ? choiceNote(v) : `<p class="t14 result"><a href="${recordUrl(v)}" target="_blank" rel="noopener">Record</a>${shareBtn(v)}${subLink}</p>`}
       ${mode === 'mine' ? mine.filter((m) => m.chamber === v.chamber).map((m) => voteRow(v, m, true)).join('') : choice ? '' : tallyLine(v)}
     </div></details>`;
 }
