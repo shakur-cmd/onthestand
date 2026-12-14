@@ -86,7 +86,8 @@ check(st0.source.date !== dateOf(st0) || !srcLine.includes('published'), 'said d
 const declined = here.find((s) => s.type === 'declined') || between.find((s) => s.type === 'declined');
 if (declined) {
   await page.goto(BASE + '#' + loc + '&i=' + encodeURIComponent(declined.issue)); await page.waitForSelector('details.between');
-  await page.locator('details.between summary').click();
+  // Open, not toggle: when the declined entry is on the issue already shown, the section is still open from above.
+  await page.locator('details.between').evaluate((d) => { d.open = true; });
   const dcard = page.locator(`details.between .stmt[data-st="${declined.id}"]`);
   check((await dcard.count()) === 1 && /Would not answer/.test(await dcard.innerText()) && /\bdodge\b/.test(await dcard.getAttribute('class')), 'a declined entry is a dodge card: Would not answer');
 } else console.log('SKIP no declined between-vote statement yet');
