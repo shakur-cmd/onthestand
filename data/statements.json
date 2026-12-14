@@ -4885,5 +4885,1359 @@
       "outlet": "Breaking Defense",
       "date": "2026-12-01"
     }
+  },
+  {
+    "id": "h119-714-massie",
+    "member": "M001184",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-714",
+      "title": "Iran war powers resolution (H.Con.Res. 126), passed 213-208",
+      "date": "2026-12-10"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-10",
+    "timing": "before",
+    "type": "said",
+    "summary": "Massie, who sponsored the resolution, said in floor debate before the vote that the War Powers deadline for Congress to authorize the war had passed. He was one of four Republicans who voted yes.",
+    "quote": "It is time to vote for this resolution.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgH6842-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "h119-714-davidson",
+    "member": "D000626",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-714",
+      "title": "Iran war powers resolution (H.Con.Res. 126), passed 213-208",
+      "date": "2026-12-10"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-10",
+    "timing": "before",
+    "type": "said",
+    "summary": "In a floor speech before the vote, Davidson called on the administration to define the mission in Iran and seek authorization, or wind it down, CBS News reported. He was one of four Republicans who voted yes.",
+    "quote": "I urge the president and this administration to either define the mission and seek an authorization for it or to orderly wind it down.",
+    "source": {
+      "url": "https://www.cbsnews.com/news/house-war-powers-iran-resolution-vote/?intcid=CNR-01-0623",
+      "outlet": "CBS News",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "h119-714-tlaib",
+    "member": "T000481",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-714",
+      "title": "Iran war powers resolution (H.Con.Res. 126), passed 213-208",
+      "date": "2026-12-10"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-10",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate before the vote, Tlaib called the war illegal and urged an end to it. She voted yes.",
+    "quote": "End the war on Iran now.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgH6842-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "h119-714-meeks",
+    "member": "M001137",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-714",
+      "title": "Iran war powers resolution (H.Con.Res. 126), passed 213-208",
+      "date": "2026-12-10"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-10",
+    "timing": "before",
+    "type": "said",
+    "summary": "Meeks, the top Democrat on Foreign Affairs, backed the resolution in floor debate before the vote, noting that both chambers had passed his earlier resolution to end the war in June. He voted yes.",
+    "quote": "I rise today in strong support of Mr. Massie's Iran War Powers Resolution.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgH6842-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "h119-714-mast",
+    "member": "M001199",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-714",
+      "title": "Iran war powers resolution (H.Con.Res. 126), passed 213-208",
+      "date": "2026-12-10"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-10",
+    "timing": "before",
+    "type": "said",
+    "summary": "Mast, the Foreign Affairs chairman, opposed the resolution in floor debate before the vote, arguing that Iran is an imminent threat because its missiles have reached U.S. troops. He voted no.",
+    "quote": "They have reached our American servicemembers. That is an imminent threat.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgH6842-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "h119-714-correa",
+    "member": "C001110",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-714",
+      "title": "Iran war powers resolution (H.Con.Res. 126), passed 213-208",
+      "date": "2026-12-10"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-10",
+    "timing": "after",
+    "type": "said",
+    "summary": "Correa, recorded as not voting, said in a statement in the Congressional Record that he was absent for the day's votes and would have voted yes on the resolution. He did not say why he was absent.",
+    "quote": "I was necessarily absent",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgH6842-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "h119-704-green",
+    "member": "G000553",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-704",
+      "title": "Motion to table the impeachment of President Trump (H.Res. 1690), tabled 232-149",
+      "date": "2026-12-09"
+    },
+    "issue": "Other",
+    "saidDate": "2026-12-09",
+    "timing": "before",
+    "type": "said",
+    "summary": "Green offered the impeachment resolution on the House floor on Dec. 9. It accuses Trump of starting the Iran war without Congress declaring war. He voted no on tabling it.",
+    "quote": "It is an indisputable, widely published fact that President Donald John Trump started the war with Iran without having Congress declare war.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgH6679.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "h119-704-clark",
+    "member": "C001101",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-704",
+      "title": "Motion to table the impeachment of President Trump (H.Res. 1690), tabled 232-149",
+      "date": "2026-12-09"
+    },
+    "issue": "Other",
+    "saidDate": "2026-12-09",
+    "timing": "before",
+    "type": "said",
+    "summary": "Before the vote, Clark, the House Democratic whip, said in a joint statement with Democratic leaders Jeffries and Aguilar that they would vote present because the fact-finding for a serious impeachment had not been done. She voted present.",
+    "quote": "Impeachment is a Constitutional tool that requires serious and substantive fact-finding.",
+    "source": {
+      "url": "https://www.cbsnews.com/news/house-trump-impeachment-al-green/?intcid=CNR-02-0623",
+      "outlet": "CBS News",
+      "date": "2026-12-09"
+    },
+    "joint": true,
+    "jointWith": "Reps. Jeffries and Aguilar"
+  },
+  {
+    "id": "h119-705-luna",
+    "member": "L000596",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-705",
+      "title": "Stock trading ban for Congress, the president and judges (H.R. 11236), failed 242-177 (needed two-thirds)",
+      "date": "2026-12-09"
+    },
+    "issue": "Government Operations and Politics",
+    "saidDate": "2026-12-09",
+    "timing": "before",
+    "type": "said",
+    "summary": "Luna, who brought the bill to the floor, said in debate before the vote that the trading ban should also cover the executive branch and judges. She voted yes; the bill fell short of the two-thirds it needed.",
+    "quote": "As I have said before, if Members wish to trade stock, they should go to Wall Street, not come to Congress.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgH6650.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "h119-705-chu",
+    "member": "C001080",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-705",
+      "title": "Stock trading ban for Congress, the president and judges (H.R. 11236), failed 242-177 (needed two-thirds)",
+      "date": "2026-12-09"
+    },
+    "issue": "Government Operations and Politics",
+    "saidDate": "2026-12-09",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement on the day of the vote, Chu said she voted no because the bill does not make members sell stocks they already own. She called for a stronger ban.",
+    "quote": "Both bills fail to require divestment of existing stock holdings, leaving fundamental conflicts of interest intact.",
+    "source": {
+      "url": "https://chu.house.gov/media-center/press-releases/rep-chu-votes-no-republican-stock-trading-bills-calls-comprehensive",
+      "outlet": "Office of Rep. Judy Chu",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "h119-706-roy",
+    "member": "R000614",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-706",
+      "title": "Stop Insider Trading Act (H.R. 11235), passed 296-126",
+      "date": "2026-12-09"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-09",
+    "timing": "after",
+    "type": "said",
+    "summary": "Roy, who wrote the bill with Rep. Steil, praised its passage in a statement on the day of the vote. He voted yes.",
+    "quote": "Public service is a privilege, not an opportunity to get rich.",
+    "source": {
+      "url": "https://roy.house.gov/media/press-releases/house-passes-steil-roy-stop-insider-trading-act-ban-stock-trading-members",
+      "outlet": "Office of Rep. Chip Roy",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "h119-706-morelle",
+    "member": "M001206",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-706",
+      "title": "Stop Insider Trading Act (H.R. 11235), passed 296-126",
+      "date": "2026-12-09"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-09",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate before the vote, Morelle called the bill weaker than the stock trading ban voted on earlier that day and said senior officials should not own individual stocks at all. He voted no.",
+    "quote": "Because ownership confers a level of self-interest.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgH6657.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "h119-711-scott",
+    "member": "S001189",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-711",
+      "title": "Rule for the defense bill (NDAA) and FISA Section 702 extension, failed 197-224",
+      "date": "2026-12-10"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-10",
+    "timing": "before",
+    "type": "said",
+    "summary": "Austin Scott managed the rule in floor debate before the vote and defended both the defense bill and extending the FISA Section 702 surveillance power through 2029. He voted yes; 14 Republicans joined Democrats to defeat the rule.",
+    "quote": "This extension reflects the urgency and importance of FISA.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgH6826.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "h119-711-mcgovern",
+    "member": "M000312",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-711",
+      "title": "Rule for the defense bill (NDAA) and FISA Section 702 extension, failed 197-224",
+      "date": "2026-12-10"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-10",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate before the vote, McGovern urged members to reject the rule, saying national security and freedom from government surveillance can both be protected. He voted no.",
+    "quote": "We can do better, but we can't do better if we vote for this rule.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgH6826.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "h119-709-gimenez",
+    "member": "G000593",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-709",
+      "title": "Rule for the college sports bill (S. 4668), failed 205-220",
+      "date": "2026-12-10"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-10",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement after the vote, Gimenez said he voted against the rule because colleges do not agree on the bill and Congress should not pick winners and losers in college sports. He was one of 12 Republicans who voted no.",
+    "quote": "With so many pressing issues facing our nation, regulating college sports should not be a priority for Congress.",
+    "source": {
+      "url": "https://gimenez.house.gov/media/press-releases/congressman-carlos-a-gimenez-statement-on-vote-against-college-sports-act-rule",
+      "outlet": "Office of Rep. Carlos Gimenez",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "h119-709-trahan",
+    "member": "T000482",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-709",
+      "title": "Rule for the college sports bill (S. 4668), failed 205-220",
+      "date": "2026-12-10"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-10",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor remarks on the day of the vote, Trahan said the bill limits athletes but not coaches, and asked for a chance to offer an amendment capping coaches' pay. She voted no.",
+    "quote": "But it does almost nothing to rein in coaches,",
+    "source": {
+      "url": "https://trahan.house.gov/news/documentsingle.aspx?DocumentID=3882",
+      "outlet": "Office of Rep. Lori Trahan",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "h119-715-moore",
+    "member": "M001235",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-715",
+      "title": "Farm bill (H.R. 11270), passed 376-43",
+      "date": "2026-12-11"
+    },
+    "issue": "Agriculture and Food",
+    "saidDate": "2026-12-11",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement on the day of the vote, Moore said he voted no, citing a two-year delay in SNAP savings and changes on foreign purchases of farmland and pesticide reviews.",
+    "quote": "It also delays critical savings for U.S. taxpayers in the SNAP program by two years, making it unlikely these savings will ever be realized.",
+    "source": {
+      "url": "https://rileymoore.house.gov/media/press-releases/congressman-riley-m-moore-votes-against-farm-bill-citing-major-policy-concerns",
+      "outlet": "Office of Rep. Riley Moore",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "h119-715-tran",
+    "member": "T000491",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-715",
+      "title": "Farm bill (H.R. 11270), passed 376-43",
+      "date": "2026-12-11"
+    },
+    "issue": "Agriculture and Food",
+    "saidDate": "2026-12-11",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement on the day of the vote, Tran said he voted yes and pointed to the bill's protections for SNAP recipients.",
+    "quote": "A vote for the Farm Bill is a vote for families like mine – hardworking Americans that need a little help to make ends meet.",
+    "source": {
+      "url": "https://tran.house.gov/media/press-releases/tran-votes-bipartisan-farm-bill-protecting-snap-benefits-millions",
+      "outlet": "Office of Rep. Derek Tran",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "h119-715-walberg",
+    "member": "W000798",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-715",
+      "title": "Farm bill (H.R. 11270), passed 376-43",
+      "date": "2026-12-11"
+    },
+    "issue": "Agriculture and Food",
+    "saidDate": "2026-12-11",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement on the day of the vote, Walberg said he voted yes and that the bill supports farmers and rural communities.",
+    "quote": "Through investments in research and increased access to critical programs and tools, we can help meet the needs of rural America.",
+    "source": {
+      "url": "https://walberg.house.gov/media/press-releases/walberg-backed-farm-bill-passes-house-0",
+      "outlet": "Office of Rep. Tim Walberg",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "h119-703-kelly",
+    "member": "K000376",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-703",
+      "title": "House bill extending government funding to March 19 (H.R. 1520), passed 344-74",
+      "date": "2026-12-09"
+    },
+    "issue": "Other",
+    "saidDate": "2026-12-09",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement on the day of the vote, Kelly said he voted yes to avoid a shutdown and keep services and veterans' benefits going.",
+    "quote": "Congress has a responsibility to keep the government's lights on and its doors open for the American people.",
+    "source": {
+      "url": "https://kelly.house.gov/media/press-releases/kelly-votes-keep-government-open-supports-house-continuing-resolution",
+      "outlet": "Office of Rep. Mike Kelly",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "h119-703-vindman",
+    "member": "V000138",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-703",
+      "title": "House bill extending government funding to March 19 (H.R. 1520), passed 344-74",
+      "date": "2026-12-09"
+    },
+    "issue": "Other",
+    "saidDate": "2026-12-09",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement after the vote, Vindman said he voted no because the bill does not limit funding for offensive operations in Iran, and urged the Senate to add those limits.",
+    "quote": "Today, I voted ‘no’ on the continuing resolution that came to the House floor.",
+    "source": {
+      "url": "https://vindman.house.gov/2026/12/09/vindman-votes-against-continuing-resolution-urges-senate-to-restrict-funding-for-offensive-operations-in-iran/",
+      "outlet": "Office of Rep. Eugene Vindman",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "s119-959-thune",
+    "member": "T000250",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-959",
+      "title": "Motion to advance the year-end package (vehicle: H.R. 2913, the Ukraine Support Act), rejected 45-50",
+      "date": "2026-12-09"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-09",
+    "timing": "day-of",
+    "type": "said",
+    "summary": "This vote was on whether to advance a year-end package (government funding, the defense bill, a farm bill and more), using the Ukraine Support Act as its vehicle. Roll Call reported that Thune, who wanted the package, switched his vote to no just before the final tally so he could bring it up again later.",
+    "source": {
+      "url": "https://rollcall.com/2026/12/10/shutdown-risk-ebbs-as-senate-turns-to-house-passed-funding-bill/",
+      "outlet": "Roll Call",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "s119-959-duckworth",
+    "member": "D000622",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-959",
+      "title": "Motion to advance the year-end package (vehicle: H.R. 2913, the Ukraine Support Act), rejected 45-50",
+      "date": "2026-12-09"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-09",
+    "timing": "day-of",
+    "type": "said",
+    "summary": "Duckworth, who led Democrats in the talks, said on Dec. 9 that Democrats were still waiting for the White House to put a tentative deal in writing. Roll Call reported that Democrats would not back the package without a cutoff of money for offensive strikes in Iran. She voted no.",
+    "quote": "And they have not come back to us yet,",
+    "source": {
+      "url": "https://rollcall.com/2026/12/10/shutdown-risk-ebbs-as-senate-turns-to-house-passed-funding-bill/",
+      "outlet": "Roll Call",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "s119-959-schumer",
+    "member": "S000148",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-959",
+      "title": "Motion to advance the year-end package (vehicle: H.R. 2913, the Ukraine Support Act), rejected 45-50",
+      "date": "2026-12-09"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-09",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement after the vote, Schumer said Thune forced a vote on a large package without bipartisan agreement, and that Democrats want to keep the government open. He voted no.",
+    "quote": "Republicans’ inability to reach an agreement among themselves should not come at the expense of the American people.",
+    "source": {
+      "url": "https://www.democrats.senate.gov/newsroom/press-releases/leader-schumer-statement-on-government-funding-and-looming-shutdown-deadline",
+      "outlet": "Senate Democrats",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "s119-957-merkley",
+    "member": "M001176",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-957",
+      "title": "Motion to take up disapproval of the U.S.-Saudi nuclear agreement (S.J.Res. 221), rejected 49-50",
+      "date": "2026-12-08"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-09",
+    "timing": "after",
+    "type": "said",
+    "summary": "The day after the vote, Merkley said the Saudi nuclear agreement threatens U.S. security and vowed to keep fighting it. He voted yes.",
+    "quote": "This agreement, and any similar ones to come, is an enormous threat to the security of our nation.",
+    "source": {
+      "url": "https://www.merkley.senate.gov/merkley-markey-vow-to-keep-fighting-u-s-saudi-nuclear-deal/",
+      "outlet": "Office of Sen. Jeff Merkley",
+      "date": "2026-12-09"
+    },
+    "joint": true,
+    "jointWith": "Sen. Markey"
+  },
+  {
+    "id": "s119-957-markey",
+    "member": "M000133",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-957",
+      "title": "Motion to take up disapproval of the U.S.-Saudi nuclear agreement (S.J.Res. 221), rejected 49-50",
+      "date": "2026-12-08"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-09",
+    "timing": "after",
+    "type": "said",
+    "summary": "The day after the vote, in a joint release with Sen. Merkley, Markey said the agreement could start a nuclear arms race in the Middle East. He voted yes.",
+    "quote": "It is the starting gun for a Middle East nuclear arms race, and I remain determined to stop it.",
+    "source": {
+      "url": "https://www.merkley.senate.gov/merkley-markey-vow-to-keep-fighting-u-s-saudi-nuclear-deal/",
+      "outlet": "Office of Sen. Jeff Merkley",
+      "date": "2026-12-09"
+    },
+    "joint": true,
+    "jointWith": "Sen. Merkley"
+  },
+  {
+    "id": "s119-957-warner",
+    "member": "W000805",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-957",
+      "title": "Motion to take up disapproval of the U.S.-Saudi nuclear agreement (S.J.Res. 221), rejected 49-50",
+      "date": "2026-12-08"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-08",
+    "timing": "day-of",
+    "type": "said",
+    "summary": "In a statement on the day of the vote, Warner called Saudi Arabia a strategic partner but said the agreement's safeguards fall short. He voted yes.",
+    "quote": "Unfortunately, this ‘123 agreement’ does not meet the standard that we should be advancing on a matter as critical as sensitive nuclear technology.",
+    "source": {
+      "url": "https://www.warner.senate.gov/newsroom/press-releases/warner-statement-on-vote-regarding-u-s-saudi-nuclear-power-agreement/",
+      "outlet": "Office of Sen. Mark Warner",
+      "date": "2026-12-08"
+    }
+  },
+  {
+    "id": "s119-957-risch",
+    "member": "R000584",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-957",
+      "title": "Motion to take up disapproval of the U.S.-Saudi nuclear agreement (S.J.Res. 221), rejected 49-50",
+      "date": "2026-12-08"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-08",
+    "timing": "before",
+    "type": "said",
+    "summary": "Risch, the Foreign Relations chairman, argued in floor debate before the vote that U.S. involvement gives oversight and that Saudi Arabia could otherwise get the technology from China. He voted no.",
+    "quote": "I would urge my colleagues to oppose this resolution.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-08/html/CREC-2026-12-08-pt1-PgS6041-3.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-08"
+    }
+  },
+  {
+    "id": "s119-958-paul",
+    "member": "P000603",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-958",
+      "title": "Motion to take up Sen. Paul's budget resolution (S.Con.Res. 40), rejected 40-58",
+      "date": "2026-12-09"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-09",
+    "timing": "before",
+    "type": "said",
+    "summary": "Before the vote, Paul asked the Senate to take up his budget, which he said starts with a 6 percent across-the-board cut. He voted yes; 13 Republicans joined all Democrats in voting no.",
+    "quote": "Penny Plan budget, which balances in 5 years.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6069-3.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "s119-961-schiff",
+    "member": "S001150",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-961",
+      "title": "Motion to discharge the Venezuela human rights resolution (S.Res. 932), rejected 46-50",
+      "date": "2026-12-10"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-10",
+    "timing": "before",
+    "type": "said",
+    "summary": "Schiff, who sponsored the resolution with Sen. Kaine, urged the Senate on the day of the vote to require a State Department report on human rights abuses in Venezuela. He voted yes.",
+    "quote": "Let’s do our part to deliver accountability and use the leverage we have to insist that the Venezuelan regime end its unthinkable abuses.",
+    "source": {
+      "url": "https://www.schiff.senate.gov/news/press-releases/watch-senate-votes-down-schiff-and-kaines-effort-to-demand-accountability-and-end-to-human-rights-abuses-repression-in-venezuela/",
+      "outlet": "Office of Sen. Adam Schiff",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "s119-961-kaine",
+    "member": "K000384",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-961",
+      "title": "Motion to discharge the Venezuela human rights resolution (S.Res. 932), rejected 46-50",
+      "date": "2026-12-10"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-10",
+    "timing": "before",
+    "type": "said",
+    "summary": "Kaine said on the day of the vote that Congress has received little information about conditions in Venezuela and should learn whether U.S. money enables abuses. He voted yes.",
+    "quote": "I’m going to keep pushing my colleagues to ensure that Venezuelans decide the future of their country,",
+    "source": {
+      "url": "https://www.schiff.senate.gov/news/press-releases/watch-senate-votes-down-schiff-and-kaines-effort-to-demand-accountability-and-end-to-human-rights-abuses-repression-in-venezuela/",
+      "outlet": "Office of Sen. Adam Schiff",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "s119-961-risch",
+    "member": "R000584",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-961",
+      "title": "Motion to discharge the Venezuela human rights resolution (S.Res. 932), rejected 46-50",
+      "date": "2026-12-10"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-10",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate before the vote, Risch said the resolution would undermine the administration's strategy in Venezuela, citing released political prisoners. He voted no.",
+    "quote": "I urge my colleagues to vote no on this resolution.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgS6138.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "s119-962-duckworth",
+    "member": "D000622",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-962",
+      "title": "Motion to end debate on funding the government to March 19 (H.R. 1520), agreed 85-14",
+      "date": "2026-12-11"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-11",
+    "timing": "before",
+    "type": "said",
+    "summary": "Before the vote, Duckworth asked for a vote on her amendment to cut off money for offensive operations against Iran while keeping defensive operations funded. Her request was blocked. She voted no.",
+    "quote": "It simply stops funding for offensive operations against Iran.",
+    "source": {
+      "url": "https://www.civicsproject.org/united-states-of-america/congressional-record/2026-12-11/senate",
+      "outlet": "The Civics Project (Congressional Record transcript)",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "s119-962-barrasso",
+    "member": "B001261",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-962",
+      "title": "Motion to end debate on funding the government to March 19 (H.R. 1520), agreed 85-14",
+      "date": "2026-12-11"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-11",
+    "timing": "before",
+    "type": "said",
+    "summary": "Barrasso, the Republican whip, objected before the vote to Duckworth's request for an amendment vote, saying cutting off the money would endanger troops. He voted yes.",
+    "quote": "It is reckless, dangerous, and wrong, and as a result, I object.",
+    "source": {
+      "url": "https://www.civicsproject.org/united-states-of-america/congressional-record/2026-12-11/senate",
+      "outlet": "The Civics Project (Congressional Record transcript)",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "s119-963-paul",
+    "member": "P000603",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-963",
+      "title": "Motion to waive budget rules for the funding bill (H.R. 1520), agreed 70-25",
+      "date": "2026-12-11"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-11",
+    "timing": "before",
+    "type": "said",
+    "summary": "Before this vote, Paul raised a budget point of order against the funding bill, saying new spending should be offset by cuts. This vote waived it. He voted no.",
+    "quote": "You have to offset new payments, new debt, by cuts in spending.",
+    "source": {
+      "url": "https://www.civicsproject.org/united-states-of-america/congressional-record/2026-12-11/senate",
+      "outlet": "The Civics Project (Congressional Record transcript)",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "s119-964-kaine",
+    "member": "K000384",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-964",
+      "title": "Final Senate approval of funding the government to March 19 (H.R. 1520), agreed 82-14",
+      "date": "2026-12-11"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-11",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement on the day of the vote, Kaine said he was glad to avoid a shutdown but voted no because the bill does not limit the Iran war.",
+    "quote": "But I could not vote for a funding bill that does not limit the illegal and devastating Iran War.",
+    "source": {
+      "url": "https://www.kaine.senate.gov/press-releases/kaine-statement-on-stopgap-government-funding-bill",
+      "outlet": "Office of Sen. Tim Kaine",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "s119-964-markey",
+    "member": "M000133",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-964",
+      "title": "Final Senate approval of funding the government to March 19 (H.R. 1520), agreed 82-14",
+      "date": "2026-12-11"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-11",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement after voting no on Dec. 11, Markey said Congress should stop paying for the Iran war.",
+    "quote": "Congress cannot keep giving a permission slip for Donald Trump and Pete Hegseth to continue this illegal, reckless war in Iran",
+    "source": {
+      "url": "https://www.markey.senate.gov/news/press-releases/senator-markey-votes-to-stop-funding-trumps-illegal-unwinnable-iran-war",
+      "outlet": "Office of Sen. Edward Markey",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "s119-964-lujan",
+    "member": "L000570",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-964",
+      "title": "Final Senate approval of funding the government to March 19 (H.R. 1520), agreed 82-14",
+      "date": "2026-12-11"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-11",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement on the day of the vote, Luján said he voted yes so federal workers get paid over the holidays, calling the bill a short-term fix.",
+    "quote": "Today, I voted to keep the federal government open and make sure federal workers get paid over the holidays.",
+    "source": {
+      "url": "https://www.lujan.senate.gov/newsroom/press-releases/lujan-statement-on-voting-to-keep-government-funded/",
+      "outlet": "Office of Sen. Ben Ray Luján",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "s119-964-risch",
+    "member": "R000584",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-964",
+      "title": "Final Senate approval of funding the government to March 19 (H.R. 1520), agreed 82-14",
+      "date": "2026-12-11"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-11",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement after the vote, Risch said he voted yes to keep the government open, while criticizing Congress's reliance on stopgap bills.",
+    "quote": "That said, shutdowns are never the answer.",
+    "source": {
+      "url": "https://www.risch.senate.gov/news/press-releases/risch-statement-on-government-funding-2/",
+      "outlet": "Office of Sen. Jim Risch",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "s119-964-hern",
+    "member": "H001082",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-964",
+      "title": "Final Senate approval of funding the government to March 19 (H.R. 1520), agreed 82-14",
+      "date": "2026-12-11"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-11",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement after the vote, Hern said he voted yes and that Congress still has to finish the defense bill.",
+    "quote": "Today’s passage keeps the government open through March, but our work is far from over.",
+    "source": {
+      "url": "https://www.hern.senate.gov/press-releases/hern-votes-to-pass-government-funding-measure/",
+      "outlet": "Office of Sen. Kevin Hern",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "s119-955-durbin",
+    "member": "D000563",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-955",
+      "title": "Confirmation of Trevor Pemberton as a federal district judge in Oklahoma, confirmed 53-43",
+      "date": "2026-12-08"
+    },
+    "issue": "Nominations",
+    "saidDate": "2026-09-16",
+    "timing": "before",
+    "type": "said",
+    "summary": "At Pemberton's Sept. 16 Judiciary Committee hearing, Durbin asked whether he still found an Oklahoma Supreme Court ruling allowing abortion to save a woman's life \"remarkably troubling.\" Pemberton said as a nominee he could not comment on abortion, the committee Democrats reported. Durbin voted no.",
+    "quote": "Is that your view today?",
+    "source": {
+      "url": "https://www.judiciary.senate.gov/press/dem/releases/09/16/2026/durbin-questions-judicial-nominees-during-senate-judiciary-committee-hearing",
+      "outlet": "Senate Judiciary Committee Democrats",
+      "date": "2026-09-16"
+    }
+  },
+  {
+    "id": "s119-955-hern",
+    "member": "H001082",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-955",
+      "title": "Confirmation of Trevor Pemberton as a federal district judge in Oklahoma, confirmed 53-43",
+      "date": "2026-12-08"
+    },
+    "issue": "Nominations",
+    "saidDate": "2026-12-10",
+    "timing": "after",
+    "type": "said",
+    "summary": "After Pemberton and West were confirmed, Hern said it was important to fill the Oklahoma seats before the new year. He voted yes.",
+    "quote": "It was imperative that we fill these seats now and not allow these vacancies to continue into the new year where they would face further uncertainty and delay.",
+    "source": {
+      "url": "https://www.hern.senate.gov/press-releases/hern-statement-on-confirmation-of-u-s-district-judges-for-oklahoma/",
+      "outlet": "Office of Sen. Kevin Hern",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "s119-960-durbin",
+    "member": "D000563",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-960",
+      "title": "Confirmation of Zachary West as a federal district judge in Oklahoma, confirmed 51-46",
+      "date": "2026-12-10"
+    },
+    "issue": "Nominations",
+    "saidDate": "2026-09-16",
+    "timing": "before",
+    "type": "said",
+    "summary": "At West's Sept. 16 Judiciary Committee hearing, Durbin asked about West's defense of Oklahoma abortion restrictions and whether there should be an exception to save the mother's life. West called abortion a political debate, the committee Democrats reported. Durbin voted no.",
+    "quote": "whether there should be an exception to save the life of the pregnant mother?",
+    "source": {
+      "url": "https://www.judiciary.senate.gov/press/dem/releases/09/16/2026/durbin-questions-judicial-nominees-during-senate-judiciary-committee-hearing",
+      "outlet": "Senate Judiciary Committee Democrats",
+      "date": "2026-09-16"
+    }
+  },
+  {
+    "id": "s119-960-hern",
+    "member": "H001082",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-960",
+      "title": "Confirmation of Zachary West as a federal district judge in Oklahoma, confirmed 51-46",
+      "date": "2026-12-10"
+    },
+    "issue": "Nominations",
+    "saidDate": "2026-12-10",
+    "timing": "after",
+    "type": "said",
+    "summary": "After West and Pemberton were confirmed, Hern congratulated both. He voted yes.",
+    "quote": "I congratulate both on their confirmations and am confident they will serve Oklahoma and the United States with integrity and a deep respect for the rule of law.",
+    "source": {
+      "url": "https://www.hern.senate.gov/press-releases/hern-statement-on-confirmation-of-u-s-district-judges-for-oklahoma/",
+      "outlet": "Office of Sen. Kevin Hern",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "s119-965-boozman",
+    "member": "B001236",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-965",
+      "title": "Motion to end debate on Cody Hiland's 8th Circuit nomination, agreed 51-41",
+      "date": "2026-12-11"
+    },
+    "issue": "Nominations",
+    "saidDate": "2026-11-18",
+    "timing": "before",
+    "type": "said",
+    "summary": "Introducing Hiland at his Nov. 18 Judiciary Committee hearing, Boozman praised his legal experience and urged support. He voted yes.",
+    "quote": "I strongly support his nomination and urge my colleagues to do the same.",
+    "source": {
+      "url": "https://www.boozman.senate.gov/public/index.cfm/2026/11/boozman-introduces-cody-hiland-to-judiciary-committee",
+      "outlet": "Office of Sen. John Boozman",
+      "date": "2026-11-18"
+    }
+  },
+  {
+    "id": "iss-ice-harder-20261208",
+    "member": "H001090",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-12-08"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-08",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 8, Harder led a letter from members of Congress asking DHS to release Dr. Ann Lawani from ICE detention in Louisiana, saying she does not fit the administration's stated focus on dangerous criminals.",
+    "quote": "We therefore request that DHS immediately release Dr. Lawani under appropriate supervision and facilitate her return to California.",
+    "source": {
+      "url": "https://harder.house.gov/media/press-releases/ice-harder-leads-lawmakers-in-new-call-for-dr-lawani-s-release-from-ice-detention",
+      "outlet": "Office of Rep. Josh Harder",
+      "date": "2026-12-08"
+    },
+    "joint": true,
+    "jointWith": "other members of Congress"
+  },
+  {
+    "id": "iss-ice-delbene-20261205",
+    "member": "D000617",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-12-05"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-05",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 5, DelBene and other Washington Democrats, including Sens. Murray and Cantwell, wrote to DHS and ICE about the detention of a father and daughter at Seattle-Tacoma airport by unmarked ICE officers.",
+    "quote": "ICE is operating a draconian, paramilitary force, and we must rein in this rogue agency before it causes more chaos and fear.",
+    "source": {
+      "url": "https://delbene.house.gov/news/documentsingle.aspx?DocumentID=4514",
+      "outlet": "Office of Rep. Suzan DelBene",
+      "date": "2026-12-05"
+    },
+    "joint": true,
+    "jointWith": "Washington Democrats in Congress, including Sens. Murray and Cantwell"
+  },
+  {
+    "id": "iss-aca-mcgovern-20261210",
+    "member": "M000312",
+    "event": {
+      "kind": "issue",
+      "title": "ACA tax credits and health care costs",
+      "date": "2026-12-10"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-10",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a House floor speech on Dec. 10, McGovern said the next Congress should start expanding health care access by restoring the ACA tax credits.",
+    "quote": "start by reinstating the ACA tax credits for health insurance.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgH6832-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "iss-aca-wyden-20261210",
+    "member": "W000779",
+    "event": {
+      "kind": "issue",
+      "title": "ACA tax credits and health care costs",
+      "date": "2026-12-10"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-10",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 10, Wyden, the top Democrat on Finance, introduced a bipartisan health package with Sens. Cassidy, Sanders and Crapo, pointing to Medicaid mental health crisis services and pharmacy benefit manager reforms.",
+    "quote": "This legislation is a down payment on improving American health care to lower costs, enhance benefits and inject fairness into a system that needs serious reform",
+    "source": {
+      "url": "https://www.finance.senate.gov/chairmans-news/senate-finance-help-leaders-introduce-bipartisan-health-care-package/",
+      "outlet": "Senate Finance Committee",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "iss-aca-cassidy-20261210",
+    "member": "C001075",
+    "event": {
+      "kind": "issue",
+      "title": "ACA tax credits and health care costs",
+      "date": "2026-12-10"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-10",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 10, Cassidy, the HELP Committee chairman, introduced the bipartisan health package as a standalone bill, saying it would help lower health care costs.",
+    "quote": "Families need relief from the high cost of health care",
+    "source": {
+      "url": "https://www.help.senate.gov/rep/newsroom/press/help-finance-committee-leaders-cassidy-sanders-crapo-wyden-introduce-bipartisan-health-care-package",
+      "outlet": "Senate HELP Committee",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "iss-drugs-crapo-20261210",
+    "member": "C000880",
+    "event": {
+      "kind": "issue",
+      "title": "Prescription drug prices",
+      "date": "2026-12-10"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-10",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 10, Crapo, the Finance Committee chairman, said the bipartisan health package extends rural hospital payments and bans abusive pricing by pharmacy benefit managers.",
+    "quote": "prohibits abusive pharmacy benefit manager pricing practices.",
+    "source": {
+      "url": "https://www.help.senate.gov/rep/newsroom/press/help-finance-committee-leaders-cassidy-sanders-crapo-wyden-introduce-bipartisan-health-care-package",
+      "outlet": "Senate HELP Committee",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "iss-alliances-shaheen-20261209",
+    "member": "S001181",
+    "event": {
+      "kind": "issue",
+      "title": "U.S. alliances",
+      "date": "2026-12-09"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-09",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Senate floor speech on Dec. 9, Shaheen criticized the administration's go-it-alone foreign policy and recalled opposing, with Sen. Tillis, a threat to pull out of NATO.",
+    "quote": "we are stronger when we stand with our allies",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6078.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "iss-alliances-tillis-20261208",
+    "member": "T000476",
+    "event": {
+      "kind": "issue",
+      "title": "U.S. alliances",
+      "date": "2026-12-08"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-08",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 8, Tillis criticized Trump's post threatening to pull U.S. troops from Europe, Asia and elsewhere if the government shut down, saying it would destabilize NATO.",
+    "quote": "The President's post is beyond the pale",
+    "source": {
+      "url": "https://nbcmontana.com/news/nation-world/senate-republican-thom-tillis-rips-president-trumps-threat-to-pull-us-military-support-gop-congress-rrt",
+      "outlet": "NBC Montana (The National News Desk)",
+      "date": "2026-12-08"
+    }
+  },
+  {
+    "id": "iss-alliances-johnson-20261208",
+    "member": "J000299",
+    "event": {
+      "kind": "issue",
+      "title": "U.S. alliances",
+      "date": "2026-12-08"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-08",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "Asked on Dec. 8 about Trump's post threatening to pull U.S. troops from overseas if the government shut down, Speaker Johnson said the president was conveying urgency to Congress and that he agreed with him.",
+    "quote": "He's trying to express the urgency of the White House, which is appropriate, to the members of Congress in the Senate and the House, to get the job done.",
+    "source": {
+      "url": "https://nbcmontana.com/news/nation-world/senate-republican-thom-tillis-rips-president-trumps-threat-to-pull-us-military-support-gop-congress-rrt",
+      "outlet": "NBC Montana (The National News Desk)",
+      "date": "2026-12-08"
+    }
+  },
+  {
+    "id": "iss-tariffs-landsman-20261209",
+    "member": "L000601",
+    "event": {
+      "kind": "issue",
+      "title": "Tariffs",
+      "date": "2026-12-09"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-09",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a House floor speech on Dec. 9, Landsman said uncertainty over Trump's tariffs raises material costs for manufacturers.",
+    "quote": "The chaos and uncertainty Trump is creating with these tariffs are not good for our economy or our families.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgH6662.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "iss-tariffs-paul-20261209",
+    "member": "P000603",
+    "event": {
+      "kind": "issue",
+      "title": "Tariffs",
+      "date": "2026-12-09"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-09",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Senate floor speech on Dec. 9, Paul said tariffs on wood and steel raise the cost of building a house, and that consumers pay them.",
+    "quote": "So the tariffs add costs.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6069-3.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "iss-shutdown-thune-20261209",
+    "member": "T000250",
+    "event": {
+      "kind": "issue",
+      "title": "Government funding and shutdown",
+      "date": "2026-12-09"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-09",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a floor speech on Dec. 9, Thune urged the Senate to pass government funding, the defense bill and the farm bill together in one package.",
+    "quote": "The most efficient way to get these things across the finish line is to put them on one vehicle, and send it to the House.",
+    "source": {
+      "url": "https://www.thune.senate.gov/news/press-releases/thune-senate-democrats-need-to-put-their-money-where-their-mouth-is/",
+      "outlet": "Office of Sen. John Thune",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "iss-shutdown-barrasso-20261208",
+    "member": "B001261",
+    "event": {
+      "kind": "issue",
+      "title": "Government funding and shutdown",
+      "date": "2026-12-08"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-08",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 8, Barrasso warned that a shutdown would disrupt holiday travel and leave airport and air traffic workers unpaid.",
+    "quote": "TSA agents and air traffic controllers deserve to be paid on time and in full.",
+    "source": {
+      "url": "https://www.barrasso.senate.gov/barrasso-warns-another-democrat-shutdown-would-wreak-havoc-ahead-of-christmas/",
+      "outlet": "Office of Sen. John Barrasso",
+      "date": "2026-12-08"
+    }
+  },
+  {
+    "id": "iss-shutdown-johnson-20261209",
+    "member": "J000299",
+    "event": {
+      "kind": "issue",
+      "title": "Government funding and shutdown",
+      "date": "2026-12-09"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-09",
+    "timing": "n/a",
+    "type": "declined",
+    "summary": "After the House passed its funding bill on Dec. 9, Speaker Johnson declined to say what Senate Majority Leader Thune should do, HuffPost reported.",
+    "quote": "I’m not going to tell him how to run the Senate.",
+    "source": {
+      "url": "https://www.huffpost.com/entry/republicans-government-shutdown-mike-johnson-john-thune_n_6b197c8fe4b0d3b4e936e3c3",
+      "outlet": "HuffPost",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "iss-iran-crow-20261209",
+    "member": "C001121",
+    "event": {
+      "kind": "issue",
+      "title": "The Iran war",
+      "date": "2026-12-09"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-09",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 9, Crow, an Armed Services member, introduced an amendment to the defense bill to end the Iran war and cut off its funding, with four other House Democrats.",
+    "quote": "This new forever war has made things more expensive and put our servicemembers at risk.",
+    "source": {
+      "url": "https://crow.house.gov/media/press-releases/crow-leads-ndaa-amendment-to-cut-off-funding-for-war-with-iran",
+      "outlet": "Office of Rep. Jason Crow",
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "id": "iss-ndaa-rogers-20261208",
+    "member": "R000575",
+    "event": {
+      "kind": "issue",
+      "title": "The annual defense bill (NDAA)",
+      "date": "2026-12-08"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-08",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 8, Rogers, the Armed Services chairman, released the text of the defense bill, citing munitions, manufacturing and a 5 to 6 percent pay raise for service members.",
+    "quote": "We’re rebuilding our manufacturing capabilities, restocking our munitions, and investing in next-generation technologies.",
+    "source": {
+      "url": "https://armedservices.house.gov/news/documentsingle.aspx?DocumentID=6792",
+      "outlet": "House Armed Services Committee",
+      "date": "2026-12-08"
+    }
+  },
+  {
+    "id": "iss-prisons-durbin-20261210",
+    "member": "D000563",
+    "event": {
+      "kind": "issue",
+      "title": "Federal prison conditions",
+      "date": "2026-12-10"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-12-10",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 10, Durbin reintroduced a bill to limit solitary confinement in federal prisons and U.S. Marshals custody.",
+    "quote": "My legislation takes important steps towards ensuring that incarceration is carried out safely, responsibly, and with dignity.",
+    "source": {
+      "url": "https://www.durbin.senate.gov/newsroom/press-releases/durbin-reintroduces-legislation-to-reform-solitary-confinement-in-federal-prisons",
+      "outlet": "Office of Sen. Dick Durbin",
+      "date": "2026-12-10"
+    }
+  },
+  {
+    "id": "iss-lawenf-whitehouse-20261207",
+    "member": "W000802",
+    "event": {
+      "kind": "issue",
+      "title": "Federal law enforcement and crime-fighting",
+      "date": "2026-12-07"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-12-07",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 7, after the House passed their bill on training for police commanders, Whitehouse thanked Rhode Island law enforcement for its help.",
+    "quote": "I am grateful to Rhode Island’s law enforcement community for their input and support as we get this bill across the finish line.",
+    "source": {
+      "url": "https://www.cornyn.senate.gov/news/cornyn-whitehouse-bill-to-enhance-commander-level-law-enforcement-training-programs-heads-to-president-trumps-desk-to-become-law/",
+      "outlet": "Office of Sen. John Cornyn",
+      "date": "2026-12-07"
+    }
+  },
+  {
+    "id": "iss-lawenf-cornyn-20261207",
+    "member": "C001056",
+    "event": {
+      "kind": "issue",
+      "title": "Federal law enforcement and crime-fighting",
+      "date": "2026-12-07"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-12-07",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 7, Cornyn said his bill with Sen. Whitehouse on training for police commanders, which passed the House, would prepare officers for changing threats.",
+    "quote": "Law enforcement is a challenging and dynamic profession that requires continuous training and education",
+    "source": {
+      "url": "https://www.cornyn.senate.gov/news/cornyn-whitehouse-bill-to-enhance-commander-level-law-enforcement-training-programs-heads-to-president-trumps-desk-to-become-law/",
+      "outlet": "Office of Sen. John Cornyn",
+      "date": "2026-12-07"
+    }
+  },
+  {
+    "id": "iss-fraud-scott-20261210",
+    "member": "S001217",
+    "event": {
+      "kind": "issue",
+      "title": "Fraud targeting older Americans",
+      "date": "2026-12-10"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-12-10",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 10 release, Rick Scott, chairman of the Senate Aging Committee, presented its bipartisan report on scams against seniors, including AI-powered fraud.",
+    "quote": "The committee will keep working to hold these criminals accountable and help Americans protect their financial security.",
+    "source": {
+      "url": "https://www.aging.senate.gov/press-releases/in-case-you-missed-itchairman-rick-scott-releases-report-documenting-fraud-against-americas-seniors",
+      "outlet": "Senate Special Committee on Aging",
+      "date": "2026-12-10"
+    }
   }
 ]

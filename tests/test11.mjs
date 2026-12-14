@@ -67,7 +67,7 @@ await section('every roll call', async (p, search) => {
   await p.goto(BASE);
   await p.waitForSelector('#isearch', T);
   const adj = await search('adjourn');
-  check(/^4 roll-call votes match "adjourn" in a title, question or summary\./.test(adj.all), 'adjourn: finds the four motions to adjourn, which have no bill');
+  check(/^5 roll-call votes match "adjourn" in a title, question or summary\./.test(adj.all), 'adjourn: finds the five motions to adjourn, which have no bill');
 });
 
 await section('wording', async (p, search) => {
@@ -162,7 +162,7 @@ await section('honest matching', async (p, search) => {
   const zm = /in (\d+) bills \((\d+) results\)\. The largest group, \d+ of \2 results,/.exec(za);
   check(!!zm && +zm[1] > +zm[2], 'zzqx abortion: counts bills and results separately: ' + (/Only[^\n]*/.exec(za) || [''])[0]);
   const zj = (await search('zzqx adjourn')).all;
-  check(/Only "adjourn" matched, in 4 roll-call votes\./.test(zj) && !/Only[^\n]*bills? (and|or) votes?/.test(zj), 'zzqx adjourn: four roll-call votes, not "bills and votes"');
+  check(/Only "adjourn" matched, in 5 roll-call votes\./.test(zj) && !/Only[^\n]*bills? (and|or) votes?/.test(zj), 'zzqx adjourn: five roll-call votes, not "bills and votes"');
   const se = (await search('speaker election')).all;
   check(/Votes that use these words, but not together/.test(se) && !/Bills that use these words/.test(se), 'speaker election: the fold says votes, not bills');
   const zi = (await search('zzqx insulin')).all;

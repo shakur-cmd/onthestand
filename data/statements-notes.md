@@ -329,3 +329,44 @@ New `declined`: Kaine, Dec 1 (Daily Montanan). Asked what emergency defense amou
 - **New event titles:** "Vaccine policy at HHS", "Prescription drug prices", "U.S. alliances", "Border security funding for Texas", "The annual defense bill (NDAA)", "Emergency defense spending in a funding deal", "Attacks on a Georgia mosque".
 - **Blocked:** newsfromthestates (Wayback copy used), idahocapitalsun, scdailygazette, metrotimes, Jewish Insider (direct and Wayback saved without article text).
 - Web search barely indexes December 2026, so most between-vote entries came from members' own release pages.
+
+# Weekly refresh, 2026-12-14
+
+Voteview now runs through Dec 11 in both chambers: 29 new roll calls (Senate 953 to 965, House 700 to 715). The 65 new statements (45 on roll calls, 20 between votes) cover the Dec 8 to 11 votes and between-vote remarks from Dec 5 to 10. Research ran on three Codex agents (GPT-6.3 Astra); every source was re-fetched here with save-source.ts and every quote and recorded vote re-checked.
+
+## Added (65)
+
+| Vote or issue | D | R |
+|---|---|---|
+| h119-714, Iran war powers resolution, 213-208 | 3 (Tlaib, Meeks yes; Correa missed it, would have voted yes) | 3 (Massie, Davidson yes; Mast no) |
+| h119-704, tabling the Trump impeachment, 232-149 | 2 (Green no; Clark present, joint with Jeffries and Aguilar) | 0 |
+| h119-705 / h119-706, stock trading bills | 2 (Chu, Morelle no) | 2 (Luna, Roy yes) |
+| h119-711, NDAA and FISA rule, failed 197-224 | 1 (McGovern no) | 1 (Austin Scott yes) |
+| h119-709, college sports rule, failed 205-220 | 1 (Trahan no) | 1 (Gimenez no) |
+| h119-715, farm bill, 376-43 | 1 (Tran yes) | 2 (Walberg yes; Riley Moore no) |
+| h119-703, House funding bill to March 19, 344-74 | 1 (Vindman no) | 1 (Kelly yes) |
+| s119-959, year-end package, rejected 45-50 | 2 (Duckworth, Schumer no) | 1 (Thune no, switched) |
+| s119-957, Saudi nuclear deal, rejected 49-50 | 3 (Merkley, Markey, Warner yes) | 1 (Risch no) |
+| s119-958, Paul budget, rejected 40-58 | 0 | 1 (Paul yes) |
+| s119-961, Venezuela human rights, rejected 46-50 | 2 (Schiff, Kaine yes) | 1 (Risch no) |
+| s119-962 / 963 / 964, Senate funding bill | 4 (Duckworth, Kaine, Markey no; Lujan yes) | 5 (Barrasso, Risch, Hern yes; Paul no) |
+| Nominations (s119-955, 960, 965) | 2 (Durbin no) | 3 (Hern, Boozman yes) |
+| Immigration (between votes) | 2 | 0 |
+| Health | 2 | 2 |
+| International Affairs | 1 | 2 |
+| Economics and Public Finance | 1 | 4 (one `declined`) |
+| Armed Forces and National Security | 1 | 1 |
+| Crime and Law Enforcement | 2 | 2 |
+
+New `declined`: Speaker Johnson, Dec 9 (HuffPost). After the House passed its funding bill he declined to say what Thune should do in the Senate.
+
+## Judgment calls and gaps
+
+- **s119-959 is not a Ukraine vote.** Roll Call and the Senate press gallery say H.R. 2913 was only the vehicle for the year-end package (funding, NDAA, farm bill, FISA). The event title and summaries say so. The vote still files under International Affairs because overrides.json is keyed by bill, and H.R. 2913 also has a real Ukraine vote (h119-567), so an override would retitle both.
+- **Thune** is sourced to Roll Call, which reports he switched to no to keep the right to bring the package back. His own Dec 9 floor remarks are a separate between-vote entry.
+- **Durbin on Pemberton and West** comes from the Sept. 16 hearing, the only Democratic statement found on either nominee. His question to West was shortened to the part after an em-dash, since quotes cannot contain one.
+- **Rick Scott's** Aging Committee release is an "in case you missed it" dated Dec 10. The release's own date is used, per the rules.
+- **Joint:** Clark (with Jeffries and Aguilar), Merkley and Markey (one release), Harder (members' letter), DelBene (Washington delegation statement).
+- **Dropped:** Cruz Dec 8 (repeats the Dec 4 border letter already in), Davidson's speech as an Iran issue entry (same speech as his h119-714 entry), King on s119-959 (only a procedural fragment), Barrasso on s119-963 (only the motion text), Schmidt on h119-704 (only "I have a motion at the desk"), Durbin's Hiland QFR PDF.
+- **Thin:** no Republican explanation of tabling the impeachment, and no statement from the 18 Democrats who voted to table; no statement from Fitzpatrick or Mace on h119-714; no individual explanation from the 14 Republicans who sank the NDAA rule (the Freedom Caucus statement was collective); no Democrat on Paul's budget; no word from Collins, Kennedy or Paul on the Saudi deal, or from Paul or Fetterman on Venezuela. No Republican immigration statement found in the window. No dated statements on vaccine policy or the Justice Department.
+- **Blocked:** Benzinga (403; Tillis taken from the NBC Montana copy of the same National News Desk story), GovInfo's Dec 11 Senate pages (Civics Project transcript used), Yahoo copies of HuffPost, Crockett and DeLauro releases.
