@@ -21,6 +21,8 @@ Current members and former voters have one entry each in `members.json`. Someone
 
 `site/data/zip-districts.json` lists districts overlapping each 2020 ZIP Code Tabulation Area (ZCTA), largest overlap first by land plus water area. ZCTAs approximate USPS ZIP codes. A split ZIP gives possible districts, not an address-level match. At-large seats and nonvoting delegate districts use district `0`. The builder uses the 119th crosswalk until Census lists a newer national file, and records which map it used in `meta.json.zipDistrictsCongress`.
 
+`site/data/overrides.json` has a `votes` map keyed by roll-call ID. Each entry needs `why` and `source`, takes precedence over `bills`, and can set `displayTitle`, replace `issue`, or add `alsoIssues`. Setting a title or issue gives the vote its own card.
+
 The statement checker verifies member, vote, and issue references. It also checks quotes against any saved `.cache/statements-src/<sha1(url)>.txt` text. Missing source text is reported without failing the check, but a quote mismatch fails it. Statements with vote references need editorial review when that Congress's votes leave the published data.
 
 ## Sources

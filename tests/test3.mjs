@@ -45,6 +45,17 @@ try {
   const veh = await aca.locator('.vehicle').innerText().catch(() => '');
   check(/discharge petition/.test(veh) && /Congress\.gov files it under .*Congress/.test(veh) && (await aca.locator('.vehicle a[href*="yahoo.com"]').count()) === 1, 'vehicle note with official policy area and source');
 
+  // H.R. 2913 carried different measures in the two chambers.
+  await open('s=GA&d=5&i=Economics%20and%20Public%20Finance&at=s119-959');
+  const funding = page.locator('article.bill:has(#vote-s119-959)');
+  check((await funding.locator('h2').allTextContents())[0] === 'Year-end funding package', 'Senate funding vote has its own title under Economics and Public Finance');
+  const note = (await funding.locator('.vehicle').allTextContents()).join('');
+  check(/H\.R\. 2913.*vehicle/.test(note) && /Congress\.gov files it under .*International Affairs/.test(note) && await funding.locator('.vehicle a[href*="rollcall.com"]').count() === 1, 'funding note explains the vehicle and links its source');
+  await open('s=GA&d=5&i=International%20Affairs&at=h119-567');
+  await showAll();
+  check(await page.locator('#vote-s119-959').count() === 0, 'Senate funding vote is absent from International Affairs');
+  check(await page.locator('article.bill:has(#vote-h119-567) h2').innerText() === 'Ukraine Support Act', 'House vote keeps its Ukraine title under International Affairs');
+
   // The ordering rule for other members' statements lives in "How this works".
   check(/voted against most of their party listed first/.test(await page.locator('#how-tpl').evaluate((e) => e.innerHTML)), 'statement order explained in How this works');
 

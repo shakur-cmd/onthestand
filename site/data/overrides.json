@@ -9,6 +9,14 @@
       "source": "https://www.yahoo.com/news/articles/house-vote-aca-tax-credit-171723966.html"
     }
   },
+  "votes": {
+    "s119-959": {
+      "displayTitle": "Year-end funding package",
+      "issue": "Economics and Public Finance",
+      "why": "The Senate used H.R. 2913, the Ukraine Support Act, as the vehicle for a year-end package that included government funding, the defense bill and a farm bill.",
+      "source": "https://rollcall.com/2026/12/10/shutdown-risk-ebbs-as-senate-turns-to-house-passed-funding-bill/"
+    }
+  },
   "events": {
     "senate-democratic-leader-election-secret-ballot": {
       "outgoing": [

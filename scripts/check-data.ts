@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { billParts, billUrl } from "./bill-url";
+import { countVote } from "./issue-counts";
 import { censusZipDirectory } from "./zip-districts";
 
 const directory = process.argv[2] ?? "site/data";
@@ -17,8 +18,8 @@ function read(file: string) {
 }
 
 try {
-  const [members, issues, meta, bills, zips] = await Promise.all([
-    read("members.json"), read("issues.json"), read("meta.json"), read("bills.json"), read("zip-districts.json"),
+  const [members, issues, meta, bills, zips, overrides] = await Promise.all([
+    read("members.json"), read("issues.json"), read("meta.json"), read("bills.json"), read("zip-districts.json"), read("overrides.json"),
   ]);
   check(bills && typeof bills === "object" && !Array.isArray(bills), "Expected a bills object");
   const unreferenced = new Set(Object.keys(bills));
@@ -90,6 +91,8 @@ try {
 
   const sessions = new Set<number>();
   const counts = new Map<string, number>();
+  const seen = new Set<string>();
+  const filedIssues = new Set<string>();
   for (const chamber of ["senate", "house"]) {
     const path = join(directory, `votes-${chamber}.json`);
     const file = Bun.file(path);
@@ -99,7 +102,6 @@ try {
     check(Array.isArray(order) && new Set(order).size === order.length &&
       order.every((id) => byId.has(id)) && expected.every(({ id }) => order.includes(id)), `Invalid ${chamber} member order`);
     check(Array.isArray(votes) && votes.length > 0, `No votes for ${chamber}`);
-    const seen = new Set<string>();
     let latest = "";
     let currentCount = 0;
     let previousCount = 0;
@@ -125,7 +127,8 @@ try {
           bills[key].title === billTitle, `${id} references missing or mismatched bill ${key}`);
         unreferenced.delete(key);
       }
-      counts.set(issue, (counts.get(issue) ?? 0) + 1);
+      filedIssues.add(issue);
+      countVote(counts, overrides, id, vote.billKey ?? bill, issue);
       if (vote.date > latest) latest = vote.date;
     }
     check((currentCount < 200) === (previousCount > 0), `Incorrect previous-Congress coverage in ${chamber}`);
@@ -135,6 +138,17 @@ try {
       return !member.current || member.chamber !== chamber;
     }).length;
     console.log(`${chamber}: ${order.length} member slots (${former} former in this chamber), ${votes.length} votes through ${latest} with exact tallies`);
+  }
+  const issueNames = new Set(issues.map(({ name }) => name));
+  for (const id of Object.keys(overrides.votes ?? {})) {
+    check(seen.has(id), `Unknown vote override: ${id}`);
+    const { issue, alsoIssues = [], why, source } = overrides.votes[id];
+    check(typeof why === "string" && why.trim(), `Missing why for ${id}`);
+    check(typeof source === "string" && source.startsWith("https://") && URL.canParse(source), `Invalid source for ${id}`);
+    check(Array.isArray(alsoIssues), `Invalid alsoIssues for ${id}`);
+    for (const name of issue === undefined ? alsoIssues : [issue, ...alsoIssues]) {
+      check(issueNames.has(name) && filedIssues.has(name), `Unknown issue for ${id}: ${name}`);
+    }
   }
   check(congresses.every((session: number) => sessions.has(session)), "Meta lists a Congress without votes");
   check(issues.length === counts.size && issues.every(({ name, count }, i) =>

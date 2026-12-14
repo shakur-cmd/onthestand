@@ -177,7 +177,15 @@ function loadChamber(ch) {
   if (S.votes[ch]) return Promise.resolve(S.votes[ch]);
   if (!S.loading[ch]) {
     S.loading[ch] = getJSON('votes-' + ch + '.json').then((d) => {
-      for (const v of d.votes) { v.desc = dec(v.desc); v.billTitle = dec(v.billTitle); }
+      for (const v of d.votes) {
+        v.desc = dec(v.desc); v.billTitle = dec(v.billTitle);
+        const o = S.overrides.votes?.[v.id];
+        // A separate measure keeps its filed issue for the source note, even for a title-only correction.
+        if (o?.issue || o?.displayTitle) {
+          v.filedIssue = v.issue;
+          v.issue = o.issue ?? v.issue;
+        }
+      }
       d.idx = new Map(d.members.map((id, i) => [id, i]));
       d.byId = new Map(d.votes.map((v) => [v.id, v]));
       S.votes[ch] = d;
@@ -198,14 +206,12 @@ function loadBills() {
   return S.billsLoading;
 }
 const billInfo = (b) => (b && S.bills && S.bills[b]) || null;
-// Hand-checked corrections (overrides.json): a better display title, or extra issues for a bill
-// whose official policy area hides what it does (a "vehicle" bill).
-const ov = (b) => (b && S.overrides && S.overrides.bills && S.overrides.bills[b]) || null;
-// From the 120th Congress the vote files can mix two Congresses. A previous-Congress vote carries
-// billKey ("119-HR1834"), the bills.json key; overrides.json covers the current Congress only.
+// Bill numbers repeat across Congresses. Only vote IDs can override a previous Congress's votes.
 const bkey = (v) => v.billKey ?? v.bill;
-const ovFor = (v) => (v.billKey ? null : ov(v.bill));
-const inIssue = (v, issue) => v.issue === issue || !!(ovFor(v) && (ovFor(v).alsoIssues || []).includes(issue));
+const ovFor = (v) => S.overrides.votes?.[v.id] ?? (v.billKey ? null : S.overrides.bills?.[v.bill]);
+const inIssue = (v, issue) => v.issue === issue || !!ovFor(v)?.alsoIssues?.includes(issue);
+// A saved ask can predate a correction. Keep its original page only if the vote still appears there.
+const askIssue = (v, saved) => inIssue(v, saved) ? saved : v.issue;
 const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 // Bill number for display, naming the Congress when it is not the current one.
 const billLabelV = (v) => billLabel(v.bill) + (v.billKey ? ' (' + ordinal(v.congress) + ' Congress)' : '');
@@ -381,6 +387,7 @@ function purposeOf(v) {
 // ---------- grouping an issue's votes into measures ----------
 // One group per bill number, so two resolutions with the same title stay apart.
 function groupKey(v) {
+  if (v.filedIssue) return 'v:' + v.id;
   if (v.bill) return 'b:' + bkey(v);
   const t = (v.billTitle || '').trim().replace(/\.$/, '').toLowerCase();
   if (t) return 't:' + t;
@@ -388,9 +395,9 @@ function groupKey(v) {
 }
 function groupTitle(vs) {
   const v = vs.find((x) => x.billTitle) || vs[0];
-  if (isNomBill(v)) return (vs.find((x) => x.kind === 'nomination') || v).desc || billLabel(v.bill);
   const o = ovFor(v);
   if (o && o.displayTitle) return o.displayTitle;
+  if (isNomBill(v)) return (vs.find((x) => x.kind === 'nomination') || v).desc || billLabel(v.bill);
   // Congress.gov's display title. The first short title can be a minor section name (H.R. 8800).
   const b = billInfo(bkey(v));
   if (b && b.title) return b.title.replace(/\.$/, '');
@@ -821,7 +828,7 @@ function myAsksHTML() {
     if (!m) return null;
     const v = !e.startsWith('x:') && !e.startsWith('i:') ? voteById(e) : null;
     if (!v && !e.startsWith('x:') && !e.startsWith('i:')) return null;
-    const i = e.startsWith('x:') ? e : e.startsWith('i:') ? issueBySlug(e.slice(2)) : a.i || v.issue;
+    const i = e.startsWith('x:') ? e : e.startsWith('i:') ? issueBySlug(e.slice(2)) : askIssue(v, a.i);
     const what = v ? 'On ' + phraseFor(v, true) : issueName(i);
     // The member's own place, so the vote is on the page even if your saved location has changed since.
     const d = m.chamber === 'house' ? m.district : S.loc.s === m.state ? S.loc.d : null;
@@ -1099,7 +1106,7 @@ function ensureSearch() {
       // so either would match almost anything.
       if (isRule(v) || isNomBill(v)) continue;
       v._c = v._c || classify(v);
-      const k = v.bill ? bkey(v) : 'v:' + v.id;
+      const k = v.bill ? groupKey(v) : 'v:' + v.id;
       if (!groups.has(k)) groups.set(k, []);
       groups.get(k).push(v);
     }
@@ -1111,7 +1118,8 @@ function ensureSearch() {
       if (!entries.has(k)) entries.set(k, { key, title, vs: [], bills: [] });
       const e = entries.get(k);
       e.vs.push(...vs);
-      const b = vs[0].bill ? billInfo(key) : null;
+      // The vehicle's original subjects and summary describe a different measure.
+      const b = key.startsWith('b:') ? billInfo(bkey(vs[0])) : null;
       if (b) e.bills.push(b);
     }
     const best = (vs) => [...vs].sort((a, b) => a._c.tier - b._c.tier || b.date.localeCompare(a.date) || b.roll - a.roll)[0];
@@ -1123,7 +1131,9 @@ function ensureSearch() {
       // A roll call with no bill (the Speaker election, a motion to adjourn) is found by its own question and description.
       // Amendment descriptions are left out on purpose: budget resolutions carry hundreds of amendment votes and
       // would then match nearly every search. The wording says so ("amendment descriptions are not searched").
-      const titles = head.bill ? [...bills.flatMap((b) => [b.title, b.shortTitle]), head.billTitle].filter(Boolean) : [head.question, head.desc].filter(Boolean);
+      const titles = head.filedIssue ? [title] : head.bill
+        ? [...bills.flatMap((b) => [b.title, b.shortTitle]), head.billTitle].filter(Boolean)
+        : [head.question, head.desc].filter(Boolean);
       const summaries = bills.map((b) => b.summary).filter(Boolean);
       // A long legal title gives way to the bill's short title, when it has one.
       const b0 = bills[0];
@@ -1617,7 +1627,7 @@ function crsHTML(g) {
   const b = g.bv && billInfo(bkey(g.bv));
   const label = g.bill && !isNomBill(g.vs[0]) ? billLabelV(g.bv) : '';
   let sum = '';
-  if (b && b.summary && g.tier === 0) {
+  if (b && b.summary && g.tier === 0 && !g.bv.filedIssue) {
     sum = b.summary.trim();
     // CRS summaries often open by repeating the title; drop it so the line starts with what the bill does.
     for (const t of [b.title, b.shortTitle]) if (t && sum.startsWith(t)) { sum = sum.slice(t.length).trim(); break; }
@@ -1632,12 +1642,12 @@ function crsHTML(g) {
     <p class="summore"><button type="button" class="link" data-act="sum-more" data-g="${esc(g.key)}" aria-expanded="${open}" aria-controls="sum-${esc(slug(g.key))}">${open ? 'Less' : 'More'}</button></p>
     <p class="t14 crs">Congressional Research Service summary${b.summaryDate ? `, ${esc(fmtDate(b.summaryDate))}` : ''}. ${b.url ? `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(label)} on Congress.gov</a>` : esc(label)}</p>`;
 }
-// Shown when a vote appears under an issue other than its official policy area.
 function vehicleNote(g) {
-  const o = g.bv && ovFor(g.bv);
   const v = g.vs[0];
-  if (!o || v.issue === S.view.i) return '';
-  return `<p class="t14 vehicle">${o.why ? esc(o.why) + ' ' : ''}Congress.gov files it under &ldquo;${esc(v.issue)}&rdquo;.${o.source ? ` <a href="${esc(o.source)}" target="_blank" rel="noopener">Source</a>` : ''}</p>`;
+  const o = ovFor(v);
+  const filed = v.filedIssue ?? v.issue;
+  if (!o || (!v.filedIssue && filed === S.view.i)) return '';
+  return `<p class="t14 vehicle">${o.why ? esc(o.why) + ' ' : ''}Congress.gov files it under &ldquo;${esc(filed)}&rdquo;.${o.source ? ` <a href="${esc(o.source)}" target="_blank" rel="noopener">Source</a>` : ''}</p>`;
 }
 function shareLinkFor(ids) {
   const set = new Set(ids);
@@ -1652,7 +1662,7 @@ function billCard(g, mine, mode) {
   for (const v of g.vs) if (S.byVote.has(v.id) && chambers.includes(v.chamber)) front.add(v.id);
   const frontVotes = g.vs.filter((v) => front.has(v.id)).sort(byImportance);
   const rest = g.vs.filter((v) => !front.has(v.id) && chambers.includes(v.chamber)).sort(byImportance);
-  const noVote = mode === 'mine' ? chambers.filter((ch) => !g.head[ch]) : [];
+  const noVote = mode === 'mine' && !g.vs[0].filedIssue ? chambers.filter((ch) => !g.head[ch]) : [];
   if (!frontVotes.length) return '';
   let missedRest = 0;
   if (mode === 'mine') for (const v of rest) for (const m of mine) if (m.chamber === v.chamber && posOf(v, m.id) === '-') missedRest++;
@@ -2008,11 +2018,11 @@ function sharedTakeHTML() {
 // vote, issue or event for the person who gets it, so they can ask their own members.
 function askShare(e, m, a) {
   const op = openerFor({ e, m: m.id, tone: a.tone });
-  const i = e.startsWith('x:') ? e : e.startsWith('i:') ? issueBySlug(e.slice(2)) : a.i || (S.view.i && !S.view.i.startsWith('x:') ? S.view.i : (voteById(e) || {}).issue);
+  const v = isVoteId(e) ? voteById(e) : null;
+  const i = v ? askIssue(v, a.i || S.view.i) : e.startsWith('x:') ? e : issueBySlug(e.slice(2));
   const t = e + '~' + m.id + '~q' + TONE_CODE[a.tone] + a.date.replace(/-/g, '');
   const url = location.origin + location.pathname + hashFor({ i, s: m.state, d: m.chamber === 'house' ? m.district : null, t, mode: 'mine', p: null, at: null });
   const after = a.tone === 'agree' ? 'Tell yours what you think too:' : 'Ask yours too:';
-  const v = isVoteId(e) ? voteById(e) : null;
   const about = v ? phraseFor(v, true) : e.startsWith('x:') ? issueName(e) : i ? alias(i).toLowerCase() : '';
   return { title: 'On the Stand', text: `I ${a.tone === 'agree' ? 'thanked' : 'asked'} ${fullName(m)} (${tag(m)}) on ${fmtDate(a.date)}: "${op}" ${after}`,
     short: `I ${a.tone === 'agree' ? 'thanked' : 'asked'} ${fullName(m)} (${tag(m)})${about ? ' about ' + about : ''}. ${after}`, url };

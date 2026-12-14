@@ -1,6 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { billParts, billUrl } from "./bill-url";
+import { countVote } from "./issue-counts";
 import { censusZipDirectory, censusZipUrl, zipDistricts } from "./zip-districts";
 
 const directory = process.argv[2] ?? "site/data";
@@ -242,6 +243,7 @@ const members = [];
 const currentIds = new Set(roster.map(({ id }) => id.bioguide));
 const historicalNames = new Map(historical.map(({ id, name }) => [id.bioguide, name]));
 const formerService = new Map<string, { row: Row; chamber: Chamber; date: string }>();
+const overrides = await Bun.file("site/data/overrides.json").json();
 const issueCounts = new Map<string, number>();
 const votesThrough: Partial<Record<Chamber, string>> = {};
 const output: Record<string, unknown> = {};
@@ -311,11 +313,12 @@ for (const chamber of chambers) {
       if (!nomination && !info) missingBill++;
       if (info && !info.issue) missingPolicy++;
       const issue = nomination ? "Nominations" : info?.issue ?? "Other";
-      issueCounts.set(issue, (issueCounts.get(issue) ?? 0) + 1);
+      const id = `${chamber[0]}${session}-${row.rollnumber}`;
+      countVote(issueCounts, overrides, id, key, issue);
       if (!votesThrough[chamber] || row.date > votesThrough[chamber]) votesThrough[chamber] = row.date;
       const { pos } = ballots.get(row.rollnumber)!;
       return {
-        id: `${chamber[0]}${session}-${row.rollnumber}`, chamber, congress: session, roll: Number(row.rollnumber),
+        id, chamber, congress: session, roll: Number(row.rollnumber),
         // Chamber clerks number votes per session; these build the link to the official record.
         session: Number(row.session), clerkRoll: Number(row.clerk_rollnumber),
         date: row.date, question: row.vote_question, result: row.vote_result, desc: row.vote_desc || row.dtl_desc,
