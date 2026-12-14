@@ -5132,7 +5132,7 @@
     "saidDate": "2026-12-09",
     "timing": "before",
     "type": "said",
-    "summary": "In floor debate before the vote, Morelle called the bill weaker than the stock trading ban voted on earlier that day and said senior officials should not own individual stocks at all. He voted no.",
+    "summary": "In floor debate before the vote, Morelle called the bill weaker than the stock trading ban the House had just debated, and said senior officials should not own individual stocks at all. He voted no.",
     "quote": "Because ownership confers a level of self-interest.",
     "source": {
       "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgH6657.htm",
@@ -5448,9 +5448,9 @@
     },
     "issue": "International Affairs",
     "saidDate": "2026-12-08",
-    "timing": "day-of",
+    "timing": "after",
     "type": "said",
-    "summary": "In a statement on the day of the vote, Warner called Saudi Arabia a strategic partner but said the agreement's safeguards fall short. He voted yes.",
+    "summary": "In a statement after the vote, Warner called Saudi Arabia a strategic partner but said the agreement's safeguards fall short. He voted yes.",
     "quote": "Unfortunately, this ‘123 agreement’ does not meet the standard that we should be advancing on a matter as critical as sensitive nuclear technology.",
     "source": {
       "url": "https://www.warner.senate.gov/newsroom/press-releases/warner-statement-on-vote-regarding-u-s-saudi-nuclear-power-agreement/",
@@ -5472,7 +5472,7 @@
     "timing": "before",
     "type": "said",
     "summary": "Risch, the Foreign Relations chairman, argued in floor debate before the vote that U.S. involvement gives oversight and that Saudi Arabia could otherwise get the technology from China. He voted no.",
-    "quote": "I would urge my colleagues to oppose this resolution.",
+    "quote": "When a country wants to do this, they can turn to four places: us, France, Russia, or China.",
     "source": {
       "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-08/html/CREC-2026-12-08-pt1-PgS6041-3.htm",
       "outlet": "Congressional Record",
@@ -5492,7 +5492,7 @@
     "saidDate": "2026-12-09",
     "timing": "before",
     "type": "said",
-    "summary": "Before the vote, Paul asked the Senate to take up his budget, which he said starts with a 6 percent across-the-board cut. He voted yes; 13 Republicans joined all Democrats in voting no.",
+    "summary": "Before the vote, Paul asked the Senate to take up his budget, which he said starts with a 6 percent across-the-board cut. He voted yes; 13 Republicans joined every Democrat who voted in opposing it.",
     "quote": "Penny Plan budget, which balances in 5 years.",
     "source": {
       "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6069-3.htm",
@@ -5511,9 +5511,9 @@
     },
     "issue": "International Affairs",
     "saidDate": "2026-12-10",
-    "timing": "before",
+    "timing": "day-of",
     "type": "said",
-    "summary": "Schiff, who sponsored the resolution with Sen. Kaine, urged the Senate on the day of the vote to require a State Department report on human rights abuses in Venezuela. He voted yes.",
+    "summary": "On the day of the vote, Schiff, who sponsored the resolution with Sen. Kaine, urged the Senate to require a State Department report on human rights abuses in Venezuela. He voted yes.",
     "quote": "Let’s do our part to deliver accountability and use the leverage we have to insist that the Venezuelan regime end its unthinkable abuses.",
     "source": {
       "url": "https://www.schiff.senate.gov/news/press-releases/watch-senate-votes-down-schiff-and-kaines-effort-to-demand-accountability-and-end-to-human-rights-abuses-repression-in-venezuela/",
@@ -5532,9 +5532,9 @@
     },
     "issue": "International Affairs",
     "saidDate": "2026-12-10",
-    "timing": "before",
+    "timing": "after",
     "type": "said",
-    "summary": "Kaine said on the day of the vote that Congress has received little information about conditions in Venezuela and should learn whether U.S. money enables abuses. He voted yes.",
+    "summary": "In a release after the vote, Kaine said Congress has received little information about conditions in Venezuela and should learn whether U.S. money enables abuses. He voted yes.",
     "quote": "I’m going to keep pushing my colleagues to ensure that Venezuelans decide the future of their country,",
     "source": {
       "url": "https://www.schiff.senate.gov/news/press-releases/watch-senate-votes-down-schiff-and-kaines-effort-to-demand-accountability-and-end-to-human-rights-abuses-repression-in-venezuela/",
@@ -5556,7 +5556,7 @@
     "timing": "before",
     "type": "said",
     "summary": "In floor debate before the vote, Risch said the resolution would undermine the administration's strategy in Venezuela, citing released political prisoners. He voted no.",
-    "quote": "I urge my colleagues to vote no on this resolution.",
+    "quote": "Undermining the security cooperation with Venezuela threatens these efforts.",
     "source": {
       "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgS6138.htm",
       "outlet": "Congressional Record",
@@ -5745,7 +5745,6 @@
     "timing": "before",
     "type": "said",
     "summary": "At Pemberton's Sept. 16 Judiciary Committee hearing, Durbin asked whether he still found an Oklahoma Supreme Court ruling allowing abortion to save a woman's life \"remarkably troubling.\" Pemberton said as a nominee he could not comment on abortion, the committee Democrats reported. Durbin voted no.",
-    "quote": "Is that your view today?",
     "source": {
       "url": "https://www.judiciary.senate.gov/press/dem/releases/09/16/2026/durbin-questions-judicial-nominees-during-senate-judiciary-committee-hearing",
       "outlet": "Senate Judiciary Committee Democrats",
@@ -6012,7 +6011,7 @@
     "saidDate": "2026-12-08",
     "timing": "n/a",
     "type": "said",
-    "summary": "Asked on Dec. 8 about Trump's post threatening to pull U.S. troops from overseas if the government shut down, Speaker Johnson said the president was conveying urgency to Congress and that he agreed with him.",
+    "summary": "On Dec. 8, speaking to reporters about Trump's post threatening to pull U.S. troops from overseas if the government shut down, Speaker Johnson said the president was conveying the urgency of getting funding done, and that he agreed with him on that.",
     "quote": "He's trying to express the urgency of the White House, which is appropriate, to the members of Congress in the Senate and the House, to get the job done.",
     "source": {
       "url": "https://nbcmontana.com/news/nation-world/senate-republican-thom-tillis-rips-president-trumps-threat-to-pull-us-military-support-gop-congress-rrt",
@@ -6198,7 +6197,9 @@
       "url": "https://www.cornyn.senate.gov/news/cornyn-whitehouse-bill-to-enhance-commander-level-law-enforcement-training-programs-heads-to-president-trumps-desk-to-become-law/",
       "outlet": "Office of Sen. John Cornyn",
       "date": "2026-12-07"
-    }
+    },
+    "joint": true,
+    "jointWith": "Sen. Cornyn"
   },
   {
     "id": "iss-lawenf-cornyn-20261207",
@@ -6218,7 +6219,9 @@
       "url": "https://www.cornyn.senate.gov/news/cornyn-whitehouse-bill-to-enhance-commander-level-law-enforcement-training-programs-heads-to-president-trumps-desk-to-become-law/",
       "outlet": "Office of Sen. John Cornyn",
       "date": "2026-12-07"
-    }
+    },
+    "joint": true,
+    "jointWith": "Sen. Whitehouse"
   },
   {
     "id": "iss-fraud-scott-20261210",
