@@ -139,15 +139,17 @@ try {
     }).length;
     console.log(`${chamber}: ${order.length} member slots (${former} former in this chamber), ${votes.length} votes through ${latest} with exact tallies`);
   }
-  const issueNames = new Set(issues.map(({ name }) => name));
   for (const id of Object.keys(overrides.votes ?? {})) {
     check(seen.has(id), `Unknown vote override: ${id}`);
-    const { issue, alsoIssues = [], why, source } = overrides.votes[id];
+    const { displayTitle, issue, alsoIssues = [], why, source, ...unknown } = overrides.votes[id];
+    // A misspelled field would otherwise be ignored and leave the wrong title on the vote.
+    check(!Object.keys(unknown).length, `Unknown field for ${id}: ${Object.keys(unknown)}`);
+    check(displayTitle === undefined || (typeof displayTitle === "string" && displayTitle.trim()), `Invalid displayTitle for ${id}`);
     check(typeof why === "string" && why.trim(), `Missing why for ${id}`);
     check(typeof source === "string" && source.startsWith("https://") && URL.canParse(source), `Invalid source for ${id}`);
     check(Array.isArray(alsoIssues), `Invalid alsoIssues for ${id}`);
     for (const name of issue === undefined ? alsoIssues : [issue, ...alsoIssues]) {
-      check(issueNames.has(name) && filedIssues.has(name), `Unknown issue for ${id}: ${name}`);
+      check(filedIssues.has(name), `Unknown issue for ${id}: ${name}`);
     }
   }
   check(congresses.every((session: number) => sessions.has(session)), "Meta lists a Congress without votes");

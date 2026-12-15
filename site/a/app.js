@@ -395,9 +395,9 @@ function groupKey(v) {
 }
 function groupTitle(vs) {
   const v = vs.find((x) => x.billTitle) || vs[0];
+  if (isNomBill(v)) return (vs.find((x) => x.kind === 'nomination') || v).desc || billLabel(v.bill);
   const o = ovFor(v);
   if (o && o.displayTitle) return o.displayTitle;
-  if (isNomBill(v)) return (vs.find((x) => x.kind === 'nomination') || v).desc || billLabel(v.bill);
   // Congress.gov's display title. The first short title can be a minor section name (H.R. 8800).
   const b = billInfo(bkey(v));
   if (b && b.title) return b.title.replace(/\.$/, '');
@@ -1662,7 +1662,8 @@ function billCard(g, mine, mode) {
   for (const v of g.vs) if (S.byVote.has(v.id) && chambers.includes(v.chamber)) front.add(v.id);
   const frontVotes = g.vs.filter((v) => front.has(v.id)).sort(byImportance);
   const rest = g.vs.filter((v) => !front.has(v.id) && chambers.includes(v.chamber)).sort(byImportance);
-  const noVote = mode === 'mine' && !g.vs[0].filedIssue ? chambers.filter((ch) => !g.head[ch]) : [];
+  // Ask the chamber's own votes: a corrected vote on this bill can sit on another card.
+  const noVote = mode === 'mine' ? chambers.filter((ch) => !g.head[ch] && !S.votes[ch].votes.some((v) => v.bill && bkey(v) === bkey(g.vs[0]))) : [];
   if (!frontVotes.length) return '';
   let missedRest = 0;
   if (mode === 'mine') for (const v of rest) for (const m of mine) if (m.chamber === v.chamber && posOf(v, m.id) === '-') missedRest++;
@@ -2592,6 +2593,9 @@ function toAnchor() {
 }
 // Open a vote by id: its bill may sit further down or in a folded list.
 async function jumpTo(id) {
+  // A link shared before a correction names the old issue. Replace it, so Back does not land there and bounce.
+  const moved = voteById(id);
+  if (moved?.filedIssue === S.view.i && !inIssue(moved, S.view.i)) { location.replace(hashFor({ i: moved.issue, at: id })); return; }
   let el = document.getElementById('vote-' + id);
   if (!el) {
     S.shown = 1000; await renderResults();

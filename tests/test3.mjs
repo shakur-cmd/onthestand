@@ -50,11 +50,22 @@ try {
   const funding = page.locator('article.bill:has(#vote-s119-959)');
   check((await funding.locator('h2').allTextContents())[0] === 'Year-end funding package', 'Senate funding vote has its own title under Economics and Public Finance');
   const note = (await funding.locator('.vehicle').allTextContents()).join('');
-  check(/H\.R\. 2913.*vehicle/.test(note) && /Congress\.gov files it under .*International Affairs/.test(note) && await funding.locator('.vehicle a[href*="rollcall.com"]').count() === 1, 'funding note explains the vehicle and links its source');
+  check(/H\.R\. 2913.*vehicle/.test(note) && /Congress\.gov files it under .*International Affairs/.test(note) && await funding.locator('.vehicle a[href*="dailypress.senate.gov"]').count() === 1, 'funding note explains the vehicle and links its source');
   await open('s=GA&d=5&i=International%20Affairs&at=h119-567');
   await showAll();
   check(await page.locator('#vote-s119-959').count() === 0, 'Senate funding vote is absent from International Affairs');
   check(await page.locator('article.bill:has(#vote-h119-567) h2').innerText() === 'Ukraine Support Act', 'House vote keeps its Ukraine title under International Affairs');
+  check(!/did not hold a recorded vote/.test(await page.locator('article.bill:has(#vote-h119-567)').innerText()), 'Ukraine card does not deny the Senate vote on the same bill');
+  // Links shared before the correction name the old issue.
+  const landed = async (how) => {
+    const ok = await page.waitForSelector('article.bill #vote-s119-959', { timeout: 8000 }).then(() => true, () => false);
+    check(ok && new URLSearchParams(new URL(page.url()).hash.slice(1)).get('i') === 'Economics and Public Finance', how + ' opens the moved vote under its new issue');
+  };
+  await open('s=GA&d=5&i=International%20Affairs&at=s119-959', '#app h1');
+  await landed('an old vote link');
+  await open('s=GA&d=5&i=International%20Affairs&t=s119-959~O000174~a');
+  await page.locator('[data-act="jump"][data-v="s119-959"]').first().click();
+  await landed('"See this vote" in an old shared take');
 
   // The ordering rule for other members' statements lives in "How this works".
   check(/voted against most of their party listed first/.test(await page.locator('#how-tpl').evaluate((e) => e.innerHTML)), 'statement order explained in How this works');
