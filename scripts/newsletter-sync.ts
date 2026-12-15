@@ -9,6 +9,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const cdpPy = process.env.HOME + "/Documents/CodeMyVibe/Business/agent-setup/lib/cdp.py";
 const policy = ["--allowed-origin", "https://substack.com", "--allowed-origin", "https://onthestand.substack.com", "--account-label", "On the Stand Substack"];
 const MAX_PER_RUN = 50;
+// p330's Chrome keeps several sign-ins apart by profile; this is the one that owns the publication.
+const profile = process.env.SUBSTACK_CHROME_PROFILE ?? "Profile 1";
 
 function run(cmd: string[], cwd = root, stdin?: string) {
   const p = Bun.spawnSync(cmd, { cwd, stdin: stdin === undefined ? "ignore" : Buffer.from(stdin), stdout: "pipe", stderr: "pipe" });
@@ -20,13 +22,10 @@ function cdp(args: string[], stdin?: string) {
   if (!out.ok) throw new Error("automation browser: " + (out.error ?? "failed"));
   return out.result;
 }
-function notify(text: string) {
-  Bun.spawnSync(["osascript", "-e", `display notification ${JSON.stringify(text)} with title "On the Stand newsletter"`]);
-}
 
-// Any failure, not just a sign-out, must reach Shakur; the queue in Convex is kept either way.
+// Any failure, not just a sign-out, must exit non-zero: the daily On the Stand job on p330 checks this
+// unit and tells Shakur. The queue in Convex is kept either way.
 try { await main(); } catch (e) {
-  notify("Newsletter sync failed: " + (e as Error).message + ". Readers stay queued.");
   console.error(new Date().toISOString(), (e as Error).message);
   process.exitCode = 1;
 }
@@ -41,7 +40,7 @@ async function main() {
   if (!emails.length) return console.log(new Date().toISOString(), "no new forwarders");
 
   Bun.spawnSync(["python3", cdpPy, "launch"], { stdout: "ignore", stderr: "ignore" });
-  const tab = cdp(["new-tab", "https://onthestand.substack.com/publish/subscribers"]).target_id;
+  const tab = cdp(["new-tab", "https://onthestand.substack.com/publish/subscribers", "--chrome-profile", profile]).target_id;
   const confirmed: string[] = [];
   let failed = 0;
   try {
