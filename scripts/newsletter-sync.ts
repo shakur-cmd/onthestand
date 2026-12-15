@@ -10,7 +10,7 @@ const cdpPy = process.env.HOME + "/Documents/CodeMyVibe/Business/agent-setup/lib
 const policy = ["--allowed-origin", "https://substack.com", "--allowed-origin", "https://onthestand.substack.com", "--account-label", "On the Stand Substack"];
 const MAX_PER_RUN = 50;
 // p330's Chrome keeps several sign-ins apart by profile; this is the one that owns the publication.
-const profile = process.env.SUBSTACK_CHROME_PROFILE ?? "Profile 1";
+const profile = process.env.SUBSTACK_CHROME_PROFILE || "Profile 1";
 
 function run(cmd: string[], cwd = root, stdin?: string) {
   const p = Bun.spawnSync(cmd, { cwd, stdin: stdin === undefined ? "ignore" : Buffer.from(stdin), stdout: "pipe", stderr: "pipe" });
@@ -43,6 +43,7 @@ async function main() {
   const tab = cdp(["new-tab", "https://onthestand.substack.com/publish/subscribers", "--chrome-profile", profile]).target_id;
   const confirmed: string[] = [];
   let failed = 0;
+  let tabLeftOpen = false;
   try {
     let page = "";
     for (let i = 0; i < 20 && !/^\/publish\/subscribers$|^\/sign-in/.test(page); i++) {
@@ -71,10 +72,12 @@ async function main() {
       catch { failed++; }
     }
   } finally {
-    try { cdp(["close-tab", "--target", tab]); } catch {}
+    try { cdp(["close-tab", "--target", tab]); } catch { tabLeftOpen = true; }
     if (confirmed.length) run(["bunx", "--no-install", "convex", "run", "--prod", "--codegen", "disable", "--typecheck", "disable",
       "newsletter:markExported", JSON.stringify({ emails: confirmed })], root + "convex");
     console.log(new Date().toISOString(), `added ${confirmed.length}, failed ${failed}`);
   }
   if (failed) throw new Error(`${failed} reader(s) could not be added to Substack`);
+  // After the export is saved, so a stuck tab can't cost a confirmed reader.
+  if (tabLeftOpen) throw new Error("the subscriber page is still open in the automation Chrome; close it");
 }
