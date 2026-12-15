@@ -17,6 +17,7 @@ body { font-family: Archivo, sans-serif; -webkit-font-smoothing: antialiased; }
 </style>`;
 
 const posts = [
+  { slug: 'how-far-should-the-inspectors-get', title: 'How far should<br>the inspectors<br>get to go?', sub: 'A Senate attempt to block a nuclear agreement with Saudi Arabia failed, 49 to 50.' },
   { slug: 'one-more', title: 'One<br>more.', sub: 'The House tied 212 to 212 on the Iran war. One more yes would have passed it.' },
   { slug: 'present', title: 'Not yes.<br>Not no.', sub: 'On a vote to set aside impeaching Trump, 47 House members picked the third button.' },
   { slug: 'its-law-now', title: 'It’s law<br>now.', sub: 'A big energy and building bill split Democrats and was signed Dec 3. Ask yours why.' },
