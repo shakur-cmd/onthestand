@@ -2593,9 +2593,10 @@ function toAnchor() {
 }
 // Open a vote by id: its bill may sit further down or in a folded list.
 async function jumpTo(id) {
-  // A link shared before a correction names the old issue. Replace it, so Back does not land there and bounce.
+  // A shared link can name votes from two issues, or a vote's issue before a correction. Replace the
+  // address, so Back does not land on the old issue and bounce.
   const moved = voteById(id);
-  if (moved?.filedIssue === S.view.i && !inIssue(moved, S.view.i)) { location.replace(hashFor({ i: moved.issue, at: id })); return; }
+  if (moved && !inIssue(moved, S.view.i)) { location.replace(hashFor({ i: moved.issue, at: id })); return; }
   let el = document.getElementById('vote-' + id);
   if (!el) {
     S.shown = 1000; await renderResults();

@@ -63,9 +63,11 @@ try {
   };
   await open('s=GA&d=5&i=International%20Affairs&at=s119-959', '#app h1');
   await landed('an old vote link');
-  await open('s=GA&d=5&i=International%20Affairs&t=s119-959~O000174~a');
+  await open('s=GA&d=5&i=International%20Affairs&t=s119-959~O000174~a,h119-567~W000788~a');
   await page.locator('[data-act="jump"][data-v="s119-959"]').first().click();
   await landed('"See this vote" in an old shared take');
+  await page.locator('[data-act="jump"][data-v="h119-567"]').first().click();
+  check(await page.waitForSelector('article.bill #vote-h119-567', { timeout: 8000 }).then(() => true, () => false), 'the other vote in the same shared take still opens');
 
   // The ordering rule for other members' statements lives in "How this works".
   check(/voted against most of their party listed first/.test(await page.locator('#how-tpl').evaluate((e) => e.innerHTML)), 'statement order explained in How this works');
