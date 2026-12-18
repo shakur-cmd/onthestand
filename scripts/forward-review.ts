@@ -68,9 +68,27 @@ function proposals(): Record<string, Proposal> {
   return Bun.file(path).size ? JSON.parse(readFileSync(path, "utf8")) : {};
 }
 
+// T3 treats every nonzero exit as a skip. On uncertainty let the agent diagnose it.
+export function needsReview(read: () => { status: string }[], now: { id: string }[], files: string[]) {
+  try {
+    return now.some(card => card.id.startsWith(prefix)) || files.some(name => name.startsWith(prefix)) ||
+      read().some(row => row.status !== "approved" && row.status !== "rejected");
+  } catch {
+    return true;
+  }
+}
+
 if (import.meta.main) {
   const [command, id, hash] = Bun.argv.slice(2);
-  if (command === "count") {
+  if (command === "gate") {
+    try {
+      const map = join(process.env.HOME!, "Documents/CodeMyVibe/Projects/stages-map");
+      const { now } = JSON.parse(readFileSync(join(map, "data.json"), "utf8"));
+      console.log(needsReview(() => table<Forward>("forwards"), now, readdirSync(join(map, "see"))) ? "run" : "skip");
+    } catch {
+      console.log("run");
+    }
+  } else if (command === "count") {
     console.log({ start: "2026-12-03", endExclusive: "2026-12-31", ...count(table("asks"), table("forwards")), targets: { asks: 50, forwards: 10 } });
   } else if (command === "check" && id) {
     const live = table<Forward>("forwards").find(f => f._id === id);

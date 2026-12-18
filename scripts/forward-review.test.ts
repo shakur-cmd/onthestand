@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { count, plan } from "./forward-review";
+import { count, plan, needsReview } from "./forward-review";
 
 const pending = {
   _id: "test", status: "pending", receivedAt: Date.parse("2026-12-03T05:00:00Z"),
@@ -36,4 +36,14 @@ test("approval requires an exact, viewable proposal and rejects obvious PII", ()
   expect(first.now[0].options).toContain("Approve");
   expect(first.previews.get("wts-forward-test.html")).toContain("Exact proposed public answer");
   expect(first.now[0].agentDo).not.toBe(version("We oppose the bill.").now[0].agentDo);
+});
+
+test("gate skips only a verified empty queue with no cards or previews to reconcile", () => {
+  const read = () => [{status:"approved"}];
+  expect(needsReview(read, [{id:"other"}], [])).toBe(false);
+  expect(needsReview(() => [pending], [], [])).toBe(true);
+  expect(needsReview(read, [{id:"wts-forward-old"}], [])).toBe(true);
+  expect(needsReview(read, [], ["wts-forward-old.html"])).toBe(true);
+  expect(needsReview(() => {throw Error("offline")}, [], [])).toBe(true);
+  expect(needsReview(() => [{status:"unknown"}], [], [])).toBe(true);
 });
