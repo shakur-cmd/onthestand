@@ -1,6 +1,6 @@
 # How to write a post
 
-A post picks one vote, explains it plainly, and gives the reader a clear question to ask their member. Add a follow-up only if it moves the story forward. Read this before you draft, and again before you send a draft to Shakur.
+A post picks one vote, explains it plainly, and gives the reader a clear question to ask their member. Add a follow-up only if it moves the story forward. Read this before you draft, and again before scheduling.
 
 These rules come from Shakur's notes and Fable's review of the Dec 7 to 14 drafts (Dec 6, 2026). Every "Before" and "After" below is quoted from a draft.
 
@@ -56,7 +56,8 @@ These rules come from Shakur's notes and Fable's review of the Dec 7 to 14 draft
 15. Sign it "Shakur".
 16. Each post should read differently from the last.
 
-## Before it goes to Shakur
+## Before scheduling
 
 - A model from the other provider checks the facts and the button names against the site code. If anything changes after that check, it gets checked again.
-- Nothing is published until Shakur approves the exact text. Substack emails a post to subscribers by default.
+- Recheck current facts and links. Hold the post if any check is incomplete.
+- Shakur authorized automatic publication on Dec 18, 2026. The daily job on p330 schedules the exact reviewed text on Substack for 10 AM New York time on the next open day, with email to everyone. No personal review is needed.
