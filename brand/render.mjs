@@ -17,6 +17,8 @@ body { font-family: Archivo, sans-serif; -webkit-font-smoothing: antialiased; }
 </style>`;
 
 const posts = [
+  { slug: 'who-gets-the-last-word-on-a-first-contract', title: 'Who gets the<br>last word on a<br>first contract?', sub: 'One House bill paired deadlines to bargain with binding arbitration for first union contracts.' },
+  { slug: 'what-about-the-stock-they-already-own', title: 'What about<br>the stock they<br>already own?', sub: 'The House passed a ban on members buying stock, 296 to 126. A stricter ban failed the same day.' },
   { slug: 'what-was-that-ukraine-vote-really-about', title: 'What was that<br>Ukraine vote<br>really about?', sub: 'On December 9, the Senate blocked a move to take up a bill to “authorize support for Ukraine.”' },
   { slug: 'how-far-should-the-inspectors-get', title: 'How far should<br>the inspectors<br>get to go?', sub: 'A Senate attempt to block a nuclear agreement with Saudi Arabia failed, 49 to 50.' },
   { slug: 'one-more', title: 'One<br>more.', sub: 'The House tied 212 to 212 on the Iran war. One more yes would have passed it.' },
