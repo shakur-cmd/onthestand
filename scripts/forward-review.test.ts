@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { count, plan, needsReview } from "./forward-review";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { count, plan, needsReview, gate, cleanPreviews } from "./forward-review";
 
 const pending = {
   _id: "test", status: "pending", receivedAt: Date.parse("2026-12-03T05:00:00Z"),
@@ -46,4 +49,52 @@ test("gate skips only a verified empty queue with no cards or previews to reconc
   expect(needsReview(read, [], ["wts-forward-old.html"])).toBe(true);
   expect(needsReview(() => {throw Error("offline")}, [], [])).toBe(true);
   expect(needsReview(() => [{status:"unknown"}], [], [])).toBe(true);
+});
+
+test("a stale checkout or interrupted removal never hides work or drops a published preview", () => {
+  const map = mkdtempSync(join(tmpdir(), "review-"));
+  const git = (...args: string[]) => {
+    const p = Bun.spawnSync(["git", ...args], { cwd: map });
+    if (p.exitCode) throw Error(p.stderr.toString());
+  };
+  try {
+    const file = join(map, "data.json");
+    const name = "wts-forward-test.html";
+    const preview = join(map, "see", name);
+    mkdirSync(join(map, "see"));
+    git("init", "-q", "-b", "main");
+    git("init", "-q", "--bare", "remote");
+    git("remote", "add", "origin", "./remote");
+    const commit = (now: object[]) => {
+      writeFileSync(file, JSON.stringify({now}));
+      git("add", "data.json");
+      git("-c", "core.hooksPath=/dev/null", "-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-qm", "map");
+    };
+    commit([]);
+    git("-c", "core.hooksPath=/dev/null", "push", "-q", "origin", "main");
+    expect(gate(map, () => [])).toBe(false);
+    writeFileSync(file, '{"now":[],"updated":"local"}');
+    expect(gate(map, () => [])).toBe(true);
+    commit([{id:"wts-forward-test", see:"see/" + name}]);
+    git("-c", "core.hooksPath=/dev/null", "push", "-q", "origin", "main");
+    git("reset", "-q", "--hard", "HEAD~1");
+    expect(gate(map, () => [])).toBe(true);
+    git("reset", "-q", "--hard", "origin/main");
+    writeFileSync(preview, "private");
+    writeFileSync(file, '{"now":[]}');
+    expect(gate(map, () => [])).toBe(true);
+    expect(() => cleanPreviews(map, new Map())).toThrow();
+    expect(existsSync(preview)).toBe(true);
+    commit([]);
+    expect(() => cleanPreviews(map, new Map())).toThrow();
+    expect(existsSync(preview)).toBe(true);
+    git("-c", "core.hooksPath=/dev/null", "push", "-q", "origin", "main");
+    cleanPreviews(map, new Map());
+    expect(existsSync(preview)).toBe(false);
+    expect(gate(map, () => [])).toBe(false);
+    git("remote", "remove", "origin");
+    expect(gate(map, () => [])).toBe(true);
+  } finally {
+    rmSync(map, { recursive: true, force: true });
+  }
 });

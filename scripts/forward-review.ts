@@ -78,16 +78,46 @@ export function needsReview(read: () => { status: string }[], now: { id: string 
   }
 }
 
+// publish.sh uses origin/main plus the local private previews. Keep those files
+// until a removal reaches main, even if a sync or push was interrupted.
+function currentCards(map: string): { id: string; see?: string }[] {
+  function git(...args: string[]) {
+    const p = Bun.spawnSync(["git", ...args], { cwd: map, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
+    if (p.exitCode !== 0) throw Error("Cannot verify stages map");
+    return p.stdout.toString().trim();
+  }
+  const head = git("rev-parse", "HEAD");
+  if (git("branch", "--show-current") !== "main" ||
+      git("ls-remote", "--exit-code", "origin", "refs/heads/main").split("\t")[0] !== head ||
+      git("status", "--porcelain", "--", "data.json")) throw Error("Stages map needs reconciliation");
+  const { now } = JSON.parse(git("show", head + ":data.json"));
+  if (!Array.isArray(now)) throw Error("Invalid stages map");
+  return now;
+}
+
+export function gate(map: string, read: () => { status: string }[]) {
+  try {
+    return needsReview(read, currentCards(map), readdirSync(join(map, "see")));
+  } catch {
+    return true;
+  }
+}
+
+export function cleanPreviews(map: string, keep: Map<string, string>) {
+  const see = join(map, "see");
+  const stale = readdirSync(see).filter(name => /^wts-forward-[a-z0-9]+\.html$/.test(name) && !keep.has(name));
+  if (!stale.length) return;
+  const cards = currentCards(map);
+  for (const name of stale) {
+    if (!cards.some(c => c.see === "see/" + name || c.id + ".html" === name)) unlinkSync(join(see, name));
+  }
+}
+
 if (import.meta.main) {
   const [command, id, hash] = Bun.argv.slice(2);
   if (command === "gate") {
-    try {
-      const map = join(process.env.HOME!, "Documents/CodeMyVibe/Projects/stages-map");
-      const { now } = JSON.parse(readFileSync(join(map, "data.json"), "utf8"));
-      console.log(needsReview(() => table<Forward>("forwards"), now, readdirSync(join(map, "see"))) ? "run" : "skip");
-    } catch {
-      console.log("run");
-    }
+    const map = join(process.env.HOME!, "Documents/CodeMyVibe/Projects/stages-map");
+    console.log(gate(map, () => table<Forward>("forwards")) ? "run" : "skip");
   } else if (command === "count") {
     console.log({ start: "2026-12-03", endExclusive: "2026-12-31", ...count(table("asks"), table("forwards")), targets: { asks: 50, forwards: 10 } });
   } else if (command === "check" && id) {
@@ -141,9 +171,8 @@ if (import.meta.main) {
       const tmp = file + "." + process.pid;
       writeFileSync(tmp, JSON.stringify({ ...data, now: result.now, updated: new Date().toISOString() }, null, 2) + "\n");
       renameSync(tmp, file);
-    }
-    for (const name of readdirSync(see)) {
-      if (/^wts-forward-[a-z0-9]+\.html$/.test(name) && !result.previews.has(name)) unlinkSync(join(see, name));
+    } else {
+      cleanPreviews(map, result.previews);
     }
     console.log(`${result.previews.size} pending forward cards`);
   } else {
