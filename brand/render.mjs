@@ -17,6 +17,7 @@ body { font-family: Archivo, sans-serif; -webkit-font-smoothing: antialiased; }
 </style>`;
 
 const posts = [
+  { slug: 'who-should-tell-congress-whats-happening-in-venezuela', title: 'Who should<br>tell Congress<br>what’s happening<br>in Venezuela?', size: 108, sub: 'On December 10, the Senate voted 46 to 50 against advancing a request for a human rights report on Venezuela.' },
   { slug: 'who-gets-the-last-word-on-a-first-contract', title: 'Who gets the<br>last word on a<br>first contract?', sub: 'One House bill paired deadlines to bargain with binding arbitration for first union contracts.' },
   { slug: 'what-about-the-stock-they-already-own', title: 'What about<br>the stock they<br>already own?', sub: 'The House passed a ban on members buying stock, 296 to 126. A stricter ban failed the same day.' },
   { slug: 'what-was-that-ukraine-vote-really-about', title: 'What was that<br>Ukraine vote<br>really about?', sub: 'On December 9, the Senate blocked a move to take up a bill to “authorize support for Ukraine.”' },
@@ -38,7 +39,7 @@ body { width: 1200px; height: 800px; background: #3D1D5C; color: #fff; position:
 h1 { white-space: nowrap; text-align: center; font-weight: 800; font-stretch: 68%; font-size: 132px; line-height: .98; letter-spacing: -.005em; }
 </style><body><div class="edge"></div><div class="edge b"></div>
 <div class="mark"><span class="oval"></span>On the Stand</div>
-<h1>${p.title}</h1></body>`;
+<h1${p.size ? ` style="font-size: ${p.size}px"` : ''}>${p.title}</h1></body>`;
 
 const wordmark = `<!doctype html>${head}<style>
 html, body { background: transparent; }
