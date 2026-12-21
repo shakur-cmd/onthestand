@@ -17,6 +17,7 @@ body { font-family: Archivo, sans-serif; -webkit-font-smoothing: antialiased; }
 </style>`;
 
 const posts = [
+  { slug: 'how-many-international-players-would-the-college-sports-bill-allow', title: 'How many<br>international players<br>would the college<br>sports bill allow?', size: 84, sub: 'Congress cleared a bill that would cap international athletes at 20 percent of each varsity roster.' },
   { slug: 'what-happens-on-march-19', title: 'What happens<br>on March 19?', sub: 'Congress finished two of its 12 yearly spending bills. It extended funding for most of the rest of the government through March 19, 2027.' },
   { slug: 'will-they-ask-to-see-the-epstein-files', title: 'Will they ask<br>to see the<br>Epstein files?', sub: 'Congress overrode a veto. Now any member can ask for the Epstein records unredacted.' },
   { slug: 'who-should-tell-congress-whats-happening-in-venezuela', title: 'Who should<br>tell Congress<br>what’s happening<br>in Venezuela?', size: 108, sub: 'On December 10, the Senate voted 46 to 50 against advancing a request for a human rights report on Venezuela.' },
