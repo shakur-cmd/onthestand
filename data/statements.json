@@ -6240,5 +6240,1840 @@
       "outlet": "Senate Special Committee on Aging",
       "date": "2026-12-10"
     }
+  },
+  {
+    "id": "h119-721-jack",
+    "member": "J000311",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-721",
+      "title": "Rule for the college sports bill (S. 4668), adopted 213-211",
+      "date": "2026-12-15"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-15",
+    "timing": "before",
+    "type": "said",
+    "summary": "Managing the rule on the House floor on Dec. 15, Jack argued that Congress should set national rules for college sports instead of the courts. He voted yes.",
+    "quote": "It is our responsibility in Congress to establish uniform national rules that protect the rights of student-athletes and promote fair competition across our country.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7189-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "h119-721-mcgovern",
+    "member": "M000312",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-721",
+      "title": "Rule for the college sports bill (S. 4668), adopted 213-211",
+      "date": "2026-12-15"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-15",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 15, McGovern opposed the rule and asked for a vote on a Roy-Trahan amendment to cap college coaches' pay. He voted no.",
+    "quote": "This college sports bill puts a cap on the amount of revenue schools can share with athletes but includes no salary cap for coaches.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7189-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "h119-722-cammack",
+    "member": "C001039",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-722",
+      "title": "Background checks for House staff, a rules change (H.Res. 1696), failed 220-202 (needed two-thirds)",
+      "date": "2026-12-15"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-15",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 15, Cammack backed her resolution requiring background checks for House employees. She voted yes.",
+    "quote": "There should be a clear, consistent, and uniform standard across this institution.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7198-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "h119-722-mcgovern",
+    "member": "M000312",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-722",
+      "title": "Background checks for House staff, a rules change (H.Res. 1696), failed 220-202 (needed two-thirds)",
+      "date": "2026-12-15"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-15",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 15, McGovern opposed the resolution, pointing to how it limits who can see a background check's results. He voted no.",
+    "quote": "It says the Members can only tell one staffer the results of the background check.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7198-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "h119-723-trahan",
+    "member": "T000482",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-723",
+      "title": "Motion to send the college sports bill (S. 4668) back to committee, failed 208-209",
+      "date": "2026-12-15"
+    },
+    "issue": "Sports and Recreation",
+    "saidDate": "2026-12-15",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 15, Trahan, a former Division I volleyball player, opposed the bill's antitrust protections and then offered this motion to send it back to the Judiciary Committee. She voted yes.",
+    "quote": "This bill gives the NCAA and the most powerful conferences a permanent shield from the antitrust lawsuits that athletes have used to win real progress.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7204.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "h119-724-walberg",
+    "member": "W000798",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-724",
+      "title": "College sports bill (S. 4668), passed 218-205",
+      "date": "2026-12-15"
+    },
+    "issue": "Sports and Recreation",
+    "saidDate": "2026-12-15",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 15, Walberg supported the bill as one national set of rules for athletes' pay deals, transfers and eligibility. He voted yes.",
+    "quote": "It establishes one national standard for NIL deals, transfers, and eligibility",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7204.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "h119-724-goodlander",
+    "member": "G000604",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-724",
+      "title": "College sports bill (S. 4668), passed 218-205",
+      "date": "2026-12-15"
+    },
+    "issue": "Sports and Recreation",
+    "saidDate": "2026-12-16",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 16 statement, Goodlander explained her no vote, citing how the bill treats athletes' antitrust rights. She voted no.",
+    "quote": "But clear rules shouldn’t cost athletes a fair deal or a real say.",
+    "source": {
+      "url": "https://goodlander.house.gov/media/press-releases/goodlander-statement-on-the-protect-college-sports-act/",
+      "outlet": "Office of Rep. Maggie Goodlander",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "h119-724-roy",
+    "member": "R000614",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-724",
+      "title": "College sports bill (S. 4668), passed 218-205",
+      "date": "2026-12-15"
+    },
+    "issue": "Sports and Recreation",
+    "saidDate": "2026-12-16",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 16 release, Roy explained his no vote, saying the bill turns college athletics into a professional system. He voted no, one of 21 Republicans who did.",
+    "quote": "But, the legislation wrongly codifies the professionalization of college athletics in the name of saving it.",
+    "source": {
+      "url": "https://roy.house.gov/media/press-releases/congressman-chip-roy-protect-college-sports-act-opposes-codifying",
+      "outlet": "Office of Rep. Chip Roy",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "h119-730-lee",
+    "member": "L000597",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-730",
+      "title": "Unaccompanied Children Protection and Accountability Act (H.R. 11158), failed 204-213 (needed two-thirds)",
+      "date": "2026-12-16"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-16",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 16, Lee supported the bill's single screening process for unaccompanied children. She voted yes.",
+    "quote": "This bill would establish a consistent process for all unaccompanied children, regardless of their country of origin.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7275.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "h119-730-jayapal",
+    "member": "J000298",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-730",
+      "title": "Unaccompanied Children Protection and Accountability Act (H.R. 11158), failed 204-213 (needed two-thirds)",
+      "date": "2026-12-16"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-16",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 16, Jayapal opposed the bill, citing its detention rules for families. She voted no.",
+    "quote": "The bill also mandates indefinite family detention for those seeking protection.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7275.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "h119-730-fitzgerald",
+    "member": "F000471",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-730",
+      "title": "Unaccompanied Children Protection and Accountability Act (H.R. 11158), failed 204-213 (needed two-thirds)",
+      "date": "2026-12-16"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-17",
+    "timing": "after",
+    "type": "said",
+    "summary": "Fitzgerald is recorded as voting no. In a Dec. 17 statement in the Congressional Record, he said he pressed the wrong button and meant to vote yes.",
+    "quote": "I mistakenly voted NAY when I intended to vote YEA.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgE1423-6.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "h119-732-lee",
+    "member": "L000597",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-732",
+      "title": "Constitutional amendment limiting federal voting to citizens (H.J.Res. 152), failed 250-173 (needed two-thirds)",
+      "date": "2026-12-16"
+    },
+    "issue": "Government Operations and Politics",
+    "saidDate": "2026-12-16",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 16, Lee backed her amendment to make citizenship a requirement to vote in federal elections. She voted yes.",
+    "quote": "America's elections should be decided by Americans.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7271-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "h119-732-raskin",
+    "member": "R000606",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-732",
+      "title": "Constitutional amendment limiting federal voting to citizens (H.J.Res. 152), failed 250-173 (needed two-thirds)",
+      "date": "2026-12-16"
+    },
+    "issue": "Government Operations and Politics",
+    "saidDate": "2026-12-16",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 16, Raskin opposed the amendment, saying federal law already bars noncitizens from voting in federal elections. He voted no.",
+    "quote": "Alas, H.J. Res. 152 is the wrong amendment.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7271-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "h119-734-gill",
+    "member": "G000603",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-734",
+      "title": "D.C. Violent Crime Accountability Act (H.R. 11346), failed 217-206 (needed two-thirds)",
+      "date": "2026-12-16"
+    },
+    "issue": "Other",
+    "saidDate": "2026-12-16",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 16, Gill described his bill's five-year mandatory minimum sentence for armed assault with a gun in Washington, D.C. He voted yes.",
+    "quote": "My bill also establishes a 5-year mandatory minimum imprisonment sentence",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7398-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "h119-734-subramanyam",
+    "member": "S001230",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-734",
+      "title": "D.C. Violent Crime Accountability Act (H.R. 11346), failed 217-206 (needed two-thirds)",
+      "date": "2026-12-16"
+    },
+    "issue": "Other",
+    "saidDate": "2026-12-16",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 16, Subramanyam opposed the bill, saying judges should decide sentences case by case. He voted no.",
+    "quote": "This bill would restrict the ability of D.C. judges to make sentencing decisions on a case-by-case basis.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7398-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "s119-991-cantwell",
+    "member": "C000127",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-991",
+      "title": "Motion to end debate on the college sports bill (S. 4668), agreed 71-27",
+      "date": "2026-12-20"
+    },
+    "issue": "Sports and Recreation",
+    "saidDate": null,
+    "timing": "before",
+    "type": "said",
+    "summary": "Speaking on the Senate floor just before the vote, Cantwell, the Commerce Committee's top Democrat, urged support for the bill. She voted yes.",
+    "quote": "It provides a Federal right to earn on name, image, and likeness.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-19/html/CREC-2026-12-19-pt1-PgS6806-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-19"
+    }
+  },
+  {
+    "id": "s119-991-cruz",
+    "member": "C001098",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-991",
+      "title": "Motion to end debate on the college sports bill (S. 4668), agreed 71-27",
+      "date": "2026-12-20"
+    },
+    "issue": "Sports and Recreation",
+    "saidDate": null,
+    "timing": "before",
+    "type": "said",
+    "summary": "Speaking on the Senate floor just before the vote, Cruz, the Commerce Committee chairman, asked senators of both parties to back the bill. He voted yes.",
+    "quote": "This has been a bipartisan bill negotiated across the board.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-19/html/CREC-2026-12-19-pt1-PgS6806-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-19"
+    }
+  },
+  {
+    "id": "s119-992-cruz",
+    "member": "C001098",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-992",
+      "title": "Final Senate approval of the college sports bill (S. 4668), agreed 71-27",
+      "date": "2026-12-20"
+    },
+    "issue": "Sports and Recreation",
+    "saidDate": "2026-12-20",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 20 release after the bill cleared the Senate, Cruz said it sets national rules for college athletes' pay. He voted yes.",
+    "quote": "The Protect College Sports Act embraces the new era of NIL and ensures there are once again nationwide rules that everyone must follow.",
+    "source": {
+      "url": "https://www.commerce.senate.gov/press/rep/release/protect-college-sports-act-heads-to-president-trumps-desk/",
+      "outlet": "Senate Commerce Committee (majority)",
+      "date": "2026-12-20"
+    }
+  },
+  {
+    "id": "s119-992-cantwell",
+    "member": "C000127",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-992",
+      "title": "Final Senate approval of the college sports bill (S. 4668), agreed 71-27",
+      "date": "2026-12-20"
+    },
+    "issue": "Sports and Recreation",
+    "saidDate": "2026-12-20",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 20 release after the bill cleared the Senate, Cantwell pointed to its pay rights and health protections for athletes. She voted yes.",
+    "quote": "This bill delivers a quantum leap forward for athletes’ rights to compensation and provides them with critical health and safety protections.",
+    "source": {
+      "url": "https://www.commerce.senate.gov/press/dem/release/protect-college-sports-act-sent-to-presidents-desk/",
+      "outlet": "Senate Commerce Committee (minority)",
+      "date": "2026-12-20"
+    }
+  },
+  {
+    "id": "s119-992-hoeven",
+    "member": "H001061",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-992",
+      "title": "Final Senate approval of the college sports bill (S. 4668), agreed 71-27",
+      "date": "2026-12-20"
+    },
+    "issue": "Sports and Recreation",
+    "saidDate": "2026-12-20",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 20 statement, Hoeven said he backed the Senate's earlier version but voted against the House-amended bill over changes affecting programs like the University of North Dakota's hockey team. He voted no.",
+    "quote": "the House added provisions that will not work for all of our universities, including the University of North Dakota’s hockey program",
+    "source": {
+      "url": "https://www.hoeven.senate.gov/newsroom/press-releases/hoeven-statement-on-house-amended-protect-college-sports-act",
+      "outlet": "Office of Sen. John Hoeven",
+      "date": "2026-12-20"
+    }
+  },
+  {
+    "id": "s119-993-cruz",
+    "member": "C001098",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-993",
+      "title": "Confirmation of Christopher Mufarrige to the Federal Trade Commission, rejected 47-51",
+      "date": "2026-12-20"
+    },
+    "issue": "Nominations",
+    "saidDate": "2026-12-08",
+    "timing": "before",
+    "type": "said",
+    "summary": "At the Commerce Committee meeting on Dec. 8, Cruz praised Mufarrige's enforcement record at the FTC. He voted yes.",
+    "quote": "Mr. Mufarrige has ramped up enforcement at the FTC’s Bureau of Consumer Protection and vigorously enforced new laws like the Take It Down Act.",
+    "source": {
+      "url": "https://www.commerce.senate.gov/press/rep/release/commerce-committee-advances-nominations-and-coast-guard-promotions/",
+      "outlet": "Senate Commerce Committee (majority)",
+      "date": "2026-12-08"
+    }
+  },
+  {
+    "id": "s119-993-cantwell",
+    "member": "C000127",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-993",
+      "title": "Confirmation of Christopher Mufarrige to the Federal Trade Commission, rejected 47-51",
+      "date": "2026-12-20"
+    },
+    "issue": "Nominations",
+    "saidDate": "2026-12-08",
+    "timing": "before",
+    "type": "said",
+    "summary": "At the Commerce Committee markup on Dec. 8, Cantwell said she would oppose Mufarrige because nominees to independent agencies have long moved in bipartisan pairs, and his confirmation would leave the FTC with three Republicans and no Democrats. She voted no.",
+    "quote": "If Mr. Mufarrige is confirmed to the FTC, they’ll have a 3-0 Republican majority.",
+    "source": {
+      "url": "https://www.commerce.senate.gov/press/dem/release/cantwell-recognizes-work-of-committee-colleagues-leaving-senate/",
+      "outlet": "Senate Commerce Committee (minority)",
+      "date": "2026-12-08"
+    }
+  },
+  {
+    "id": "s119-996-tillis",
+    "member": "T000476",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-996",
+      "title": "Confirmation of Nathaniel Morris as ambassador to Colombia, rejected 44-54",
+      "date": "2026-12-20"
+    },
+    "issue": "Nominations",
+    "saidDate": "2026-12-17",
+    "timing": "before",
+    "type": "said",
+    "summary": "In a Dec. 17 Senate floor speech, Tillis urged senators to reject Morris, questioning his qualifications and temperament. He voted no, one of seven Republicans who did.",
+    "quote": "I just don't see how he could possibly be qualified to be a diplomat or the Ambassador to Colombia.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6652-3.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "s119-996-curtis",
+    "member": "C001114",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-996",
+      "title": "Confirmation of Nathaniel Morris as ambassador to Colombia, rejected 44-54",
+      "date": "2026-12-20"
+    },
+    "issue": "Nominations",
+    "saidDate": "2026-08-05",
+    "timing": "before",
+    "type": "said",
+    "summary": "At Morris's Aug. 5 confirmation hearing, Curtis questioned whether he had left his campaign style behind, Spectrum News reported. He did not say then how he would vote. He voted no.",
+    "quote": "It's hard for me to see that you haven't taken off your candidate hat",
+    "source": {
+      "url": "https://spectrumnews1.com/ma/worcester/news/2026/08/05/nate-morris-mcconnell-hearing",
+      "outlet": "Spectrum News 1",
+      "date": "2026-08-06"
+    }
+  },
+  {
+    "id": "s119-967-durbin",
+    "member": "D000563",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-967",
+      "title": "Confirmation of Cody Hiland to the 8th Circuit, confirmed 51-47",
+      "date": "2026-12-15"
+    },
+    "issue": "Nominations",
+    "saidDate": "2026-12-15",
+    "timing": "before",
+    "type": "said",
+    "summary": "In a Senate floor statement on the day of the vote, Durbin opposed Hiland, citing his judicial temperament. He voted no.",
+    "quote": "I am also deeply concerned about Justice Hiland's lack of judicial temperament.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6515-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "s119-967-boozman",
+    "member": "B001236",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-967",
+      "title": "Confirmation of Cody Hiland to the 8th Circuit, confirmed 51-47",
+      "date": "2026-12-15"
+    },
+    "issue": "Nominations",
+    "saidDate": "2026-12-15",
+    "timing": "after",
+    "type": "said",
+    "joint": true,
+    "jointWith": "Sen. Tom Cotton",
+    "summary": "In a joint release with Sen. Tom Cotton after the Dec. 15 vote, Boozman welcomed Hiland's confirmation. He voted yes.",
+    "quote": "I am pleased the Senate confirmed Cody Hiland to serve on the Eighth Circuit.",
+    "source": {
+      "url": "https://www.cotton.senate.gov/news/press-releases/cotton-boozman-applaud-confirmation-of-cody-hiland-to-the-u-s-court-of-appeals-for-the-eighth-circuit/",
+      "outlet": "Office of Sen. Tom Cotton",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "s119-997-durbin",
+    "member": "D000563",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-997",
+      "title": "Confirmation of Todd Butler to the 5th Circuit, confirmed 51-47",
+      "date": "2026-12-20"
+    },
+    "issue": "Nominations",
+    "saidDate": null,
+    "timing": "before",
+    "type": "said",
+    "summary": "In a Senate floor statement before the vote, Durbin opposed Butler, citing his legal work defending police officers and a letter about his temperament. He voted no.",
+    "quote": "The Judiciary Committee has also received a letter raising serious questions about Mr. Butler's temperament.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-19/html/CREC-2026-12-19-pt1-PgS6813-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-19"
+    }
+  },
+  {
+    "id": "s119-997-wicker",
+    "member": "W000437",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-997",
+      "title": "Confirmation of Todd Butler to the 5th Circuit, confirmed 51-47",
+      "date": "2026-12-20"
+    },
+    "issue": "Nominations",
+    "saidDate": "2026-12-20",
+    "timing": "after",
+    "type": "said",
+    "joint": true,
+    "jointWith": "Sen. Cindy Hyde-Smith",
+    "summary": "In a joint statement with Sen. Cindy Hyde-Smith after the Dec. 20 vote, Wicker welcomed Butler's confirmation. He voted yes.",
+    "quote": "His impressive legal career and his clear command of the law have prepared him to assume the role of a federal judge.",
+    "source": {
+      "url": "https://www.wicker.senate.gov/2026/12/20/wicker-hyde-smith-celebrate-todd-butlers-confirmation-to-the-u-s-court-of-appeals-for-the-fifth-circuit/",
+      "outlet": "Office of Sen. Roger Wicker",
+      "date": "2026-12-20"
+    }
+  },
+  {
+    "id": "h119-739-pfluger",
+    "member": "P000048",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-739",
+      "title": "Override of the veto of the Epstein Files Transparency Act II (H.R. 185), passed 415-5",
+      "date": "2026-12-17"
+    },
+    "issue": "Law",
+    "saidDate": "2026-12-17",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 17 release, Pfluger said he voted to override the veto to keep his earlier commitment to release the files. He voted yes.",
+    "quote": "Today, I voted to override the President’s veto of the Epstein Files Transparency Act II.",
+    "source": {
+      "url": "https://pfluger.house.gov/news/documentsingle.aspx?DocumentID=3070",
+      "outlet": "Office of Rep. August Pfluger",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "h119-739-schneider",
+    "member": "S001190",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-739",
+      "title": "Override of the veto of the Epstein Files Transparency Act II (H.R. 185), passed 415-5",
+      "date": "2026-12-17"
+    },
+    "issue": "Law",
+    "saidDate": "2026-12-17",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 17 release, Schneider said he voted for the bill earlier this month and again to override the veto. He voted yes.",
+    "quote": "I voted for this legislation this month, and I voted for this legislation today because we cannot rest until we deliver justice for Epstein survivors.",
+    "source": {
+      "url": "https://schneider.house.gov/media/press-releases/schneider-votes-override-presidential-veto-and-release-full-epstein-files",
+      "outlet": "Office of Rep. Brad Schneider",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "h119-739-edwards",
+    "member": "E000246",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-739",
+      "title": "Override of the veto of the Epstein Files Transparency Act II (H.R. 185), passed 415-5",
+      "date": "2026-12-17"
+    },
+    "issue": "Law",
+    "saidDate": null,
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement to TIME, Edwards, who supported the original Epstein files law, said he voted against the override because the bill lacks safeguards for survivors and witnesses. He voted no, one of five.",
+    "quote": "the legislation would give state and local officials new avenues to obtain sensitive records without adequate safeguards for survivors and witnesses who cooperated with law enforcement.",
+    "source": {
+      "url": "https://time.com/article/2026/12/17/the-five-republicans-who-voted-against-overriding-trump-s-epstein-files-veto/",
+      "outlet": "TIME",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "h119-739-mcclintock",
+    "member": "M001177",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-739",
+      "title": "Override of the veto of the Epstein Files Transparency Act II (H.R. 185), passed 415-5",
+      "date": "2026-12-17"
+    },
+    "issue": "Law",
+    "saidDate": "2026-12-17",
+    "timing": "day-of",
+    "type": "said",
+    "summary": "In a Dec. 17 vote note, McClintock said the president was right to veto the bill, citing constitutional concerns and victims' privacy. He voted no, one of five.",
+    "quote": "The President was right to veto this legislation and has substantial grounds to challenge it constitutionally.",
+    "source": {
+      "url": "https://mcclintock.house.gov/newsroom/vote-notes-legislation/override-presidents-veto-hr-185-no",
+      "outlet": "Office of Rep. Tom McClintock",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "h119-739-higgins",
+    "member": "H001077",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-739",
+      "title": "Override of the veto of the Epstein Files Transparency Act II (H.R. 185), passed 415-5",
+      "date": "2026-12-17"
+    },
+    "issue": "Law",
+    "saidDate": null,
+    "timing": "unknown",
+    "type": "said",
+    "summary": "In a statement reported by WBRZ, Higgins said earlier releases of Epstein files harmed victims who wanted to stay anonymous. He voted no, one of five.",
+    "quote": "Unverified tips and uncorroborated material should NEVER have been released to the public.",
+    "source": {
+      "url": "https://www.wbrz.com/news/louisiana-rep-clay-higgins-among-5-who-voted-against-overriding-trump-s-veto-of-epstein-record-bill",
+      "outlet": "WBRZ",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "h119-739-ogles",
+    "member": "O000175",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-739",
+      "title": "Override of the veto of the Epstein Files Transparency Act II (H.R. 185), passed 415-5",
+      "date": "2026-12-17"
+    },
+    "issue": "Law",
+    "saidDate": null,
+    "timing": "unknown",
+    "type": "said",
+    "summary": "In a post on X quoted by the Tennessean, Ogles cited lawsuits the bill would allow and possible harm to survivors. He voted no, one of five.",
+    "quote": "President Trump vetoed this for a reason.",
+    "source": {
+      "url": "https://www.aol.com/articles/burchett-rips-trumps-sickening-epstein-183216000.html",
+      "outlet": "The Tennessean (via AOL)",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "h119-739-johnson",
+    "member": "J000299",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-739",
+      "title": "Override of the veto of the Epstein Files Transparency Act II (H.R. 185), passed 415-5",
+      "date": "2026-12-17"
+    },
+    "issue": "Law",
+    "saidDate": null,
+    "timing": "before",
+    "type": "declined",
+    "summary": "Before the override vote, Speaker Johnson told reporters it was likely to pass but declined to say how he would vote, CNN reported. He voted yes.",
+    "quote": "It’s a little early to predict the outcome because it’s just happened.",
+    "source": {
+      "url": "https://kvia.com/politics/cnn-us-politics/2026/12/16/new-epstein-files-bill-will-become-law-today-if-trump-doesnt-act-massie-says/",
+      "outlet": "CNN (via KVIA)",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "s119-975-lujan",
+    "member": "L000570",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-975",
+      "title": "Senate override of the veto of the Epstein Files Transparency Act II (H.R. 185), 98-1",
+      "date": "2026-12-17"
+    },
+    "issue": "Law",
+    "saidDate": "2026-12-17",
+    "timing": "after",
+    "type": "said",
+    "joint": true,
+    "jointWith": "Sen. Jeff Merkley",
+    "summary": "In a Dec. 17 release with Sen. Jeff Merkley, a co-lead of the bill, Luján said it lets states, lawmakers and survivors sue for withheld records. He voted yes.",
+    "quote": "I fought to pass this legislation because state attorneys general, lawmakers, and survivors need the power to take the Trump DOJ to court for withholding critical records.",
+    "source": {
+      "url": "https://www.lujan.senate.gov/newsroom/press-releases/lujan-merkley-successfully-lead-override-of-trumps-veto-of-their-bipartisan-epstein-files-transparency-bill/",
+      "outlet": "Office of Sen. Ben Ray Luján",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "s119-975-cotton",
+    "member": "C001095",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-975",
+      "title": "Senate override of the veto of the Epstein Files Transparency Act II (H.R. 185), 98-1",
+      "date": "2026-12-17"
+    },
+    "issue": "Law",
+    "saidDate": null,
+    "timing": "before",
+    "type": "said",
+    "summary": "After the veto, Cotton, the Senate Intelligence Committee chairman, said on X that he disagreed with it and urged both chambers to override, ABC News reported. He voted yes.",
+    "quote": "I urge the House to override the president's veto immediately so the Senate can do the same and enact this bill into law",
+    "source": {
+      "url": "https://abcnews.com/amp/Politics/trump-vetoes-2nd-epstein-files-transparency-act/story?id=138991561",
+      "outlet": "ABC News",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "s119-975-tuberville",
+    "member": "T000278",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-975",
+      "title": "Senate override of the veto of the Epstein Files Transparency Act II (H.R. 185), 98-1",
+      "date": "2026-12-17"
+    },
+    "issue": "Law",
+    "saidDate": "2026-12-17",
+    "timing": "after",
+    "type": "said",
+    "summary": "After the vote, Tuberville told reporters he was giving the president the benefit of the doubt, then confirmed his vote in a post on X, the Alabama Political Reporter said. He voted no, the only senator who did.",
+    "quote": "So today, I was the lone Senate ‘No’ vote on overriding President Trump’s veto of the Epstein Files Transparency Act II.",
+    "source": {
+      "url": "https://www.alreporter.com/2026/12/18/senator-tuberville-casts-only-vote-against-overturning-trumps-veto-of-epstein-transparency-bill",
+      "outlet": "Alabama Political Reporter",
+      "date": "2026-12-18"
+    }
+  },
+  {
+    "id": "s119-966-boozman",
+    "member": "B001236",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-966",
+      "title": "Motion to end debate on taking up the farm bill (H.R. 11270), agreed 83-6",
+      "date": "2026-12-14"
+    },
+    "issue": "Agriculture and Food",
+    "saidDate": "2026-12-14",
+    "timing": "before",
+    "type": "said",
+    "summary": "On the Senate floor before the Dec. 14 vote, Boozman urged senators to advance the farm bill. He voted yes.",
+    "quote": "Following the House's passage of the farm bill on Friday, the Senate can build on that momentum and advance this legislation, moving it one step closer to final passage.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgS6490.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-14"
+    }
+  },
+  {
+    "id": "s119-966-schumer",
+    "member": "S000148",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-966",
+      "title": "Motion to end debate on taking up the farm bill (H.R. 11270), agreed 83-6",
+      "date": "2026-12-14"
+    },
+    "issue": "Agriculture and Food",
+    "saidDate": "2026-12-15",
+    "timing": "after",
+    "type": "said",
+    "summary": "On the Senate floor on Dec. 15, the day after this vote, Schumer welcomed the Senate taking up the farm bill. He voted yes.",
+    "quote": "I am pleased that the Senate has taken up the farm bill.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgS6509-9.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "s119-974-klobuchar",
+    "member": "K000367",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-974",
+      "title": "Motion to end debate on the farm bill (H.R. 11270), agreed 92-7",
+      "date": "2026-12-17"
+    },
+    "issue": "Agriculture and Food",
+    "saidDate": "2026-12-17",
+    "timing": "after",
+    "type": "said",
+    "summary": "On the Senate floor on Dec. 17, after this vote and before final passage, Klobuchar, the Agriculture Committee's top Democrat, spoke for the farm bill. She voted yes.",
+    "quote": "We are long overdue to pass a farm bill.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6641.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "s119-976-ossoff",
+    "member": "O000174",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-976",
+      "title": "Senate passage of the farm bill (H.R. 11270), passed 88-9",
+      "date": "2026-12-18"
+    },
+    "issue": "Agriculture and Food",
+    "saidDate": "2026-12-18",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 18 release, Ossoff said the farm bill helps Georgia farmers and foresters and expands food programs. He voted yes.",
+    "quote": "I strongly supported passage of the bipartisan farm bill",
+    "source": {
+      "url": "https://www.ossoff.senate.gov/press-releases/sen-ossoff-statement-on-passage-of-bipartisan-farm-bill/",
+      "outlet": "Office of Sen. Jon Ossoff",
+      "date": "2026-12-18"
+    }
+  },
+  {
+    "id": "s119-976-banks",
+    "member": "B001299",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-976",
+      "title": "Senate passage of the farm bill (H.R. 11270), passed 88-9",
+      "date": "2026-12-18"
+    },
+    "issue": "Agriculture and Food",
+    "saidDate": "2026-12-18",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 18 release, Banks pointed to new markets for farmers and protecting the food supply from foreign adversaries. He voted yes.",
+    "quote": "I am proud to support legislation that puts American farmers first, opens new markets for their products and protects our food supply from foreign adversaries.",
+    "source": {
+      "url": "https://www.banks.senate.gov/news/press-releases/sen-banks-applauds-passage-of-farm-bill/",
+      "outlet": "Office of Sen. Jim Banks",
+      "date": "2026-12-18"
+    }
+  },
+  {
+    "id": "s119-976-barrasso",
+    "member": "B001261",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-976",
+      "title": "Senate passage of the farm bill (H.R. 11270), passed 88-9",
+      "date": "2026-12-18"
+    },
+    "issue": "Agriculture and Food",
+    "saidDate": "2026-12-18",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 18 statement, Barrasso said he voted no because of the bill's year-round E15 ethanol rule and its effect on small refineries. He voted no, one of nine Republicans who did.",
+    "quote": "I voted against the Farm Bill because it includes a year-round E15 mandate that harms small refineries and the thousands of jobs they support in Wyoming.",
+    "source": {
+      "url": "https://www.barrasso.senate.gov/barrasso-statement-on-farm-bill/",
+      "outlet": "Office of Sen. John Barrasso",
+      "date": "2026-12-18"
+    }
+  },
+  {
+    "id": "s119-976-schmitt",
+    "member": "S001227",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-976",
+      "title": "Senate passage of the farm bill (H.R. 11270), passed 88-9",
+      "date": "2026-12-18"
+    },
+    "issue": "Agriculture and Food",
+    "saidDate": "2026-12-18",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a statement after the vote, Schmitt said the bill had much he liked but some provisions went too far. He voted no, one of nine Republicans who did.",
+    "quote": "There was a lot to like in this bill, but sadly, there were too many provisions that crossed a line",
+    "source": {
+      "url": "https://maryvillepost.com/posts/57c1755a-a159-44ff-b168-163d55ce75ab",
+      "outlet": "Maryville Post",
+      "date": "2026-12-18"
+    }
+  },
+  {
+    "id": "h119-719-scott",
+    "member": "S001189",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-719",
+      "title": "Rule for the defense bill (NDAA, H.R. 11244), failed 212-216",
+      "date": "2026-12-15"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-15",
+    "timing": "before",
+    "type": "said",
+    "summary": "Managing the rule on the House floor on Dec. 15, Austin Scott urged passage of the annual defense bill. He voted yes.",
+    "quote": "For 65 years, Congress has enacted an NDAA because providing for the common defense is not merely a policy choice.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7193.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "h119-719-mcgovern",
+    "member": "M000312",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-719",
+      "title": "Rule for the defense bill (NDAA, H.R. 11244), failed 212-216",
+      "date": "2026-12-15"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-15",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 15, McGovern opposed the rule because the defense bill does not limit the Iran war. He voted no.",
+    "quote": "This NDAA continues the war in Iran, allows this President to continue to pursue this illegal war that he never sought authorization from Congress to fight.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7193.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "h119-719-burchett",
+    "member": "B001309",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-719",
+      "title": "Rule for the defense bill (NDAA, H.R. 11244), failed 212-216",
+      "date": "2026-12-15"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-15",
+    "timing": "after",
+    "type": "said",
+    "summary": "After the vote, Burchett told reporters the bill costs too much and was too long to read in the time given, Roll Call reported. He voted no, one of four Republicans who did.",
+    "quote": "It's just too much daggum money",
+    "source": {
+      "url": "https://www.rollcall.com/2026/12/15/ndaa-stumbles-again-in-house-jeopardizing-65-year-streak",
+      "outlet": "Roll Call",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "h119-719-massie",
+    "member": "M001184",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-719",
+      "title": "Rule for the defense bill (NDAA, H.R. 11244), failed 212-216",
+      "date": "2026-12-15"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-15",
+    "timing": "after",
+    "type": "said",
+    "summary": "After the vote, Massie faulted how House leaders handled the bill, Roll Call reported. He voted no, one of four Republicans who did.",
+    "quote": "This was the culmination of multiple points of failure.",
+    "source": {
+      "url": "https://www.rollcall.com/2026/12/15/ndaa-stumbles-again-in-house-jeopardizing-65-year-streak",
+      "outlet": "Roll Call",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "h119-719-spartz",
+    "member": "S000929",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-719",
+      "title": "Rule for the defense bill (NDAA, H.R. 11244), failed 212-216",
+      "date": "2026-12-15"
+    },
+    "issue": "Congress",
+    "saidDate": "2026-12-15",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a post on X after the vote, Spartz said a promised pension fix for former Delphi workers had been dropped from the defense bill, The Hill reported. She voted no, one of four Republicans who did.",
+    "quote": "The promised Delphi pension restoration was taken out of the NDAA",
+    "source": {
+      "url": "https://www.aol.com/articles/4-republicans-tanked-defense-policy-000503000.html",
+      "outlet": "The Hill (via AOL)",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "h119-726-brecheen",
+    "member": "B001317",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-726",
+      "title": "Defense bill (NDAA, H.R. 11244) under fast-track rules, failed 205-216 (needed two-thirds)",
+      "date": "2026-12-16"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-16",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 16 release, Brecheen said he voted no because of the bill's added spending and the national debt. He voted no, one of 15 Republicans who did.",
+    "quote": "Facing the largest national debt in our country’s history, we simply cannot bear the cost of additional, unpaid-for spending.",
+    "source": {
+      "url": "https://brecheen.house.gov/news/documentsingle.aspx?DocumentID=1642",
+      "outlet": "Office of Rep. Josh Brecheen",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "h119-726-jackson",
+    "member": "J000304",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-726",
+      "title": "Defense bill (NDAA, H.R. 11244) under fast-track rules, failed 205-216 (needed two-thirds)",
+      "date": "2026-12-16"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-16",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 16, Ronny Jackson supported the bill's readiness and defense industry provisions. He voted yes.",
+    "quote": "It ensures our warfighters are prepared for future threats and cuts the bureaucracy that has slowed our defense industrial base.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7266-6.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "h119-726-moulton",
+    "member": "M001196",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-726",
+      "title": "Defense bill (NDAA, H.R. 11244) under fast-track rules, failed 205-216 (needed two-thirds)",
+      "date": "2026-12-16"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-16",
+    "timing": "before",
+    "type": "said",
+    "summary": "In floor debate on Dec. 16, Moulton urged a no vote, citing the Iran war and the bill's spending. He voted no.",
+    "quote": "This bill does not further the national security interests of the United States.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7266-6.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "h119-726-neal",
+    "member": "N000015",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-726",
+      "title": "Defense bill (NDAA, H.R. 11244) under fast-track rules, failed 205-216 (needed two-thirds)",
+      "date": "2026-12-16"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-16",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 16 statement, Neal said he opposed the bill's spending level while families struggle with costs. He voted no.",
+    "quote": "I cannot in good conscience support an expenditure of this magnitude while workers and families struggle to afford health care, food, and utilities caused by Republicans’ cuts.",
+    "source": {
+      "url": "https://neal.house.gov/2026/12/16/neal-statement-on-house-ndaa-vote-2/",
+      "outlet": "Office of Rep. Richard Neal",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "s119-999-kaine",
+    "member": "K000384",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-999",
+      "title": "Motion to end debate on taking up the Senate defense bill (NDAA, S. 4784), rejected 56-42 (60 needed)",
+      "date": "2026-12-20"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-14",
+    "timing": "before",
+    "type": "declined",
+    "summary": "Asked by reporters on Dec. 14 how he would vote on the defense bill if no deal on Iran war limits was reached, Kaine would not say, Roll Call reported. He voted no.",
+    "quote": "Don't ask me ifs",
+    "source": {
+      "url": "https://rollcall.com/2026/12/15/house-preps-for-redo-on-ndaa-fisa",
+      "outlet": "Roll Call",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "s119-999-shaheen",
+    "member": "S001181",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-999",
+      "title": "Motion to end debate on taking up the Senate defense bill (NDAA, S. 4784), rejected 56-42 (60 needed)",
+      "date": "2026-12-20"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-18",
+    "timing": "before",
+    "type": "said",
+    "summary": "On the Senate floor on Dec. 18, Shaheen, who opposes the Iran war, argued that blocking the defense bill would not end it. She voted yes, one of four Democrats who did.",
+    "quote": "So failing to pass fiscal year 2027 NDAA will not stop the war in Iran.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6716.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-18"
+    }
+  },
+  {
+    "id": "s119-999-wicker",
+    "member": "W000437",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-999",
+      "title": "Motion to end debate on taking up the Senate defense bill (NDAA, S. 4784), rejected 56-42 (60 needed)",
+      "date": "2026-12-20"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-18",
+    "timing": "before",
+    "type": "said",
+    "summary": "In Dec. 18 floor remarks, Wicker, the Armed Services Committee chairman, said limits on Iran war funding belong in spending bills, not the defense bill. He voted yes.",
+    "quote": "The place for that, Madame President, is not in the NDAA.",
+    "source": {
+      "url": "https://www.wicker.senate.gov/2026/12/18/chairman-wicker-warns-of-expiring-authorities-significant-bipartisan-legislation/",
+      "outlet": "Office of Sen. Roger Wicker",
+      "date": "2026-12-18"
+    }
+  },
+  {
+    "id": "s119-999-reed",
+    "member": "R000122",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-999",
+      "title": "Motion to end debate on taking up the Senate defense bill (NDAA, S. 4784), rejected 56-42 (60 needed)",
+      "date": "2026-12-20"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": null,
+    "timing": "before",
+    "type": "declined",
+    "summary": "Before the vote, Reed, the incoming Armed Services Committee chairman, declined to say publicly whether he could vote for a defense bill without limits on Iran war spending, Roll Call reported. He voted yes.",
+    "source": {
+      "url": "https://www.rollcall.com/2026/12/17/ndaa-is-knocked-down-again-in-the-house",
+      "outlet": "Roll Call",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "s119-999-reed-2",
+    "member": "R000122",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-999",
+      "title": "Motion to end debate on taking up the Senate defense bill (NDAA, S. 4784), rejected 56-42 (60 needed)",
+      "date": "2026-12-20"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-20",
+    "timing": "after",
+    "type": "said",
+    "summary": "On ABC's This Week on Dec. 20, after the vote, Reed said Democrats had not made the case for the bill well enough to their colleagues, pointing to the troops' pay raise. He voted yes, one of four Democrats who did.",
+    "quote": "This is where the pay increase for troops comes from.",
+    "source": {
+      "url": "https://abcnews.com/amp/Politics/sen-jack-reed-critical-issues-addressed-after-senate/story?id=139071938",
+      "outlet": "ABC News",
+      "date": "2026-12-20"
+    }
+  },
+  {
+    "id": "s119-999-sanders",
+    "member": "S000033",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-999",
+      "title": "Motion to end debate on taking up the Senate defense bill (NDAA, S. 4784), rejected 56-42 (60 needed)",
+      "date": "2026-12-20"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-20",
+    "timing": "after",
+    "type": "said",
+    "summary": "On CBS's Face the Nation on Dec. 20, Sanders said he would not vote for the bill, citing its size, the overnight timing and the rise in military spending. He voted no.",
+    "quote": "So no, at 3 o'clock in the morning, I will not vote for a 3,000-page bill that increases military spending by 30 percent.",
+    "source": {
+      "url": "https://www.cbsnews.com/news/bernie-sanders-face-the-nation-transcript-12-20-2026/",
+      "outlet": "CBS News (Face the Nation transcript)",
+      "date": "2026-12-20"
+    }
+  },
+  {
+    "id": "s119-999-gallego",
+    "member": "G000574",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-999",
+      "title": "Motion to end debate on taking up the Senate defense bill (NDAA, S. 4784), rejected 56-42 (60 needed)",
+      "date": "2026-12-20"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-20",
+    "timing": "after",
+    "type": "said",
+    "summary": "On Fox News on Dec. 20, after the vote, Gallego said he wanted limits on the Iran war in the bill, Common Dreams reported. He voted no.",
+    "quote": "This war needs to end",
+    "source": {
+      "url": "https://www.commondreams.org/news/ndaa-fails-to-clear-senate",
+      "outlet": "Common Dreams",
+      "date": "2026-12-20"
+    }
+  },
+  {
+    "id": "s119-999-banks",
+    "member": "B001299",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-999",
+      "title": "Motion to end debate on taking up the Senate defense bill (NDAA, S. 4784), rejected 56-42 (60 needed)",
+      "date": "2026-12-20"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-20",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 20 TV interview after the vote, Banks said Democrats blocked the bill over language limiting the president on Iran. He voted yes.",
+    "quote": "It’s just because they want language that ties President Trump’s hands in Iran from keeping America safe.",
+    "source": {
+      "url": "https://www.banks.senate.gov/news/press-releases/icymi-sen-banks-joins-the-sunday-briefing/",
+      "outlet": "Office of Sen. Jim Banks",
+      "date": "2026-12-20"
+    }
+  },
+  {
+    "id": "iss-ice-castro-20261216",
+    "member": "C001091",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-12-16"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-16",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 16 statement, Castro asked federal officials to protect José Marcos Izaguirre and his family after an ICE shooting in San Antonio, and said he is pressing for U visas for them.",
+    "quote": "I am pushing Homeland Security to expedite U visas for the entire family, and will continue to demand answers from DHS and ICE.",
+    "source": {
+      "url": "https://castro.house.gov/media-center/press-releases/castro-continues-to-press-ice-for-answers-demands-safety-for-jose-marcos-izaguirre-and-family",
+      "outlet": "Office of Rep. Joaquin Castro",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "iss-ice-cotton-20261216",
+    "member": "C001095",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-12-16"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-16",
+    "timing": "n/a",
+    "type": "said",
+    "joint": true,
+    "jointWith": "two other senators",
+    "summary": "In a Dec. 16 letter with two other senators, Cotton asked Attorney General Blanche to look into California's tax on private detention operators that work for ICE and the U.S. Marshals.",
+    "quote": "California cannot exercise a financial veto over lawful federal enforcement.",
+    "source": {
+      "url": "https://www.cotton.senate.gov/news/press-releases/cotton-senators-to-blanche-investigate-california-for-undermining-federal-immigration-efforts/",
+      "outlet": "Office of Sen. Tom Cotton",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "iss-ice-warnock-20261215",
+    "member": "W000790",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-12-15"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-15",
+    "timing": "n/a",
+    "type": "said",
+    "joint": true,
+    "jointWith": "seven other senators",
+    "summary": "In a Dec. 15 release, Warnock shared a letter he led with seven other senators asking for changes to ICE training and accountability after fatal vehicle stops.",
+    "quote": "DHS must immediately explain and improve current ICE standards and training requirements regarding vehicle-related enforcement incidents.",
+    "source": {
+      "url": "https://www.warnock.senate.gov/newsroom/press-releases/warnock-leads-senate-colleagues-in-pushing-for-ice-reforms-following-fatal-vehicle-stops/",
+      "outlet": "Office of Sen. Raphael Warnock",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "iss-ice-mcclintock-20261217",
+    "member": "M001177",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-12-17"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-17",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 17 House floor speech replying to remarks by Senator-elect James Talarico about ICE, McClintock defended the current limits on who qualifies for asylum.",
+    "quote": "Our laws protect people fleeing actual persecution by their government, not those seeking economic advantage.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgH8031-7.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "iss-aca-neguse-20261216",
+    "member": "N000191",
+    "event": {
+      "kind": "issue",
+      "title": "ACA tax credits and health care costs",
+      "date": "2026-12-16"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-16",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 16 House floor speech after ACA open enrollment closed, Neguse spoke about rising insurance costs and called for universal health care.",
+    "quote": "Every year, premiums go up, deductibles go up, out-of-pocket caps go up, and health insurance profits go up.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7259-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "iss-aca-walberg-20261214",
+    "member": "W000798",
+    "event": {
+      "kind": "issue",
+      "title": "ACA tax credits and health care costs",
+      "date": "2026-12-14"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-14",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 14 committee release, Walberg backed giving employer health plans access to cost, quality and claims data to lower health costs.",
+    "quote": "I thank Chairmen Guthrie and Smith for their partnership in delivering meaningful reforms that will help lower health care costs for hardworking Americans.",
+    "source": {
+      "url": "https://energycommerce.house.gov/news/documentsingle.aspx?DocumentID=21318",
+      "outlet": "House Energy and Commerce Committee",
+      "date": "2026-12-14"
+    }
+  },
+  {
+    "id": "iss-aca-cassidy-20261220",
+    "member": "C001075",
+    "event": {
+      "kind": "issue",
+      "title": "ACA tax credits and health care costs",
+      "date": "2026-12-20"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-20",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 20 release on Senate passage of the Health Care Extenders and Improvement Act, Cassidy, a doctor, backed its health price transparency measures.",
+    "quote": "As a doctor, I saw how the cost of health care stood between patients and the care they needed.",
+    "source": {
+      "url": "https://www.finance.senate.gov/chairmans-news/finance-help-committee-leaders-applaud-senate-passage-of-bipartisan-health-care-reforms/",
+      "outlet": "Senate Finance Committee",
+      "date": "2026-12-20"
+    }
+  },
+  {
+    "id": "iss-drugs-warren-20261216",
+    "member": "W000817",
+    "event": {
+      "kind": "issue",
+      "title": "Prescription drug prices",
+      "date": "2026-12-16"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-16",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 16 release reintroducing the Affordable Drug Manufacturing Act, Warren proposed public manufacturing of some generic drugs to address shortages and prices.",
+    "quote": "public manufacturing is a great place to start",
+    "source": {
+      "url": "https://www.warren.senate.gov/newsroom/press-releases/warren-schakowsky-reintroduce-bicameral-affordable-drug-manufacturing-act/",
+      "outlet": "Office of Sen. Elizabeth Warren",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "iss-drugs-grassley-20261211",
+    "member": "G000386",
+    "event": {
+      "kind": "issue",
+      "title": "Prescription drug prices",
+      "date": "2026-12-11"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-11",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 11 Senate floor statement, Grassley called for more competition and oversight of pharmacy benefit managers and drug companies.",
+    "quote": "When companies are allowed to engage in anti-competitive and abusive tactics, drug prices remain too high for patients.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6347-6.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "iss-drugs-doggett-20261211",
+    "member": "D000399",
+    "event": {
+      "kind": "issue",
+      "title": "Prescription drug prices",
+      "date": "2026-12-11"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-11",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In Dec. 11 farewell remarks on the House floor, Doggett called for removing limits on Medicare drug price negotiation.",
+    "quote": "What we need is genuine reform that removes the restrictions and takes action to lower drug costs for Americans.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgH7037.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "iss-iran-duckworth-20261211",
+    "member": "D000622",
+    "event": {
+      "kind": "issue",
+      "title": "The Iran war",
+      "date": "2026-12-11"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-11",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On the Senate floor on Dec. 11, Duckworth asked for a vote on an amendment ending funding for offensive operations against Iran while keeping defensive and intelligence work.",
+    "quote": "It simply stops funding for offensive operations against Iran.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6350-4.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "iss-iran-barrasso-20261211",
+    "member": "B001261",
+    "event": {
+      "kind": "issue",
+      "title": "The Iran war",
+      "date": "2026-12-11"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-11",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On the Senate floor on Dec. 11, Barrasso objected to Duckworth's request, saying cutting off war funding would encourage adversaries.",
+    "quote": "And cutting off funding does not end the conflict; it emboldens our adversaries to escalate.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6350-4.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "iss-alliances-huizenga-20261215",
+    "member": "H001058",
+    "event": {
+      "kind": "issue",
+      "title": "U.S. alliances",
+      "date": "2026-12-15"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-15",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 15 farewell speech on the House floor, Huizenga described his work on the AUKUS security partnership with the United Kingdom and Australia.",
+    "quote": "On the House Foreign Affairs Committee, I worked to strengthen our national security and our alliance with both the United Kingdom and Australia through AUKUS.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7164-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "iss-alliances-schneider-20261216",
+    "member": "S001190",
+    "event": {
+      "kind": "issue",
+      "title": "U.S. alliances",
+      "date": "2026-12-16"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-16",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On the House floor on Dec. 16, Schneider backed working with Eastern Mediterranean partners on trade, energy and infrastructure as an alternative to Chinese investment.",
+    "quote": "The United States should be working with our allies and partners to advance alternatives that reflect our interests and our values.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7287.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "iss-alliances-tillis-20261219",
+    "member": "T000476",
+    "event": {
+      "kind": "issue",
+      "title": "U.S. alliances",
+      "date": "2026-12-19"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-19",
+    "timing": "n/a",
+    "type": "said",
+    "joint": true,
+    "jointWith": "Sen. Jeanne Shaheen",
+    "summary": "In a Dec. 19 joint statement with Sen. Jeanne Shaheen as co-chairs of the Senate NATO Observer Group, Tillis welcomed higher allied defense spending and backed continued U.S. support for NATO.",
+    "quote": "Our Allies are stepping up, and NATO is now more capable and prepared to address our shared challenges as a result.",
+    "source": {
+      "url": "https://www.foreign.senate.gov/press/dem/release/senators-shaheen-and-tillis-statement-on-senate-nato-observer-group-co-chairs-for-the-120th-congress",
+      "outlet": "Senate Foreign Relations Committee",
+      "date": "2026-12-19"
+    }
+  },
+  {
+    "id": "iss-venezuela-welch-20261217",
+    "member": "W000800",
+    "event": {
+      "kind": "issue",
+      "title": "U.S. policy toward Venezuela",
+      "date": "2026-12-17"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-17",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In Dec. 17 Senate floor remarks, Welch questioned what U.S. military action in Venezuela had achieved and its legal basis.",
+    "quote": "Venezuela today is no more democratic than it was a year ago.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6648.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "iss-venezuela-scott-20261215",
+    "member": "S001217",
+    "event": {
+      "kind": "issue",
+      "title": "U.S. policy toward Venezuela",
+      "date": "2026-12-15"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-15",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 15, Rick Scott welcomed an announced release of political prisoners in Venezuela and said he wants to see it carried out, La Patilla reported.",
+    "quote": "I am glad to hear that ALL political prisoners will be released, and I look forward to seeing that promise fulfilled.",
+    "source": {
+      "url": "https://lapatilla.com/2026/12/15/rick-scott-presos-politicos-venezuela-excarcelaciones-indulto/",
+      "outlet": "La Patilla",
+      "date": "2026-12-15"
+    }
+  },
+  {
+    "id": "iss-tariffs-durbin-20261217",
+    "member": "D000563",
+    "event": {
+      "kind": "issue",
+      "title": "Tariffs",
+      "date": "2026-12-17"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-17",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In Dec. 17 Senate floor remarks, Durbin said tariffs raise the price of imports and invite retaliation that hurts American farmers.",
+    "quote": "A tariff is a consumption tax.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-17/html/CREC-2026-12-17-pt1-PgS6654.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "iss-tariffs-lankford-20261218",
+    "member": "L000575",
+    "event": {
+      "kind": "issue",
+      "title": "Tariffs",
+      "date": "2026-12-18"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-18",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In Dec. 18 Senate floor remarks, Lankford listed tariffs among the problems facing farmers and ranchers and said they need certainty. He did not say whether tariffs should stay.",
+    "quote": "all the tariff issues that they have worked through in the past couple of years, they need something that has some level of certainty.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/html/CREC-2026-12-18-pt1-PgS6724.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-18"
+    }
+  },
+  {
+    "id": "iss-hegseth-smith-20261216",
+    "member": "S000510",
+    "event": {
+      "kind": "issue",
+      "title": "Defense Secretary Hegseth's leadership",
+      "date": "2026-12-16"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-16",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In Dec. 16 House floor debate on the defense bill, Smith said Hegseth does not keep Congress informed and called for more oversight.",
+    "quote": "Secretary Hegseth seems to think that Congress is irrelevant and that he doesn't have to listen to us.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7266-6.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "iss-hegseth-kennedy-20261216",
+    "member": "K000393",
+    "event": {
+      "kind": "issue",
+      "title": "Defense Secretary Hegseth's leadership",
+      "date": "2026-12-16"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-16",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In Dec. 16 Senate floor remarks, Kennedy backed Hegseth's assessment of the military's supply needs and called for more defense funding.",
+    "quote": "Whether you like him or not, he is telling the truth about the needs of our military.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgS6575-3.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "iss-lawenf-peters-20261219",
+    "member": "P000595",
+    "event": {
+      "kind": "issue",
+      "title": "Federal law enforcement and crime-fighting",
+      "date": "2026-12-19"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-12-19",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 19 release after the Senate passed his bill, Peters backed federal grants that encourage police recruits to serve in their own communities.",
+    "quote": "It’s absolutely critical to have trust between local law enforcement and the folks they serve to keep our communities strong and safe",
+    "source": {
+      "url": "https://www.peters.senate.gov/newsroom/press-releases/senate-unanimously-passes-peters-bipartisan-legislation-to-incentivize-community-policing",
+      "outlet": "Office of Sen. Gary Peters",
+      "date": "2026-12-19"
+    }
+  },
+  {
+    "id": "iss-lawenf-cornyn-20261217",
+    "member": "C001056",
+    "event": {
+      "kind": "issue",
+      "title": "Federal law enforcement and crime-fighting",
+      "date": "2026-12-17"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-12-17",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 17 release after the House passed it, Cornyn described his bill requiring serial numbers on pill presses so police can trace fentanyl-laced pills.",
+    "quote": "Our bill would require the serialization of pill presses, punches, and dies",
+    "source": {
+      "url": "https://www.cornyn.senate.gov/news/cornyn-colleagues-bill-to-combat-fentanyl-laced-pill-production-passes-house/",
+      "outlet": "Office of Sen. John Cornyn",
+      "date": "2026-12-17"
+    }
+  },
+  {
+    "id": "iss-lawenf-ivey-20261216",
+    "member": "I000058",
+    "event": {
+      "kind": "issue",
+      "title": "Federal law enforcement and crime-fighting",
+      "date": "2026-12-16"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-12-16",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In Dec. 16 House floor debate, Ivey backed extending federal criminal protection to independently run ATMs, pointing to the FBI's resources.",
+    "quote": "the FBI and the Federal prosecutors have additional resources that many States and localities do not.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7281.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-16"
+    }
+  },
+  {
+    "id": "s119-964-schumer",
+    "member": "S000148",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-964",
+      "title": "Final Senate approval of funding the government to March 19 (H.R. 1520), agreed 82-14",
+      "date": "2026-12-11"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-11",
+    "timing": "before",
+    "type": "said",
+    "summary": "On the Senate floor on Dec. 11, the day of the vote, Schumer urged passage of the funding bill to prevent a shutdown. He voted yes.",
+    "quote": "the bipartisan funding legislation that the Senate will vote on today is the only way to prevent a devastating, avoidable government shutdown.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6350-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "s119-964-collins",
+    "member": "C001035",
+    "event": {
+      "kind": "roll",
+      "voteId": "s119-964",
+      "title": "Final Senate approval of funding the government to March 19 (H.R. 1520), agreed 82-14",
+      "date": "2026-12-11"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-11",
+    "timing": "before",
+    "type": "said",
+    "summary": "On the Senate floor on Dec. 11, Collins backed the bill funding the government through March 19. She voted yes.",
+    "quote": "As I have repeatedly said, government shutdowns represent the ultimate failure to govern.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6352.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-11"
+    }
   }
 ]

@@ -371,3 +371,47 @@ New `declined`: Speaker Johnson, Dec 9 (HuffPost). After the House passed its fu
 - **Dropped:** Cruz Dec 8 (repeats the Dec 4 border letter already in), Davidson's speech as an Iran issue entry (same speech as his h119-714 entry), King on s119-959 (only a procedural fragment), Barrasso on s119-963 (only the motion text), Schmidt on h119-704 (only "I have a motion at the desk"), Durbin's Hiland QFR PDF.
 - **Thin:** no Republican explanation of tabling the impeachment, and no statement from the 18 Democrats who voted to table; no statement from Fitzpatrick or Mace on h119-714; no individual explanation from the 14 Republicans who sank the NDAA rule (the Freedom Caucus statement was collective); no Democrat on Paul's budget; no word from Collins, Kennedy or Paul on the Saudi deal, or from Paul or Fetterman on Venezuela. No Republican immigration statement found in the window. No dated statements on vaccine policy or the Justice Department.
 - **Blocked:** Benzinga (403; Tillis taken from the NBC Montana copy of the same National News Desk story), GovInfo's Dec 11 Senate pages (Civics Project transcript used), Yahoo copies of HuffPost, Crockett and DeLauro releases.
+
+# Weekly refresh, 2026-12-21
+
+Voteview now runs through Dec 20 in the Senate and Dec 17 in the House: 59 new roll calls (Senate 966 to 999, House 716 to 740). The 88 new statements (64 on roll calls, 24 between votes) cover the Dec 11 to 20 votes and between-vote remarks from Dec 11 to 20. Research ran on three Codex agents (GPT-6.3 Astra, on p330, old-hp and old-mac-pro); every source was re-fetched here with save-source.ts, and every quote and recorded vote was checked by script.
+
+## Added (88)
+
+| Vote or issue | D | R |
+|---|---|---|
+| h119-739 / s119-975, Epstein Files Transparency Act II veto override, 415-5 and 98-1 | 2 (Schneider, Luján yes) | 8 (Pfluger, Cotton yes; Johnson `declined`, yes; Edwards, McClintock, Higgins, Ogles, Tuberville no) |
+| s119-966 / 974 / 976, farm bill, passed 88-9 | 3 (Schumer, Klobuchar, Ossoff yes) | 4 (Boozman, Banks yes; Barrasso, Schmitt no) |
+| h119-719, NDAA rule, failed 212-216 | 1 (McGovern no) | 4 (Austin Scott yes; Burchett, Massie, Spartz no) |
+| h119-726, NDAA under suspension, failed 205-216 | 2 (Moulton, Neal no) | 2 (Ronny Jackson yes; Brecheen no) |
+| s119-999, Senate NDAA cloture, rejected 56-42 | 6 (Shaheen, Reed yes, Reed also `declined` before; Kaine `declined`, no; Sanders, Gallego no) | 2 (Wicker, Banks yes) |
+| College sports bill (h119-721, 723, 724; s119-991, 992) | 5 (McGovern, Goodlander no; Trahan yes on the motion; Cantwell yes twice) | 6 (Jack, Walberg, Cruz twice yes; Roy, Hoeven no) |
+| h119-730, unaccompanied children bill, failed 204-213 | 1 (Jayapal no) | 2 (Laurel Lee yes; Fitzgerald recorded no, says he meant yes) |
+| h119-732, citizens-only voting amendment, failed 250-173 | 1 (Raskin no) | 1 (Laurel Lee yes) |
+| h119-734, D.C. Violent Crime Accountability Act, failed 217-206 | 1 (Subramanyam no) | 1 (Gill yes) |
+| h119-722, House staff background checks, failed 220-202 | 1 (McGovern no) | 1 (Cammack yes) |
+| Nominations (s119-967 Hiland, 993 Mufarrige, 996 Morris, 997 Butler) | 3 (Durbin twice, Cantwell no) | 5 (Boozman, Cruz, Wicker yes; Tillis, Curtis no) |
+| s119-964, Senate funding bill (Dec 11 remarks) | 1 (Schumer yes) | 1 (Collins yes) |
+| Immigration (between votes) | 2 | 2 |
+| Health | 3 | 3 |
+| International Affairs | 3 | 4 |
+| Economics and Public Finance | 1 | 1 |
+| Armed Forces and National Security | 1 | 1 |
+| Crime and Law Enforcement | 2 | 1 |
+
+New `declined`: Speaker Johnson (CNN, before the Epstein override; he voted yes), Kaine (Roll Call, Dec 14, on the NDAA without Iran limits; he voted no), Reed (Roll Call, before the Senate NDAA vote; no quote, the page only describes it; he voted yes).
+
+## Judgment calls and gaps
+
+- **Sherrod Brown** was sworn in and is now in members.json (B000944, replacing Husted). His leader-vote entry `ldr26-brown` now uses his member id instead of `member: null`; the page had counted him twice (57 people).
+- **Fitzgerald on h119-730:** Voteview records him as no. His Dec 17 personal explanation in the Congressional Record says he meant to vote yes. Both are shown; the vote file stays the record.
+- **Senate Record dates:** the overnight session's Record is dated Dec 19 but the votes are Dec 20. Floor remarks before s119-991 (Cantwell, Cruz) and s119-997 (Durbin) have `saidDate: null`.
+- **s119-992** is titled "Final Senate approval" because the Commerce Committee releases say the bill went to the president after it. Voteview's question is only "On the Motion".
+- **Curtis on Morris** comes from the Aug. 5 confirmation hearing (Spectrum News). He did not state a vote then.
+- **Goodlander's** release is dated Dec 16 but says the vote was "this evening" (Dec 15). The release date is used, per the rules.
+- **Joint:** Boozman (with Cotton), Wicker (with Hyde-Smith), Luján (with Merkley), Cotton (letter with two senators), Warnock (letter with seven senators), Tillis (with Shaheen).
+- **New event title:** "U.S. policy toward Venezuela".
+- **Dropped:** Thune's farm bill cloture filing and Trahan's "motion to commit at the desk" (procedural only), Rutherford's Dec 2 statement (about the original bill, not the override), Adams's college sports release (it misdates the vote and is about HBCU funding), Shaheen's August hearing remark on Morris (no position), duplicate NDAA entries for Wicker, Shaheen, Ronny Jackson and Kaine.
+- **Roles removed from summaries** when the source page did not state them (Boozman, Collins, Adam Smith).
+- **Thin:** no Republican on the motion to commit (h119-723) or on farm bill cloture s119-974; no Democrat on the Morris nomination; no word from Cassidy, Collins, Ernst or Tillis on Mufarrige; none of the 34 Democrats who backed the citizenship amendment explained it; Davidson (no on the NDAA rule) and Rutherford had no new statement. Nothing dated on vaccine policy or Justice Department actions against Trump critics. Lankford's tariff remark states no position on keeping tariffs.
+- **Blocked:** AP, Axios, Breaking Defense, Louisiana Illuminator, Jewish Insider, UPI (403 or challenge), Congress.gov (browser challenge), Rick Scott's newsroom (503).
