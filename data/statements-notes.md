@@ -407,7 +407,7 @@ New `declined`: Speaker Johnson (CNN, before the Epstein override; he voted yes)
 - **Fitzgerald on h119-730:** Voteview records him as no. His Dec 17 personal explanation in the Congressional Record says he meant to vote yes. Both are shown; the vote file stays the record.
 - **Senate Record dates:** the overnight session's Record is dated Dec 19 but the votes are Dec 20. Floor remarks before s119-991 (Cantwell, Cruz) and s119-997 (Durbin) have `saidDate: null`.
 - **s119-992** is titled "Final Senate approval" because the Commerce Committee releases say the bill went to the president after it. Voteview's question is only "On the Motion".
-- **Curtis on Morris** comes from the Aug. 5 confirmation hearing (Spectrum News). He did not state a vote then.
+- **Curtis on Morris** comes from the Aug. 5 confirmation hearing (Spectrum News).
 - **Goodlander's** release is dated Dec 16 but says the vote was "this evening" (Dec 15). The release date is used, per the rules.
 - **Joint:** Boozman (with Cotton), Wicker (with Hyde-Smith), Luján (with Merkley), Cotton (letter with two senators), Warnock (letter with seven senators), Tillis (with Shaheen).
 - **New event title:** "U.S. policy toward Venezuela".
@@ -415,3 +415,4 @@ New `declined`: Speaker Johnson (CNN, before the Epstein override; he voted yes)
 - **Roles removed from summaries** when the source page did not state them (Boozman, Collins, Adam Smith).
 - **Thin:** no Republican on the motion to commit (h119-723) or on farm bill cloture s119-974; no Democrat on the Morris nomination; no word from Cassidy, Collins, Ernst or Tillis on Mufarrige; none of the 34 Democrats who backed the citizenship amendment explained it; Davidson (no on the NDAA rule) and Rutherford had no new statement. Nothing dated on vaccine policy or Justice Department actions against Trump critics. Lankford's tariff remark states no position on keeping tariffs.
 - **Blocked:** AP, Axios, Breaking Defense, Louisiana Illuminator, Jewish Insider, UPI (403 or challenge), Congress.gov (browser challenge), Rick Scott's newsroom (503).
+- **Codex release review (GPT-6.3 Astra) changes:** Fitzgerald's summary no longer says he "pressed the wrong button" (the Record gives no reason); Curtis's no longer says he did not state a vote at the hearing; Tuberville's no longer says he spoke to reporters after the vote. The reviewer re-fetched 76 pages and verified all 87 new quotes, all 64 recorded positions and all 15 vote-count claims.
