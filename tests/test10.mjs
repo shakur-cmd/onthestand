@@ -25,7 +25,7 @@ const run = async (name, fn) => { try { await fn(); } catch (e) { check(false, n
 // nothing to agree or disagree with: no take, no card, no message, no yes or no.
 await run('named-candidate vote', async () => {
   const { c, p } = await context({ loc: { s: 'MA', d: 7 } });
-  await p.goto(BASE + '#s=MA&d=7&i=Other');
+  await p.goto(BASE + '#s=MA&d=7&i=Other&at=h119-1');
   const sp = p.locator('#vote-h119-1');
   await sp.waitFor(T);
   const text = await sp.innerText();
@@ -33,10 +33,10 @@ await run('named-candidate vote', async () => {
   check(!/Voted (yes|no)|yes means|no means/i.test(text) && /Pressley/.test(text), 'Speaker election: Pressley listed with no yes or no words');
   check(text.includes('A vote between named candidates. See who each member voted for in the official record.') && /^https:\/\/clerk\.house\.gov\/Votes\/20252$/.test(await sp.locator('.choice a').getAttribute('href')), 'Speaker election: points to the official record for who voted for whom');
   // A take on it saved by the old version, or a hand-made link, says nothing about the vote.
-  await p.goto(BASE + '#s=MA&d=7&i=Other&t=' + encodeURIComponent('h119-1~P000617~a'));
+  await p.goto(BASE + '#s=MA&d=7&i=Other&at=h119-1&t=' + encodeURIComponent('h119-1~P000617~a'));
   await p.locator('#vote-h119-1').waitFor(T);
   check((await p.locator('aside.shared').count()) === 0 && !/voted no/.test(await p.locator('#app').innerText()), 'a shared take on the Speaker election is dropped, not shown as "voted no"');
-  await p.goto(BASE + '#s=MA&d=7&i=Other&v=all');
+  await p.goto(BASE + '#s=MA&d=7&i=Other&v=all&at=h119-1');
   await p.locator('#vote-h119-1').waitFor(T);
   check((await p.locator('#vote-h119-1 table.tally').count()) === 0, 'everyone view: no yes/no party table for the Speaker election');
   await c.close();

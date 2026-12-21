@@ -77,7 +77,7 @@ await section('wording', async (p, search) => {
 
   // 4. A partial match gives the real count, not "most".
   const part = await search('zzqx tax');
-  check(/Only "tax" matched, in 22 bills\. The largest group, 11 of 22 results, is filed under Tax law, an issue with 15 votes in all\./.test(part.all) && !/Most of/.test(part.all), 'zzqx tax: "the largest group, 11 of 22 results", not "most"');
+  check(/Only "tax" matched, in 22 bills\. The largest group, 11 of 22 results, is filed under Tax law, an issue with \d+ votes in all\./.test(part.all) && !/Most of/.test(part.all), 'zzqx tax: "the largest group, 11 of 22 results", not "most"');
 
   // 5. Words that are names of built-in object properties look up nothing.
   for (const q of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {

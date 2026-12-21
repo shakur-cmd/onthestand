@@ -108,8 +108,7 @@
   },
   {
     "id": "ldr26-brown",
-    "member": null,
-    "name": "Sherrod Brown",
+    "member": "B000944",
     "event": {
       "kind": "other",
       "title": "Senate Democratic leader election (secret ballot)",
@@ -120,13 +119,12 @@
     "timing": "unknown",
     "type": "said",
     "backed": "Schumer",
-    "summary": "Senator-elect from Ohio. The Washington Post lists him as supporting Schumer, one of at least two incoming senators it says backed him. No quote given on the page.",
+    "summary": "Senator-elect from Ohio at the time. The Washington Post lists him as supporting Schumer, one of at least two incoming senators it says backed him. No quote given on the page.",
     "source": {
       "url": "https://web.archive.org/web/20261201215552/https://www.washingtonpost.com/politics/interactive/2026/11/18/these-are-senate-democrats-backing-schumer-van-hollen-majority-leader/",
       "outlet": "The Washington Post (Wayback Machine copy)",
       "date": "2026-12-01"
-    },
-    "state": "OH"
+    }
   },
   {
     "id": "ldr26-colom",
