@@ -17,6 +17,7 @@ body { font-family: Archivo, sans-serif; -webkit-font-smoothing: antialiased; }
 </style>`;
 
 const posts = [
+  { slug: 'should-agents-need-a-court-order-to-read-americans-messages', title: 'Should agents<br>need a court order<br>to read Americans’<br>messages?', size: 96, sub: 'Congress passed a bill that would extend Section 702, a foreign surveillance law, if certain conditions are met.' },
   { slug: 'how-many-international-players-would-the-college-sports-bill-allow', title: 'How many<br>international players<br>would the college<br>sports bill allow?', size: 84, sub: 'Congress cleared a bill that would cap international athletes at 20 percent of each varsity roster.' },
   { slug: 'what-happens-on-march-19', title: 'What happens<br>on March 19?', sub: 'Congress finished two of its 12 yearly spending bills. It extended funding for most of the rest of the government through March 19, 2027.' },
   { slug: 'will-they-ask-to-see-the-epstein-files', title: 'Will they ask<br>to see the<br>Epstein files?', sub: 'Congress overrode a veto. Now any member can ask for the Epstein records unredacted.' },
