@@ -17,6 +17,7 @@ body { font-family: Archivo, sans-serif; -webkit-font-smoothing: antialiased; }
 </style>`;
 
 const posts = [
+  { slug: 'would-a-court-ruling-change-their-vote-on-the-citizenship-amendment', title: 'Would a court ruling<br>change their vote<br>on the citizenship<br>amendment?', size: 96, sub: 'The House fell short of the votes needed to put a citizenship requirement for federal elections in the Constitution.' },
   { slug: 'how-would-your-members-vote-on-military-bonuses-alone', title: 'How would<br>your members<br>vote on military<br>bonuses alone?', size: 108, sub: 'The House rejected the 2027 defense bill. The Senate stalled on taking it up.' },
   { slug: 'should-agents-need-a-court-order-to-read-americans-messages', title: 'Should agents<br>need a court order<br>to read Americans’<br>messages?', size: 96, sub: 'Congress passed a bill that would extend Section 702, a foreign surveillance law, if certain conditions are met.' },
   { slug: 'how-many-international-players-would-the-college-sports-bill-allow', title: 'How many<br>international players<br>would the college<br>sports bill allow?', size: 84, sub: 'Congress cleared a bill that would cap international athletes at 20 percent of each varsity roster.' },
