@@ -58,6 +58,8 @@ sh ~/Documents/CodeMyVibe/Business/agent-setup/skills/cf-pages/scripts/deploy.sh
 
 ### Review a forward
 
+The Mac’s 48-hour T3 gate runs `bun scripts/forward-review.ts gate` before scheduled reviews. Only an exact `skip` suppresses the agent. That requires a current main copy of the map, no reply cards or previews and a clean production read with no pending replies. Warnings, timeouts and failures leave review to the agent. Manual runs bypass the gate. Test with `bun test scripts/forward-review.test.ts` using synthetic replies.
+
 On mac-mini, pull the stages map (`~/Documents/CodeMyVibe/Projects/stages-map`, main), then run `bun scripts/forward-review.ts sync` from this project. It reconciles only On the Stand forward cards. Commit/push the Now changes and run `sh publish.sh` from the stages-map main checkout. The T3 task “On the Stand: refresh private reply review cards” runs every two hours. The script itself does not send email, commit, or publish.
 
 One-time setup: add `see/wts-forward-*` to the stages-map repo's local Git excludes (`.git/info/exclude`). Previews contain redacted reply text and must never enter Git or the viewer copy. Publish from the main checkout while any forward cards are active so that the local previews are included. The owner Pages site and its deployment aliases must stay behind Cloudflare Access.

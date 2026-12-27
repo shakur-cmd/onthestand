@@ -98,3 +98,43 @@ test("a stale checkout or interrupted removal never hides work or drops a publis
     rmSync(map, { recursive: true, force: true });
   }
 });
+
+test("scheduled gate never exposes CLI output or skips on an incomplete read", () => {
+  const home = mkdtempSync(join(tmpdir(), "forward-gate-"));
+  try {
+    const map = join(home, "Documents/CodeMyVibe/Projects/stages-map");
+    mkdirSync(join(map, "see"), { recursive: true });
+    // Keep both external reads inside this fixture, including the remote HEAD check.
+    writeFileSync(join(home, "git"), `#!/bin/sh
+case "$1" in
+  rev-parse|ls-remote) echo fixture ;;
+  branch) echo main ;;
+  status) ;;
+  show) echo '{"now":[]}' ;;
+  *) exit 1 ;;
+esac
+`, { mode: 0o700 });
+    writeFileSync(join(home, "bunx"), `#!/bin/sh
+printf '%s' "$ROWS"
+printf '%s' "$NOTICE" >&2
+exit "$CODE"
+`, { mode: 0o700 });
+    const check = (ROWS: string, NOTICE = "", CODE = "0") => {
+      const p = Bun.spawnSync([process.execPath, import.meta.dir + "/forward-review.ts", "gate"], {
+        env: { HOME: home, PATH: home, ROWS, NOTICE, CODE },
+      });
+      expect(p.stderr.toString()).toBe("");
+      expect(p.exitCode).toBe(0);
+      return p.stdout.toString().trim();
+    };
+    expect(check("[]")).toBe("skip");
+    expect(check("", "There are no documents in this table.")).toBe("skip");
+    expect(check('[{"status":"pending","text":"private fixture"}]')).toBe("run");
+    expect(check("private fixture")).toBe("run");
+    expect(check("[]", "private fixture", "1")).toBe("run");
+    expect(check("[]", "partial result")).toBe("run");
+    expect(check(JSON.stringify(Array(10000).fill(0)))).toBe("run");
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});

@@ -50,7 +50,7 @@ export function plan<T extends { id: string }>(now: T[], forwards: Forward[], pr
   return { now: [...now.filter(x => !x.id.startsWith(prefix)), ...cards], previews };
 }
 
-function table<T>(name: string): T[] {
+function table<T>(name: string, strict = false): T[] {
   const limit = 10000;
   const p = Bun.spawnSync(["bunx", "--no-install", "convex", "data", name, "--prod", "--limit", String(limit), "--format", "json"], {
     cwd: fileURLToPath(new URL("../convex/", import.meta.url)), stdout: "pipe", stderr: "pipe",
@@ -58,6 +58,7 @@ function table<T>(name: string): T[] {
   if (p.exitCode !== 0) throw new Error(`Could not read production ${name}`);
   const output = p.stdout.toString().trim();
   if (!output && p.stderr.toString().trim() === "There are no documents in this table.") return [];
+  if (strict && p.stderr.toString().trim()) throw new Error("Uncertain production read");
   const rows = JSON.parse(output);
   if (!Array.isArray(rows) || rows.length >= limit) throw new Error(`Incomplete ${name} read; no changes made`);
   return rows;
@@ -117,7 +118,7 @@ if (import.meta.main) {
   const [command, id, hash] = Bun.argv.slice(2);
   if (command === "gate") {
     const map = join(process.env.HOME!, "Documents/CodeMyVibe/Projects/stages-map");
-    console.log(gate(map, () => table<Forward>("forwards")) ? "run" : "skip");
+    console.log(gate(map, () => table<Forward>("forwards", true)) ? "run" : "skip");
   } else if (command === "count") {
     console.log({ start: "2026-12-03", endExclusive: "2026-12-31", ...count(table("asks"), table("forwards")), targets: { asks: 50, forwards: 10 } });
   } else if (command === "check" && id) {
