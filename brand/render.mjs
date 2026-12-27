@@ -17,6 +17,7 @@ body { font-family: Archivo, sans-serif; -webkit-font-smoothing: antialiased; }
 </style>`;
 
 const posts = [
+  { slug: 'does-your-representatives-office-check-its-own-staff', title: 'Does your<br>representative’s<br>office check its<br>own staff?', size: 96, sub: 'A majority of the House backed criminal background checks for new House staff.' },
   { slug: 'would-a-court-ruling-change-their-vote-on-the-citizenship-amendment', title: 'Would a court ruling<br>change their vote<br>on the citizenship<br>amendment?', size: 96, sub: 'The House fell short of the votes needed to put a citizenship requirement for federal elections in the Constitution.' },
   { slug: 'how-would-your-members-vote-on-military-bonuses-alone', title: 'How would<br>your members<br>vote on military<br>bonuses alone?', size: 108, sub: 'The House rejected the 2027 defense bill. The Senate stalled on taking it up.' },
   { slug: 'should-agents-need-a-court-order-to-read-americans-messages', title: 'Should agents<br>need a court order<br>to read Americans’<br>messages?', size: 96, sub: 'Congress passed a bill that would extend Section 702, a foreign surveillance law, if certain conditions are met.' },
