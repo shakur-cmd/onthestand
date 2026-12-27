@@ -40,3 +40,7 @@ Call the number shown. If your representative already explained the vote, skip t
 You can tap **Add me to the public count** unless you chose **I agree**.
 
 Shakur
+
+---
+
+Independently reviewed Dec 27, 2026 (exact text, sha256 9d552558...). Scheduled on Substack for Tue Dec 29, 2026, 10:00 AM ET: https://onthestand.substack.com/p/does-your-representatives-office
