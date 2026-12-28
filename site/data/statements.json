@@ -5019,7 +5019,7 @@
       "title": "Motion to table the impeachment of President Trump (H.Res. 1690), tabled 232-149",
       "date": "2026-12-09"
     },
-    "issue": "Other",
+    "issue": "Government Operations and Politics",
     "saidDate": "2026-12-09",
     "timing": "before",
     "type": "said",
@@ -5040,7 +5040,7 @@
       "title": "Motion to table the impeachment of President Trump (H.Res. 1690), tabled 232-149",
       "date": "2026-12-09"
     },
-    "issue": "Other",
+    "issue": "Government Operations and Politics",
     "saidDate": "2026-12-09",
     "timing": "before",
     "type": "said",
@@ -5294,7 +5294,7 @@
       "title": "House bill extending government funding to March 19 (H.R. 1520), passed 344-74",
       "date": "2026-12-09"
     },
-    "issue": "Other",
+    "issue": "Economics and Public Finance",
     "saidDate": "2026-12-09",
     "timing": "after",
     "type": "said",
@@ -5315,7 +5315,7 @@
       "title": "House bill extending government funding to March 19 (H.R. 1520), passed 344-74",
       "date": "2026-12-09"
     },
-    "issue": "Other",
+    "issue": "Economics and Public Finance",
     "saidDate": "2026-12-09",
     "timing": "after",
     "type": "said",
@@ -6523,7 +6523,7 @@
       "title": "D.C. Violent Crime Accountability Act (H.R. 11346), failed 217-206 (needed two-thirds)",
       "date": "2026-12-16"
     },
-    "issue": "Other",
+    "issue": "Crime and Law Enforcement",
     "saidDate": "2026-12-16",
     "timing": "before",
     "type": "said",
@@ -6544,7 +6544,7 @@
       "title": "D.C. Violent Crime Accountability Act (H.R. 11346), failed 217-206 (needed two-thirds)",
       "date": "2026-12-16"
     },
-    "issue": "Other",
+    "issue": "Crime and Law Enforcement",
     "saidDate": "2026-12-16",
     "timing": "before",
     "type": "said",
@@ -8074,6 +8074,840 @@
       "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6352.htm",
       "outlet": "Congressional Record",
       "date": "2026-12-11"
+    }
+  },
+  {
+    "id": "h119-741-salinas",
+    "member": "S001226",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-741",
+      "title": "Conveying national forest land in Franklin County, Mississippi (S. 2440), failed 159-173 (needed two-thirds)",
+      "date": "2026-12-21"
+    },
+    "issue": "Public Lands and Natural Resources",
+    "saidDate": "2026-12-21",
+    "timing": "before",
+    "type": "said",
+    "summary": "In House floor debate on Dec. 21, Salinas opposed the land transfer, saying the bill had not been reviewed enough and raised public safety questions. She voted no.",
+    "quote": "This bill has not been adequately vetted",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "h119-741-thompson",
+    "member": "T000193",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-741",
+      "title": "Conveying national forest land in Franklin County, Mississippi (S. 2440), failed 159-173 (needed two-thirds)",
+      "date": "2026-12-21"
+    },
+    "issue": "Public Lands and Natural Resources",
+    "saidDate": "2026-12-21",
+    "timing": "before",
+    "type": "said",
+    "summary": "In House floor debate on Dec. 21, Thompson, whose district includes Franklin County, said no one had consulted him about the land transfer. He voted no.",
+    "quote": "I was not consulted",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "h119-741-guest",
+    "member": "G000591",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-741",
+      "title": "Conveying national forest land in Franklin County, Mississippi (S. 2440), failed 159-173 (needed two-thirds)",
+      "date": "2026-12-21"
+    },
+    "issue": "Public Lands and Natural Resources",
+    "saidDate": "2026-12-21",
+    "timing": "before",
+    "type": "said",
+    "summary": "In House floor debate on Dec. 21, Guest backed the land transfer as a way to bring jobs and investment to rural Mississippi. He voted yes.",
+    "quote": "this legislation represents an opportunity to create jobs, attract investment, support local businesses, and bring much-needed economic development to rural Mississippi.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "h119-741-nunn",
+    "member": "N000193",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-741",
+      "title": "Conveying national forest land in Franklin County, Mississippi (S. 2440), failed 159-173 (needed two-thirds)",
+      "date": "2026-12-21"
+    },
+    "issue": "Public Lands and Natural Resources",
+    "saidDate": "2026-12-21",
+    "timing": "before",
+    "type": "said",
+    "summary": "In House floor debate on Dec. 21, Nunn backed the land transfer, saying it had local support and had passed the Senate. He voted yes.",
+    "quote": "This legislation has local support",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8144.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "h119-742-krishnamoorthi",
+    "member": "K000391",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-742",
+      "title": "Export Controls Modernization Act (S. 6088), passed 331-0",
+      "date": "2026-12-21"
+    },
+    "issue": "Foreign Trade and International Finance",
+    "saidDate": "2026-12-21",
+    "timing": "before",
+    "type": "said",
+    "summary": "In House floor debate on Dec. 21, Krishnamoorthi backed the export controls package, pointing to protections for American chip buyers. He voted yes.",
+    "quote": "The package also protects American chip orders from delays",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "h119-742-huizenga",
+    "member": "H001058",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-742",
+      "title": "Export Controls Modernization Act (S. 6088), passed 331-0",
+      "date": "2026-12-21"
+    },
+    "issue": "Foreign Trade and International Finance",
+    "saidDate": "2026-12-21",
+    "timing": "before",
+    "type": "said",
+    "summary": "In House floor debate on Dec. 21, Huizenga backed the export controls package. He voted yes.",
+    "quote": "This package meets the moment.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "h119-742-mccaul",
+    "member": "M001157",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-742",
+      "title": "Export Controls Modernization Act (S. 6088), passed 331-0",
+      "date": "2026-12-21"
+    },
+    "issue": "Foreign Trade and International Finance",
+    "saidDate": "2026-12-21",
+    "timing": "before",
+    "type": "said",
+    "summary": "In House floor debate on Dec. 21, McCaul backed the export controls package, saying the Commerce Department's Bureau of Industry and Security had too often put commerce ahead of national security. He voted yes.",
+    "quote": "our national security is not for sale.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8119.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "h119-742-moolenaar",
+    "member": "M001194",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-742",
+      "title": "Export Controls Modernization Act (S. 6088), passed 331-0",
+      "date": "2026-12-21"
+    },
+    "issue": "Foreign Trade and International Finance",
+    "saidDate": "2026-12-21",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 21 release after the vote, Moolenaar welcomed House passage, saying the bill would keep American technology out of the hands of the Chinese Communist Party. He voted yes.",
+    "quote": "Today’s legislation is about keeping America’s best technology out of the hands of the CCP.",
+    "source": {
+      "url": "https://chinaselectcommittee.house.gov/media/press-releases/house-passes-moolenaar-backed-export-control-legislation",
+      "outlet": "House Select Committee on the CCP",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "h119-742-kamlager-dove",
+    "member": "K000400",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-742",
+      "title": "Export Controls Modernization Act (S. 6088), passed 331-0",
+      "date": "2026-12-21"
+    },
+    "issue": "Foreign Trade and International Finance",
+    "saidDate": "2026-12-21",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 21 release after the vote, Kamlager-Dove welcomed passage of export enforcement provisions she backed. She voted yes.",
+    "quote": "Export controls are only as strong as our ability to enforce them.",
+    "source": {
+      "url": "https://kamlager-dove.house.gov/media/press-releases/kamlager-dove-secures-passage-bipartisan-export-controls-enforcement-act",
+      "outlet": "Office of Rep. Kamlager-Dove",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "h119-742-matsui",
+    "member": "M001163",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-742",
+      "title": "Export Controls Modernization Act (S. 6088), passed 331-0",
+      "date": "2026-12-21"
+    },
+    "issue": "Foreign Trade and International Finance",
+    "saidDate": "2026-12-21",
+    "timing": "after",
+    "type": "said",
+    "summary": "Matsui did not vote. In a personal explanation in the Dec. 21 Congressional Record, she said she would have voted no on roll call 382, this bill. She gave no reason.",
+    "quote": "NAY on Roll Call No. 382",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8154.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "h119-743-thompson",
+    "member": "T000460",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-743",
+      "title": "Tax relief for Texas Panhandle wildfire payments (H.R. 6504), failed 182-150 (needed two-thirds)",
+      "date": "2026-12-21"
+    },
+    "issue": "Taxation",
+    "saidDate": "2026-12-21",
+    "timing": "before",
+    "type": "said",
+    "summary": "In House floor debate on Dec. 21, Thompson said he supported relief for Texas wildfire survivors but opposed leaving out California survivors. He voted no.",
+    "quote": "They deserve our help, but so do my constituents",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "h119-743-smith",
+    "member": "S001195",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-743",
+      "title": "Tax relief for Texas Panhandle wildfire payments (H.R. 6504), failed 182-150 (needed two-thirds)",
+      "date": "2026-12-21"
+    },
+    "issue": "Taxation",
+    "saidDate": "2026-12-21",
+    "timing": "before",
+    "type": "said",
+    "summary": "In House floor remarks on Dec. 21 posted by Ways and Means, Smith backed the bill, saying the two Texas fires never got the disaster declaration needed for existing tax relief. He voted yes.",
+    "quote": "These two fires never received the major disaster declaration needed to qualify for that relief.",
+    "source": {
+      "url": "https://waysandmeans.house.gov/2026/12/21/chairman-smith-on-house-floor-delivering-tax-relief-to-rural-texas-wildfire-victims/",
+      "outlet": "House Ways and Means Committee",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "h119-743-jackson",
+    "member": "J000304",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-743",
+      "title": "Tax relief for Texas Panhandle wildfire payments (H.R. 6504), failed 182-150 (needed two-thirds)",
+      "date": "2026-12-21"
+    },
+    "issue": "Taxation",
+    "saidDate": "2026-12-21",
+    "timing": "before",
+    "type": "said",
+    "summary": "In House floor debate on Dec. 21, Jackson backed the bill, saying Panhandle fire victims should get the same tax treatment as other wildfire survivors. He voted yes.",
+    "quote": "This bill is about parity and fairness.",
+    "source": {
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/html/CREC-2026-12-21-pt1-PgH8150-2.htm",
+      "outlet": "Congressional Record",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "h119-743-vanduyne",
+    "member": "V000134",
+    "event": {
+      "kind": "roll",
+      "voteId": "h119-743",
+      "title": "Tax relief for Texas Panhandle wildfire payments (H.R. 6504), failed 182-150 (needed two-thirds)",
+      "date": "2026-12-21"
+    },
+    "issue": "Taxation",
+    "saidDate": "2026-12-21",
+    "timing": "after",
+    "type": "said",
+    "summary": "In a Dec. 21 release after the vote, Van Duyne said she backed the bill with Rep. Ronny Jackson and faulted House Democrats for its defeat. She voted yes.",
+    "quote": "I joined my good friend Rep. Ronny Jackson in supporting this commonsense reform.",
+    "source": {
+      "url": "https://vanduyne.house.gov/2026/12/days-before-christmas-democrats-vote-to-deny-tax-relief-for-texas-panhandle-wildfire-victims",
+      "outlet": "Office of Rep. Van Duyne",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "iss-ice-casar-20261223",
+    "member": "C001131",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-12-23"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-23",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 23 statement, Casar welcomed the release by federal officials of Wilber Garcés Pérez, an Austin man shot by ICE, as a witness in the shooting case.",
+    "quote": "I am grateful to everyone who made Wilber's release possible",
+    "source": {
+      "url": "https://casar.house.gov/media/press-releases/news-casar-statement-release-wilber-garces-perez",
+      "outlet": "Office of Rep. Greg Casar",
+      "date": "2026-12-23"
+    }
+  },
+  {
+    "id": "iss-ice-magaziner-20261222",
+    "member": "M001223",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-12-22"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-22",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 22 op-ed, Magaziner proposed enforcing immigration law without ICE, with the U.S. Marshals carrying out immigration court orders.",
+    "quote": "the US Marshals would become the logical agency to enforce immigration court orders.",
+    "source": {
+      "url": "https://magaziner.house.gov/media/press-releases/magaziner-publishes-op-ed-immigration-enforcement-without-ice",
+      "outlet": "Office of Rep. Seth Magaziner",
+      "date": "2026-12-22"
+    }
+  },
+  {
+    "id": "iss-ice-jayapal-20261221",
+    "member": "J000298",
+    "event": {
+      "kind": "issue",
+      "title": "ICE and immigration enforcement",
+      "date": "2026-12-21"
+    },
+    "issue": "Immigration",
+    "saidDate": "2026-12-21",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 21, Jayapal backed a bill to limit ICE arrests at airports, after ICE officers detained a man and his daughter on a jet bridge near her district.",
+    "quote": "ICE should not be in our airports, detaining people.",
+    "source": {
+      "url": "https://delbene.house.gov/news/documentsingle.aspx?DocumentID=4533",
+      "outlet": "Office of Rep. Suzan DelBene",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "iss-aca-bennet-20261223",
+    "member": "B001267",
+    "event": {
+      "kind": "issue",
+      "title": "ACA tax credits and health care costs",
+      "date": "2026-12-23"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-23",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a letter released Dec. 23 with Sens. Hickenlooper, Schumer and other senators, Bennet asked the Centers for Medicare and Medicaid Services about enrollment barriers after the enhanced ACA premium tax credits expired.",
+    "quote": "Americans are already struggling to fit coverage into their household budgets.",
+    "source": {
+      "url": "https://www.hickenlooper.senate.gov/press_releases/hickenlooper-bennet-schumer-colleagues-demand-answers-on-republican-imposed-aca-enrollment-barriers/",
+      "outlet": "Office of Sen. John Hickenlooper",
+      "date": "2026-12-23"
+    }
+  },
+  {
+    "id": "iss-health-schneider-20261222",
+    "member": "S001190",
+    "event": {
+      "kind": "issue",
+      "title": "The year-end health care package",
+      "date": "2026-12-22"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-22",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 22, Schneider welcomed Senate passage of the year-end health care package, which includes Medicare services at community pharmacies.",
+    "quote": "Every American deserves access to quality, affordable care when and where they need it from providers they know and trust",
+    "source": {
+      "url": "https://schneider.house.gov/media/press-releases/schneider-celebrates-senate-passage-year-end-health-care-package-containing",
+      "outlet": "Office of Rep. Brad Schneider",
+      "date": "2026-12-22"
+    }
+  },
+  {
+    "id": "iss-health-hickenlooper-20261221",
+    "member": "H000273",
+    "event": {
+      "kind": "issue",
+      "title": "The year-end health care package",
+      "date": "2026-12-21"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-21",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 21, Hickenlooper welcomed Senate passage of his measure requiring hospitals and insurers to post prices so patients can compare costs.",
+    "quote": "Health care shouldn’t feel like a gamble.",
+    "source": {
+      "url": "https://www.hickenlooper.senate.gov/press_releases/senate-passes-hickenloopers-push-to-make-health-care-prices-transparent/",
+      "outlet": "Office of Sen. John Hickenlooper",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "iss-health-moran-20261221",
+    "member": "M001224",
+    "event": {
+      "kind": "issue",
+      "title": "The year-end health care package",
+      "date": "2026-12-21"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-21",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 21, Moran welcomed final passage of the health package's Medicare Advantage disclosure rules, which he backed.",
+    "quote": "East Texas seniors deserve to know how their Medicare Advantage dollars are being spent by insurance companies",
+    "source": {
+      "url": "https://moran.house.gov/news/documentsingle.aspx?DocumentID=3007",
+      "outlet": "Office of Rep. Nathaniel Moran",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "iss-health-malliotakis-20261222",
+    "member": "M000317",
+    "event": {
+      "kind": "issue",
+      "title": "The year-end health care package",
+      "date": "2026-12-22"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-22",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 22, Malliotakis welcomed passage of a Medicare pilot for medically tailored meals after a hospital stay and urged the president to sign it.",
+    "quote": "we can improve health outcomes and quality of life while reducing Medicare spending and saving taxpayer dollars.",
+    "source": {
+      "url": "https://malliotakis.house.gov/media/press-releases/malliotakis-celebrates-passage-medically-tailored-meals-legislation-calls",
+      "outlet": "Office of Rep. Nicole Malliotakis",
+      "date": "2026-12-22"
+    }
+  },
+  {
+    "id": "iss-health-boozman-20261222",
+    "member": "B001236",
+    "event": {
+      "kind": "issue",
+      "title": "The year-end health care package",
+      "date": "2026-12-22"
+    },
+    "issue": "Health",
+    "saidDate": "2026-12-22",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 22, Boozman backed the Senate-passed health package, pointing to Medicare physician payments, workforce measures and price transparency.",
+    "quote": "give patients greater transparency into the cost of their care.",
+    "source": {
+      "url": "https://www.boozman.senate.gov/newsroom/press-releases/boozman-secures-medicare-physician-payment-and-workforce-wins-in-senate-passed-healthcare-package/",
+      "outlet": "Office of Sen. John Boozman",
+      "date": "2026-12-22"
+    }
+  },
+  {
+    "id": "iss-iran-budzinski-20261221",
+    "member": "B001315",
+    "event": {
+      "kind": "issue",
+      "title": "The Iran war",
+      "date": "2026-12-21"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-21",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 21, Budzinski, incoming chair of the New Democrat Coalition, listed ending the Iran war among the group's priorities for the first 100 days of the next Congress.",
+    "quote": "from restoring health care and ending Trump's Iran war to building more housing and banning stock trading by Members of Congress.",
+    "source": {
+      "url": "https://newdemocratcoalition.house.gov/media-center/press-releases/new-dems-release-first-100-days-priorities",
+      "outlet": "New Democrat Coalition",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "iss-alliances-quigley-20261222",
+    "member": "Q000023",
+    "event": {
+      "kind": "issue",
+      "title": "U.S. alliances",
+      "date": "2026-12-22"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-22",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 22, Quigley, co-chair of the Congressional Ukraine Caucus, said support for Ukraine in Congress crosses party lines.",
+    "quote": "Support for Ukraine does not stop at party lines.",
+    "source": {
+      "url": "https://quigley.house.gov/media-center/press-releases/ukraine-caucus-announces-congressman-french-hill-republican-co-chair",
+      "outlet": "Office of Rep. Mike Quigley",
+      "date": "2026-12-22"
+    }
+  },
+  {
+    "id": "iss-alliances-fitzpatrick-20261222",
+    "member": "F000466",
+    "event": {
+      "kind": "issue",
+      "title": "U.S. alliances",
+      "date": "2026-12-22"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-22",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 22, Fitzpatrick, co-chair of the Congressional Ukraine Caucus, said a sovereign Ukraine matters to the security of Europe and the United States.",
+    "quote": "A free and sovereign Ukraine is essential",
+    "source": {
+      "url": "https://quigley.house.gov/media-center/press-releases/ukraine-caucus-announces-congressman-french-hill-republican-co-chair",
+      "outlet": "Office of Rep. Mike Quigley",
+      "date": "2026-12-22"
+    }
+  },
+  {
+    "id": "iss-alliances-schneider-20261222",
+    "member": "S001190",
+    "event": {
+      "kind": "issue",
+      "title": "U.S. alliances",
+      "date": "2026-12-22"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-22",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 22, Schneider welcomed final passage of a bill he backed with Sen. McCormick on U.S. partnerships in the Eastern Mediterranean.",
+    "quote": "The Eastern Mediterranean is of great importance to the economic and national security interests of the United States and its allies",
+    "source": {
+      "url": "https://schneider.house.gov/media/press-releases/senators-booker-and-mccormick-representatives-schneider-and-bilirakis",
+      "outlet": "Office of Rep. Brad Schneider",
+      "date": "2026-12-22"
+    }
+  },
+  {
+    "id": "iss-alliances-mccormick-20261222",
+    "member": "M001243",
+    "event": {
+      "kind": "issue",
+      "title": "U.S. alliances",
+      "date": "2026-12-22"
+    },
+    "issue": "International Affairs",
+    "saidDate": "2026-12-22",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 22, McCormick welcomed final passage of the Eastern Mediterranean bill, citing threats from Iran and China.",
+    "quote": "At a time of growing threats from Iran and China, this bipartisan legislation ensures the region remains a strategic priority for the United States.",
+    "source": {
+      "url": "https://schneider.house.gov/media/press-releases/senators-booker-and-mccormick-representatives-schneider-and-bilirakis",
+      "outlet": "Office of Rep. Brad Schneider",
+      "date": "2026-12-22"
+    }
+  },
+  {
+    "id": "iss-shutdown-cortezmasto-20261223",
+    "member": "C001113",
+    "event": {
+      "kind": "issue",
+      "title": "Government funding and shutdown",
+      "date": "2026-12-23"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-23",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 23, Cortez Masto said the funding package Congress passed avoided a shutdown and included money for veterans and Nevada military projects.",
+    "quote": "The funding package we passed not only helped the federal government avoid a shutdown",
+    "source": {
+      "url": "https://www.rosen.senate.gov/2026/12/23/rosen-cortez-masto-secure-more-than-30-million-in-federal-funding-for-military-construction-projects-in-nevada-as-part-of-government-funding-package/",
+      "outlet": "Office of Sen. Jacky Rosen",
+      "date": "2026-12-23"
+    }
+  },
+  {
+    "id": "iss-shutdown-calvert-20261222",
+    "member": "C000059",
+    "event": {
+      "kind": "issue",
+      "title": "Government funding and shutdown",
+      "date": "2026-12-22"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-22",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 22, Calvert, who chairs the defense appropriations subcommittee, urged Congress to return after Christmas to finish the defense funding and policy bills.",
+    "quote": "I’m desperately urging my colleagues to return to Washington, D.C. after Christmas so we can finish our defense authorization and appropriations bills",
+    "source": {
+      "url": "https://calvert.house.gov/media/press-releases/rep-calvert-calls-colleagues-return-dc-address-americas-national-security",
+      "outlet": "Office of Rep. Ken Calvert",
+      "date": "2026-12-22"
+    }
+  },
+  {
+    "id": "iss-tariffs-reed-20261221",
+    "member": "R000122",
+    "event": {
+      "kind": "issue",
+      "title": "Tariffs",
+      "date": "2026-12-21"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-21",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 21, Reed said tariffs and the Iran war have raised prices for families and small businesses.",
+    "quote": "Trump’s tariff regime and unauthorized war with Iran have driven up prices on families and small businesses alike.",
+    "source": {
+      "url": "https://www.reed.senate.gov/news/releases/reed-urges-trump-to-sign-bipartisan-health-care-improvements-and-says-more-comprehensive-cure-needed-to-make-health-care-affordable",
+      "outlet": "Office of Sen. Jack Reed",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "iss-tariffs-meuser-20261222",
+    "member": "M001204",
+    "event": {
+      "kind": "issue",
+      "title": "Tariffs",
+      "date": "2026-12-22"
+    },
+    "issue": "Economics and Public Finance",
+    "saidDate": "2026-12-22",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 22, Meuser backed the administration's new tariff on imported anthracite coal, saying it would protect Pennsylvania jobs.",
+    "quote": "these tariffs will help protect Pennsylvania jobs",
+    "source": {
+      "url": "https://meuser.house.gov/media/press-releases/meuser-celebrates-strong-trade-action-foreign-anthracite-coal-massive-victory",
+      "outlet": "Office of Rep. Dan Meuser",
+      "date": "2026-12-22"
+    }
+  },
+  {
+    "id": "iss-ndaa-escobar-20261221",
+    "member": "E000299",
+    "event": {
+      "kind": "issue",
+      "title": "The annual defense bill (NDAA)",
+      "date": "2026-12-21"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-21",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 21, Escobar said the 2027 defense bill fell short because it funded the Iran war, and called Congress's failure to pass one avoidable.",
+    "quote": "For the first time since 1961, Congress has failed to pass an NDAA.",
+    "source": {
+      "url": "https://escobar.house.gov/news/documentsingle.aspx?DocumentID=3450",
+      "outlet": "Office of Rep. Veronica Escobar",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "iss-ndaa-jackson-20261222",
+    "member": "J000304",
+    "event": {
+      "kind": "issue",
+      "title": "The annual defense bill (NDAA)",
+      "date": "2026-12-22"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-22",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 22, Jackson urged congressional leaders to call members back after Christmas to pass the defense bill.",
+    "quote": "Congressional leaders MUST call us back to Washington the week after Christmas to pass the FY27 NDAA.",
+    "source": {
+      "url": "https://jackson.house.gov/news/documentsingle.aspx?DocumentID=2649",
+      "outlet": "Office of Rep. Ronny Jackson",
+      "date": "2026-12-22"
+    }
+  },
+  {
+    "id": "iss-ndaa-hill-20261226",
+    "member": "H001072",
+    "event": {
+      "kind": "issue",
+      "title": "The annual defense bill (NDAA)",
+      "date": "2026-12-26"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-26",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 26, Hill urged Democrats to return to negotiations so Congress can pass the defense bill.",
+    "quote": "Not passing the NDAA amounts to congressional malpractice.",
+    "source": {
+      "url": "https://hill.house.gov/news/documentsingle.aspx?DocumentID=10656",
+      "outlet": "Office of Rep. French Hill",
+      "date": "2026-12-26"
+    }
+  },
+  {
+    "id": "iss-hegseth-reed-20261222",
+    "member": "R000122",
+    "event": {
+      "kind": "issue",
+      "title": "Defense Secretary Hegseth's leadership",
+      "date": "2026-12-22"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-22",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 22, Reed announced plans for Senate Armed Services hearings early next Congress on the Iran war and called on Defense Secretary Hegseth to testify.",
+    "quote": "Accountability for Department of Defense leadership is imperative and long overdue.",
+    "source": {
+      "url": "https://www.reed.senate.gov/news/releases/reed-announces-sasc-hearings-to-focus-on-iran-war-accountability",
+      "outlet": "Office of Sen. Jack Reed",
+      "date": "2026-12-22"
+    }
+  },
+  {
+    "id": "iss-hegseth-kennedy-20261220",
+    "member": "K000393",
+    "event": {
+      "kind": "issue",
+      "title": "Defense Secretary Hegseth's leadership",
+      "date": "2026-12-20"
+    },
+    "issue": "Armed Forces and National Security",
+    "saidDate": "2026-12-20",
+    "timing": "n/a",
+    "type": "declined",
+    "summary": "Asked on CBS's Face the Nation on Dec. 20 whether Defense Secretary Hegseth should have been at a political rally instead of rounding up votes for the defense bill, Kennedy declined to judge Hegseth's schedule.",
+    "quote": "I'm not going to tell the Secretary of War what to do on his schedule.",
+    "source": {
+      "url": "https://www.cbsnews.com/news/john-kennedy-louisiana-republican-face-the-nation-transcript-12-20-2026/",
+      "outlet": "CBS News",
+      "date": "2026-12-20"
+    }
+  },
+  {
+    "id": "iss-crime-meng-20261223",
+    "member": "M001188",
+    "event": {
+      "kind": "issue",
+      "title": "Federal law enforcement and crime-fighting",
+      "date": "2026-12-23"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-12-23",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 23, with New York Mayor Mamdani, Meng called for federal money for violence prevention and transit safety.",
+    "quote": "Everybody in our city deserves to feel safe traveling to work, going to school, and moving through their communities.",
+    "source": {
+      "url": "https://meng.house.gov/media-center/press-releases/meng-joined-mayor-mamdani-and-local-community-organizations-announce",
+      "outlet": "Office of Rep. Grace Meng",
+      "date": "2026-12-23"
+    }
+  },
+  {
+    "id": "iss-drunkdriving-dingell-20261221",
+    "member": "D000624",
+    "event": {
+      "kind": "issue",
+      "title": "Drunk driving prevention",
+      "date": "2026-12-21"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-12-21",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 21 letter with Sen. Luján, Dingell pressed the National Highway Traffic Safety Administration to finish a required standard for impaired driving prevention technology in new cars.",
+    "quote": "Drunk and impaired driving continues to claim thousands of lives each year.",
+    "source": {
+      "url": "https://debbiedingell.house.gov/news/documentsingle.aspx?DocumentID=7707",
+      "outlet": "Office of Rep. Debbie Dingell",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "iss-crime-lee-20261221",
+    "member": "L000577",
+    "event": {
+      "kind": "issue",
+      "title": "Federal law enforcement and crime-fighting",
+      "date": "2026-12-21"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-12-21",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "On Dec. 21, after the Senate passed his bill to count every federal crime, Lee said the federal criminal code is too large.",
+    "quote": "Our federal criminal code is massively over-inflated",
+    "source": {
+      "url": "https://www.lee.senate.gov/news/press-releases/senate-unanimously-passes-mike-lees-count-the-crimes-to-cut-act/",
+      "outlet": "Office of Sen. Mike Lee",
+      "date": "2026-12-21"
+    }
+  },
+  {
+    "id": "iss-crime-wicker-20261222",
+    "member": "W000437",
+    "event": {
+      "kind": "issue",
+      "title": "Federal law enforcement and crime-fighting",
+      "date": "2026-12-22"
+    },
+    "issue": "Crime and Law Enforcement",
+    "saidDate": "2026-12-22",
+    "timing": "n/a",
+    "type": "said",
+    "summary": "In a Dec. 22 year-end summary, Wicker said he worked to equip law enforcement officers, alongside investments for Mississippi farms and infrastructure.",
+    "quote": "equip our law enforcement officers with the necessary tools to uphold the rule of law.",
+    "source": {
+      "url": "https://www.wicker.senate.gov/2026/12/22/wicker-recaps-2026-national-security-public-safety-infrastructure-accomplishments-more/",
+      "outlet": "Office of Sen. Roger Wicker",
+      "date": "2026-12-22"
     }
   }
 ]

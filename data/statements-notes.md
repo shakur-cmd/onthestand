@@ -416,3 +416,36 @@ New `declined`: Speaker Johnson (CNN, before the Epstein override; he voted yes)
 - **Thin:** no Republican on the motion to commit (h119-723) or on farm bill cloture s119-974; no Democrat on the Morris nomination; no word from Cassidy, Collins, Ernst or Tillis on Mufarrige; none of the 34 Democrats who backed the citizenship amendment explained it; Davidson (no on the NDAA rule) and Rutherford had no new statement. Nothing dated on vaccine policy or Justice Department actions against Trump critics. Lankford's tariff remark states no position on keeping tariffs.
 - **Blocked:** AP, Axios, Breaking Defense, Louisiana Illuminator, Jewish Insider, UPI (403 or challenge), Congress.gov (browser challenge), Rick Scott's newsroom (503).
 - **Codex release review (GPT-6.3 Astra) changes:** Fitzgerald's summary no longer says he "pressed the wrong button" (the Record gives no reason); Curtis's no longer says he did not state a vote at the hearing; Tuberville's no longer says he spoke to reporters after the vote. The reviewer re-fetched 76 pages and verified all 87 new quotes, all 64 recorded positions and all 15 vote-count claims.
+
+# Weekly refresh, 2026-12-28
+
+Voteview now runs through Dec 21 in the House (3 new roll calls, 741 to 743) and still Dec 20 in the Senate (no new votes). The 41 new statements (14 on roll calls, 27 between votes) cover the Dec 21 House votes and between-vote remarks from Dec 20 to 26. Research ran on two Codex agents (GPT-6.3 Astra, on p330 and old-hp); every source was re-fetched here with save-source.ts, and every quote and recorded vote was checked by script.
+
+## Added (41)
+
+| Vote or issue | D | R |
+|---|---|---|
+| h119-741, Mississippi national forest land (S. 2440), failed 159-173 | 2 (Salinas, Bennie Thompson no) | 2 (Guest, Nunn yes) |
+| h119-742, Export Controls Modernization Act (S. 6088), passed 331-0 | 3 (Krishnamoorthi, Kamlager-Dove yes; Matsui did not vote, said she would have voted no) | 3 (Huizenga, McCaul, Moolenaar yes) |
+| h119-743, Texas Panhandle wildfire tax relief (H.R. 6504), failed 182-150 | 1 (Mike Thompson no) | 3 (Jason Smith, Ronny Jackson, Van Duyne yes) |
+| Immigration | 3 | 0 |
+| Health | 3 | 3 |
+| International Affairs | 3 | 2 |
+| Economics and Public Finance | 2 | 2 |
+| Armed Forces and National Security | 2 | 3 (Kennedy `declined`) |
+| Crime and Law Enforcement | 2 | 2 |
+
+New `declined`: Kennedy (CBS Face the Nation, Dec. 20). Asked whether Hegseth should have been at a political rally instead of rounding up votes for the defense bill, he would not judge the secretary's schedule.
+
+## Judgment calls and gaps
+
+- **Re-tagged votes:** BILLSTATUS now gives policy areas for four House votes that were "Other": h119-703 and h119-736 (Economics and Public Finance), h119-704 (Government Operations and Politics), h119-734 (Crime and Law Enforcement). The six statements on them now carry the new issue.
+- **h119-743 override:** the Senate replaced H.R. 6504's original trade text with the Texas wildfire tax relief, but Congress.gov still files it under Foreign Trade. A per-vote override puts it under Taxation, sourced to the Dec. 21 Congressional Record.
+- **Matsui on h119-742:** she did not vote; her personal explanation in the Record says she would have voted no on roll 382 (Voteview h119-742), with no reason. The vote file stays the record.
+- **Roster:** Gomez (resigned Dec. 1) and Boebert (resigned Dec. 21) left legislators-current and are now former members.
+- **New event titles:** "The year-end health care package" and "Drunk driving prevention".
+- **Joint:** Bennet (letter with Hickenlooper, Schumer and others; the release's Dec. 23 date is used), Dingell (letter with Luján), Jayapal (DelBene's release), Fitzpatrick and Quigley (one caucus release), Schneider and McCormick (one release).
+- **Dropped:** Ronny Jackson's post-vote release on h119-743 (his floor remarks are used), Sullivan's NDAA remark (the Republican side already had three), Cortez Masto's public safety facilities release (not saved), Ossoff, Kelly and Heinrich, and Whitehouse releases whose underlying letters predate the window.
+- **Thin:** no dated Republican immigration statement found Dec. 20 to 28 after a real search (the Somali refugee ruling coverage quotes only Democrats). No Texas Democrat explained h119-743 (all nine who voted were yes). No Republican on ACA tax credits, prescription prices or vaccine policy, and nothing on Venezuela. Congress was out after Dec. 21, so most remarks are press releases.
+- **Blocked:** AP (three stories), Bloomberg Government, Politico, The Hill, MSN, Amarillo Globe-News and Press Democrat (robots or paywall), Cloud and Tlaib press pages (maintenance), Husted's site (access denied).
+- **Codex release review (GPT-6.3 Astra, p330) changes:** McCaul's summary names the Bureau of Industry and Security, not the whole Commerce Department; Moolenaar's says the Chinese Communist Party, as the release does; Casar's says "released by federal officials", not from ICE custody; Bennet's letter is with "other senators" (King, an independent, signed); Reed's hearings are announced plans, not confirmed testimony; Dingell moved to its own "Drunk driving prevention" topic. The reviewer re-fetched all 36 pages and verified all 41 quotes, 13 recorded votes and Matsui's nonvote.
