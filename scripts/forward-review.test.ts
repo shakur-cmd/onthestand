@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { count, plan, needsReview, gate, cleanPreviews } from "./forward-review";
+import { count, plan, needsReview, gate, cleanPreviews, gitEnv } from "./forward-review";
 
 const pending = {
   _id: "test", status: "pending", receivedAt: Date.parse("2026-12-03T05:00:00Z"),
@@ -54,9 +54,16 @@ test("gate skips only a verified empty queue with no cards or previews to reconc
 test("a stale checkout or interrupted removal never hides work or drops a published preview", () => {
   const map = mkdtempSync(join(tmpdir(), "review-"));
   const git = (...args: string[]) => {
-    const p = Bun.spawnSync(["git", ...args], { cwd: map });
+    const p = Bun.spawnSync(["git", ...args], { cwd: map, env: gitEnv() });
     if (p.exitCode) throw Error(p.stderr.toString());
   };
+  // A pre-push hook in a linked worktree exports GIT_DIR. Point it at a decoy:
+  // a git call that inherits it would rewrite the decoy, not the temp map.
+  const decoy = join(map, "decoy");
+  for (const args of [["init", "-q", decoy], ["-C", decoy, "-c", "user.name=test", "-c", "user.email=test@example.com", "commit", "-q", "--allow-empty", "-m", "x"],
+    ["-C", decoy, "worktree", "add", "-q", join(map, "decoy-wt"), "-b", "side"]]) Bun.spawnSync(["git", ...args], { env: gitEnv() });
+  const hookDir = process.env.GIT_DIR;
+  process.env.GIT_DIR = join(decoy, ".git", "worktrees", "decoy-wt");
   try {
     const file = join(map, "data.json");
     const name = "wts-forward-test.html";
@@ -94,7 +101,10 @@ test("a stale checkout or interrupted removal never hides work or drops a publis
     expect(gate(map, () => [])).toBe(false);
     git("remote", "remove", "origin");
     expect(gate(map, () => [])).toBe(true);
+    const bare = Bun.spawnSync(["git", "-C", decoy, "config", "core.bare"], { env: gitEnv() });
+    expect(bare.stdout.toString().trim()).toBe("false");
   } finally {
+    if (hookDir === undefined) delete process.env.GIT_DIR; else process.env.GIT_DIR = hookDir;
     rmSync(map, { recursive: true, force: true });
   }
 });

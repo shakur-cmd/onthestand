@@ -13,6 +13,12 @@ type Forward = {
   subject: string; text: string; from: string; fromName?: string;
   officeFrom?: string; officeVerified: boolean;
 };
+// Git hooks export GIT_DIR and friends. Inherited, they point git at this repo
+// instead of the stages map, so drop them for every git call here.
+export const gitEnv = () => ({
+  ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_"))),
+  GIT_TERMINAL_PROMPT: "0",
+});
 const escape = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 export function count(asks: { _creationTime: number }[], forwards: Forward[]) {
@@ -83,7 +89,7 @@ export function needsReview(read: () => { status: string }[], now: { id: string 
 // until a removal reaches main, even if a sync or push was interrupted.
 function currentCards(map: string): { id: string; see?: string }[] {
   function git(...args: string[]) {
-    const p = Bun.spawnSync(["git", ...args], { cwd: map, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
+    const p = Bun.spawnSync(["git", ...args], { cwd: map, env: gitEnv() });
     if (p.exitCode !== 0) throw Error("Cannot verify stages map");
     return p.stdout.toString().trim();
   }
@@ -150,9 +156,9 @@ if (import.meta.main) {
     const result = plan(data.now ?? [], forwards, proposals());
     const see = join(map, "see");
     const exclusion = "see/wts-forward-*";
-    const git = Bun.spawnSync(["git", "check-ignore", "-q", exclusion.replace("*", "check.html")], { cwd: repo });
+    const git = Bun.spawnSync(["git", "check-ignore", "-q", exclusion.replace("*", "check.html")], { cwd: repo, env: gitEnv() });
     if (git.exitCode !== 0 || [...result.previews.keys()].some(name =>
-      Bun.spawnSync(["git", "check-ignore", "-q", "see/" + name], { cwd: repo }).exitCode !== 0)) throw new Error(`Add ${exclusion} to the stages-map repo's local Git excludes before syncing`);
+      Bun.spawnSync(["git", "check-ignore", "-q", "see/" + name], { cwd: repo, env: gitEnv() }).exitCode !== 0)) throw new Error(`Add ${exclusion} to the stages-map repo's local Git excludes before syncing`);
     if (result.previews.size) {
       // Pages also serves production files on per-deployment aliases.
       const domain = "stages-map-0f3d5a.pages.dev";
