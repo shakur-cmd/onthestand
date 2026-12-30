@@ -17,6 +17,7 @@ body { font-family: Archivo, sans-serif; -webkit-font-smoothing: antialiased; }
 </style>`;
 
 const posts = [
+  { slug: 'who-should-set-gun-assault-sentences-in-dc', title: 'Who should set<br>gun assault<br>sentences in D.C.?', size: 108, sub: 'A House majority voted to add a five-year minimum and limit youth sentencing for some assaults in D.C. when the person was armed with a gun.' },
   { slug: 'would-your-members-change-anything-in-the-new-farm-bill', title: 'Would your<br>members change<br>anything in the<br>new farm bill?', size: 104, sub: 'The farm bill became law on December 23. It also allows summer sales of E15 gasoline and delays a SNAP cost rule for states.' },
   { slug: 'which-wildfire-survivors-should-get-tax-relief', title: 'Which wildfire<br>survivors should<br>get tax relief?', size: 108, sub: 'The Senate turned a Haiti trade bill into tax relief for two Texas Panhandle fires.' },
   { slug: 'does-your-representatives-office-check-its-own-staff', title: 'Does your<br>representative’s<br>office check its<br>own staff?', size: 96, sub: 'A majority of the House backed criminal background checks for new House staff.' },
